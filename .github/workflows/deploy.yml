@@ -117,12 +117,13 @@ jobs:
           docker push "$API_IMAGE"
           docker push "$WEB_IMAGE"
 
-      - name: Update migration job image
+      - name: Update migration job image and credentials
         run: |
           gcloud run jobs update "$MIGRATE_JOB" \
             --project="$PROJECT_ID" \
             --region="$REGION" \
-            --image="$API_IMAGE"
+            --image="$API_IMAGE" \
+            --update-secrets="DATABASE_URL=queue-database-url-sprint2-migrate:1"
 
       - name: Execute database migrations
         run: |
@@ -137,6 +138,7 @@ jobs:
             --project="$PROJECT_ID" \
             --region="$REGION" \
             --image="$API_IMAGE" \
+            --update-secrets="DATABASE_URL=queue-database-url-sprint2:1" \
             --update-labels="commit-sha=${GITHUB_SHA}"
 
       - name: Deploy frontend

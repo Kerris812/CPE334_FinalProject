@@ -1,0 +1,18 @@
+{
+  "ci-jobs.json": "c0c541ac0f7b64da29c9315a18f4c0986f0ac14f9754827c622825ed9df9bbfc",
+  "reproduction.txt": "6e96699b366915824c111126dfc9b09e90c04f92dd9a17b9f37665830b2c5fb4",
+  "natural-failure-stack.json": "f5c49fc10a50ca690aebb85d550e11b8413e3392912ce302b505b760a28a62c6",
+  "report.json": "0e8cfcb2c4036b48700bdc13bf3765dbdee70007bddca3aa3e6c1b393448abc8",
+  "head.json": "3214960bf1a2822da3e849ff2bf128edde0e3fa838be736c95af2f168614d490",
+  "candidate.json": "9b07fbf75737bc318195c00445aa78a2438c7f1897d9c92148fa196970436539",
+  "original-repeat.log": "98c2517770d9425fa200270555c38f303b900a3d5b687803cd4ae8a7fe472755",
+  "versions.txt": "6b2d56f0ca044af6c0ab2c167bbf517b5a37b201f136c15b035938bd54998c33",
+  "cleanup-state.json": "0af276860020c5858ff6a3c7840a40ac20fa54e4e1bee49d56cea17e61bab59a",
+  "repository-integrity.json": "633a461c2156620f510215afb7c62f44926b4948ca8372bfdd2e1807fede46b5",
+  "controlled.log": "c64099c49d11293fa7cf61762c2271675973e268a67eb5a3e5047bafe426e940",
+  "phase1-root-cause.txt": "2eeec3bf03f1a3616138de142fa7411092a51a285c3bc59a796c655ea7dd04c4",
+  "original-single.log": "2a3fc55fdaa285a3805db9faf58f482bd5dd87e2b86e4b46c648c5814ae7200d",
+  "original-full.log": "1180c72f015d6c649359e3eb24a307b13ad4f341b49069b272b40a1e7c2ca174",
+  "controlled-events.jsonl": "bcf047befee5f3810307ad9317cf10432b5749f3249a3fc3d61ba5204513d9cf",
+  "natural-failure-network.json": "0efa60794d3ccacb3b827bc7a7ddd573d5cd6764d200ac5a54f5b9323cf3ca42"
+}

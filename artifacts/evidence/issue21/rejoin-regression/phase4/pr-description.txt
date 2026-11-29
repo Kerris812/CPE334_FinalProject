@@ -1,0 +1,11 @@
+Title: fix(#21): wait for authoritative rejoin before navigating
+Base: sprint-2
+Head: fix/sprint-2-rejoin-regression
+
+S2-TEST-26 could click the existing View my queue link for a CANCELLED/NO_SHOW entry while the new join POST was pending. Native navigation aborted the browser request and the next page could read the previous terminal entry before commit, causing the5000ms WAITING assertion to fail. Reproduced unchanged locally9pass/1fail over10runs, with a controlled post-NO_SHOW trace confirming correct postcommit persistence/latest selection.
+
+Synchronizes the existing helper on HTTP201 and the returned new number rendered as WAITING before navigation; verifies the same entry after navigation. Retains all lifecycle assertions and adds distinct rejoin identities, preserved terminal/counter history, latest-row and JOINED-event assertions. No production code, schema, workflow, retry or timeout changes.
+
+Validation at the recorded commit: target1/1; repeated10/10; full browser38/38, UI109, unit35, API192 and DB6 all passed,0failures/skips; types/server/client builds passed. Full suite380 distinct tests; repeats counted separately. Node22/PG16/UTC/one worker, isolated synthetic databases. RED/GREEN evidence and separate artifact-upload proposal under artifacts/evidence/issue21/rejoin-regression/.
+
+GitHub Actions on these commits has NOT been run by this task. Require real CI and teammate review before merging/reopening release PR. No push or deployment performed.

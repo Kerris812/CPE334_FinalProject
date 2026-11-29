@@ -1,0 +1,29 @@
+Actual exact-code verification:
+Tested commit cc7dad6 (full SHA in report.json after verification), archived with git archive HEAD to /tmp/issue21-rejoin-phase4-a2if0waq/source. Installed server/client dependencies linked; blank server/.env, no operational configuration copied. Temporary Node22 binary from Phase1 PATH and UTC; PostgreSQL16 container rejoin_local, only disposable test databases.
+
+Runner executed:
+bash /tmp/issue21-rejoin-phase4-a2if0waq/verify.sh
+
+Commands inside runner:
+cd client && npx playwright test issue18-termination.spec.ts --workers=1 --repeat-each=10 --trace=on --output=/tmp/issue21-rejoin-phase4-a2if0waq/repeat-traces
+DATABASE_URL="$TEST_DATABASE_URL" npm --prefix server run db:migrate
+DATABASE_URL="$TEST_DATABASE_URL" npm --prefix server run db:seed
+cd client && npx playwright test --workers=1 --trace=retain-on-failure --output=/tmp/issue21-rejoin-phase4-a2if0waq/full-traces
+npm --prefix client run test:ui
+npm --prefix server run test:unit
+npm --prefix server run test:api
+npm --prefix server run test:database
+npm --prefix server run typecheck
+npm --prefix server run build
+NODE_ENV=production npm --prefix client run build
+
+Three independent databases: rejoin_browser_test (target/repeats), rejoin_full_test (complete browser), rejoin_api_test (API and migration test control; migration tests create/drop own unique databases). All on disposable loopback127.0.0.1:55494, never development or production. DB creation through createdb with dedicated test container role. Existing migrated test cluster role permits CREATEDB.
+
+Independent reproduction:
+Use the safe Phase2/reproduction.txt setup in a new private /tmp directory, install Node22 to a temporary prefix or use your Node22, and generate fresh synthetic seed credentials. Then execute the commands above with explicit DATABASE_URL (distinct unused development name) and TEST_DATABASE_URL naming an isolated _test target. For the full suite use a newly migrated/seeded _test database with zero R/S sequences and no entries. Keep original expected5000ms assertions, workers1 and no retries. Preserve each raw exit/count before rerunning. Private raw traces are not part of Git evidence.
+
+Read-only/code integrity checks:
+git diff --check
+git diff dde3e99 -- client/src server/src server/prisma .github
+
+Commits created only on fix/sprint-2-rejoin-regression; no push, merge, main change, PR or GCP action.

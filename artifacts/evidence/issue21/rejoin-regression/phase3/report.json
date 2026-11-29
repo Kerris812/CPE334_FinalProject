@@ -1,0 +1,19 @@
+{
+  "phase": 3,
+  "status": "targeted GREEN",
+  "red_commit": "ef24e28",
+  "changed_file": "client/tests/e2e/issue18-termination.spec.ts",
+  "correction": "Register POST response waiter before Join queue; require201 and returned WAITING/new identity; wait for authoritative newly returned number and WAITING before View my queue; assert the same number after navigation.",
+  "additional_assertions": "Four distinct returned entry IDs/numbers correspond to persisted CANCELLED,CANCELLED,NO_SHOW,WAITING; NO_SHOW retains dedicated counter; final latest returns new WAITING; exactly four JOINED entry IDs. Existing cancellation/reason/manual threshold/audit assertions unchanged.",
+  "production_files_changed": [],
+  "actual_green": {
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0
+  },
+  "command": "cd client && npx playwright test issue18-termination.spec.ts --workers=1 --trace=on --output=/tmp/issue21-rejoin-phase3-trace",
+  "environment": "Node22.23.5,PostgreSQL16.16,UTC,worker1,synthetic seeded database rejoin_browser_test loopback55494; no retries or timeout changes",
+  "trace_privacy": "Raw trace private /tmp only; no cookies or passwords copied into Git.",
+  "recommended_commit": "fix(#21): synchronize rejoin navigation with committed entry",
+  "next": "Full ten-repeat/browser/UI/backend/database/types/build regression in Phase4; no remote CI success claimed."
+}

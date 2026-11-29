@@ -1,0 +1,17 @@
+
+> restaurant-queue-client@0.1.0 test:ui
+> vitest run tests/ui
+
+
+ RUN  v5.1.0 /private/tmp/issue21-rejoin-phase4-a2if0waq/source/client
+
+
+ Test Files  17 passed (17)
+      Tests  109 passed (109)
+   Start at  10:49:52
+   Duration  3.66s (tests 43%, environment 40%, import 12%, transform 5%)
+
+Environment  jsdom was created 17 times · 8.78s total, 40% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

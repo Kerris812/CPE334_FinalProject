@@ -1,0 +1,11 @@
+SEPARATE CI IMPROVEMENT PROPOSAL — NOT IMPLEMENTED
+
+The current Run browser workflows step runs npm run test:e2e without configured traces/screenshots on failure and has no failure-artifact upload step. The original job-log API required admin access, so preserving diagnostic evidence would materially improve future release investigations.
+
+Proposed separate change:
+1. Enable Playwright retain-on-failure traces and only-on-failure screenshots for CI, without retries, timeout increases or skipped tests.
+2. Add an always-available-on-failure upload of error-context.md, sanitized result metadata and failure screenshots, with a small retention window (for example7days).
+3. Treat trace archives as sensitive: browser network headers can contain fixture session cookies. Approve private access/retention and redaction before uploading raw traces; never include .env, database exports, production credentials or unrestricted traces as public evidence.
+4. Validate the failure path and artifact availability in a real GitHub workflow. Do not assert success before that run.
+
+Keep this independent from the rejoin synchronization fix. No .github/workflow or Playwright configuration was modified by this regression correction.

@@ -1,0 +1,19 @@
+SPRINT 2 RELEASE-BLOCKING REJOIN REGRESSION — PHASES 2–4
+Related #18/#21, S2-TEST-26, cancellation/rejoin and authoritative refresh contracts.
+
+Original CI: run46251794421/PR71 browser verification failed (supplied37passed/1failed of38). Docker passed. API metadata confirms browser-step failure and identical source/candidate tree. Job-log download403; do not claim original remote request timing was observed.
+
+Root cause: helper clicked a historical View my queue link before successful join completion. Native navigation aborted browser POST and new-page latest read an old terminal before commit. Controlled post-NO_SHOW observation persisted newR4 WAITING and independently read it afterward; no backend latest-selection defect demonstrated.
+
+RED: phase2/ef24e28 retains original single1pass; repeated9pass/1fail (third invocation after staff cancellation); full38pass; controlled fourth/post-NO_SHOW diagnostic1expectedfailure. No invalid environment was used. Node22/PG16/UTC/one worker, exact original source unchanged in Phase1/2.
+
+Correction: cc7dad6, only existing client/tests/e2e/issue18-termination.spec.ts. Register specific POST waiter before click, require201/WAITING/new ID and number, await rendered authoritative new number/status before navigating, assert same on private page. Added four persisted identities/numbers/states (CANCELLED,CANCELLED,NO_SHOW,WAITING), historical counter retention, latest new row and exact JOINED entry IDs. All original cancellation/reason/no-show/manual threshold/actor assertions retained. No production/schema/CI changes; no timeout, retry, sleep or skip introduced.
+
+Actual GREEN at cc7dad615f9320e4db2bf6857885898b7cfa7f09:
+Targeted1/1; repeated10/10; complete browser38/38 unchanged count; UI109/109; unit35/35; API192/192; database6/6. Full distinct suite380passed,0failed,0skipped. Repetitions are not new distinct tests. Server typecheck/build and client production build passed. Every runner exit0.
+
+Isolation: exact committed archive, separate disposable API/browser databases, synthetic credentials, Node22.23.5/PG16.16/UTC, workers1. CI major versions match; local macOS/ARM64 differs from Ubuntu/x64 and exact CI patch not available. Raw private traces contain synthetic session headers and are excluded from Git. Sanitized RED logs/network/DB snapshots, GREEN logs, environment, commands, patch and digest manifest are retained.
+
+Remaining: teammate review and REAL GitHub CI on pushed fix; no remote success/push/PR/deploy claimed. Separate CI failure-artifact improvement proposed, not part of this correction. Full release gates still apply.
+
+Exact commands and safe reproduction: commands.txt plus phase2/reproduction.txt. Source/test preparation and cleanup are synthetic only. Recommended commits and scoped PR body included; no push performed.

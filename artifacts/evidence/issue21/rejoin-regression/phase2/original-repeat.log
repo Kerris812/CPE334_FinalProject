@@ -1,0 +1,80 @@
+[WebServer] (node:89485) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:89486) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:89512) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 10 tests using 1 worker
+
+(node:89514) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/e2e/issue18-termination.spec.ts:10:1 › S2-TEST-26: customer and operator cancellation, manual no-show and rejoin (2.9s)
+(node:89556) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   2 tests/e2e/issue18-termination.spec.ts:10:1 › S2-TEST-26: customer and operator cancellation, manual no-show and rejoin (2.4s)
+(node:89600) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   3 tests/e2e/issue18-termination.spec.ts:10:1 › S2-TEST-26: customer and operator cancellation, manual no-show and rejoin (6.7s)
+(node:89643) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   4 tests/e2e/issue18-termination.spec.ts:10:1 › S2-TEST-26: customer and operator cancellation, manual no-show and rejoin (2.2s)
+(node:89651) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   5 tests/e2e/issue18-termination.spec.ts:10:1 › S2-TEST-26: customer and operator cancellation, manual no-show and rejoin (2.2s)
+(node:89659) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   6 tests/e2e/issue18-termination.spec.ts:10:1 › S2-TEST-26: customer and operator cancellation, manual no-show and rejoin (2.2s)
+(node:89667) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   7 tests/e2e/issue18-termination.spec.ts:10:1 › S2-TEST-26: customer and operator cancellation, manual no-show and rejoin (2.2s)
+(node:89675) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   8 tests/e2e/issue18-termination.spec.ts:10:1 › S2-TEST-26: customer and operator cancellation, manual no-show and rejoin (2.1s)
+(node:89683) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   9 tests/e2e/issue18-termination.spec.ts:10:1 › S2-TEST-26: customer and operator cancellation, manual no-show and rejoin (2.1s)
+(node:89689) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  10 tests/e2e/issue18-termination.spec.ts:10:1 › S2-TEST-26: customer and operator cancellation, manual no-show and rejoin (2.3s)
+
+
+  1) tests/e2e/issue18-termination.spec.ts:10:1 › S2-TEST-26: customer and operator cancellation, manual no-show and rejoin 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('WAITING', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('WAITING', { exact: true }) with timeout 5000ms
+      - waiting for getByText('WAITING', { exact: true })
+
+
+      24 |       await customer.getByRole('button', { name: 'Join queue', exact: true }).click();
+      25 |       await customer.getByRole('link', { name: 'View my queue' }).click();
+    > 26 |       await expect(customer.getByText('WAITING', { exact: true })).toBeVisible();
+         |                                                                    ^
+      27 |     }
+      28 |     await join();
+      29 |     await customer.getByRole('button', { name: 'Cancel Queue' }).click();
+        at join (/private/tmp/issue21-rejoin-phase1-iw4nyv16/source/client/tests/e2e/issue18-termination.spec.ts:26:68)
+        at /private/tmp/issue21-rejoin-phase1-iw4nyv16/source/client/tests/e2e/issue18-termination.spec.ts:48:5
+
+    Error Context: ../../../../../tmp/issue21-rejoin-phase1-iw4nyv16/original-repeat/issue18-termination-S2-TES-bc4d9-n-manual-no-show-and-rejoin-repeat2/error-context.md
+
+    Error Context: ../../../../../tmp/issue21-rejoin-phase1-iw4nyv16/original-repeat/issue18-termination-S2-TES-bc4d9-n-manual-no-show-and-rejoin-repeat2/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../tmp/issue21-rejoin-phase1-iw4nyv16/original-repeat/issue18-termination-S2-TES-bc4d9-n-manual-no-show-and-rejoin-repeat2/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../../tmp/issue21-rejoin-phase1-iw4nyv16/original-repeat/issue18-termination-S2-TES-bc4d9-n-manual-no-show-and-rejoin-repeat2/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/e2e/issue18-termination.spec.ts:10:1 › S2-TEST-26: customer and operator cancellation, manual no-show and rejoin 
+  9 passed (34.3s)

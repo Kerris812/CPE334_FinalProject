@@ -1,6 +1,6 @@
 # Sprint 2 release verification
 
-**Local branch verification, not a deployed or human-accepted release.** Named phase evidence lives under `artifacts/evidence/issue21/`. Phase7 final exact-SHA results will be added after execution; pending work is not passed.
+**Local branch verification, not a deployed or human-accepted release.** Named phase evidence lives under `artifacts/evidence/issue21/`. Final local verification passed at `2483285ae20a3c922b76900a20251c4fca4bccd9`; pending human/cloud work is not passed.
 
 The integrated application implements F01–F10, with persisted shared A/B assignments to R/S, party1–4 at R and5–8 at S, one combined CALLED/SERVING slot per queue and dedicated counter, immutable numbering, transactional actual-actor audit, historical terminal linkage, owner/staff cancellation, inclusive300000ms manual no-show, unified dashboard and private server-side position/ETA. Public projection retains four scalars plus exact allowlisted activeEntries. No Sprint3 domain features are included.
 
@@ -31,7 +31,7 @@ Set `VERIFY_SHA` for a specific commit and optional `ISSUE21_PG_PORT`, `E2E_API_
 | 4 eeb310b |107UI passed/1failed,38Chromium passed,0skipped; six widths and real screenshots | phase4/report.json/screenshots |
 | 5 RED92a60a9, fix0cbddf0 |1expected regression failure; then5focused/109UI passed and production build | phase5/report.json/logs |
 | 6 package source0cbddf0 plus workflow/docs changes, commit8ba712b |3Docker builds, YAML parse, temporary containers health/proxy/public/Prisma passed after startup retry | phase6/report.json/logs |
-| 7 final named source commit | PENDING execution at preparation time | phase7 evidence appended after execution |
+| 7 `2483285ae20a3c922b76900a20251c4fca4bccd9` |35unit+192API+6DB+109UI+38Chromium = **380passed,0failed,0skipped**; Prisma/types/builds/three Docker packages all passed | [Phase7 report](../../artifacts/evidence/issue21/phase7/report.json), logs/results/screenshots |
 
 Repeated tests are not added to distinct totals. API coverage includes authenticated/foreign/role/assignment/expiry/revocation, routing/type/FIFO/numbering, lifecycle/threshold/rollback/concurrency, snapshot dashboard/ETA and exact public privacy assertions. Unit arithmetic and real PostgreSQL fixtures are complementary; source-linked matrix scopes every acceptance claim. API restart is different from database restart, both distinct from CloudSQL redeploy.
 
@@ -42,3 +42,5 @@ B1 was a stale eligibility render across snapshot replacement: old clock lived i
 ## Release decision
 
 Updated CI has not run remotely because no push is authorized. Old c26122f green CI is historical. No actual main merge candidate was created/tested, no new tag published, no GCP deployed SHA/backup/recovery/writer-exclusion evidence, and no teammate approval was invented. The [runbook](deployment-runbook.md) blocks migration with incompatible old writers; reviewed manual CD is a gate, not proof. [Readiness](release-readiness.md) and [Deliverable2 preparation](deliverable-2-preparation.md) enumerate missing evidence and planned Sprint3 obligations. Issue21 remains unreleased until those external gates are satisfied.
+
+Final exact-command ledger: [results.tsv](../../artifacts/evidence/issue21/phase7/results.tsv). All14 commands exited0. Cluster shutdown was captured. Final evidence/documentation-only commits after `2483285ae20a3c922b76900a20251c4fca4bccd9` do not change production/test/workflow code; the tested source remains that exact archived commit. Full human/candidate/production gates remain open.

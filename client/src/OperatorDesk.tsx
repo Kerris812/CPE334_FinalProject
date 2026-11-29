@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { HttpError, requestData } from './api-client';
 import type { DashboardCounter, DashboardQueue, OperatorDashboard } from './queue-api';
+import { useRemovedControlFocus } from './useRemovedControlFocus';
 import { useQueueResource } from './useQueueResource';
 import { Button, Card, EmptyState, ErrorState, InlineNotice, PageHeader, StatBlock, StatusBadge } from './components/ui';
 import { QueueNumberDisplay } from './QueueNumberDisplay';
@@ -13,6 +14,8 @@ const conflicts: Record<string, string> = {
   CONCURRENT_UPDATE: 'The queue changed. Review the refreshed counter before trying again.',
   INVALID_TRANSITION: 'This action is no longer valid. The desk has been refreshed.',
   QUEUE_NOT_OPEN: 'This queue is not open.',
+  COUNTER_ACCESS_DENIED: 'This counter is no longer available for the queue.',
+  QUEUE_ACCESS_DENIED: 'You no longer have permission for this action.',
 };
 
 function accessDenied(error: unknown) {
@@ -28,12 +31,13 @@ export function OperatorDesk({ onUnauthenticated }: { onUnauthenticated: () => v
     const dashboard = (await requestData<OperatorDashboard>('/operator/dashboard'))!;
     return { dashboard, received: performance.now() };
   }, []);
-  const resource = useQueueResource(load);
-  const { data, error, loading, refreshing, retry } = resource;
+  const resource = useQueueResource(load, true);
+  const { data, error, loading, refreshing, retry, refreshScope } = resource;
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState('');
   const [failure, setFailure] = useState('');
   const gate = useRef(false);
+  const rememberFocus = useRemovedControlFocus('operator-dashboard-title');
 
   useEffect(() => {
     if (error instanceof HttpError && error.status === 401) onUnauthenticated();
@@ -58,30 +62,36 @@ export function OperatorDesk({ onUnauthenticated }: { onUnauthenticated: () => v
   async function act(path: string, body: Record<string, string>, success: string) {
     const release = beginMutation();
     if (!release) return;
+    let refresh = retry;
     try {
       await requestData(path, body);
       setMessage(success);
     } catch (error) {
-      if (error instanceof HttpError && error.status === 401) onUnauthenticated();
-      else if (accessDenied(error)) setFailure('You no longer have permission for this action.');
-      else setFailure((error instanceof HttpError && conflicts[error.code]) || 'Unable to confirm the update. Check the refreshed dashboard before trying again.');
+      if (error instanceof HttpError && error.status === 401) {
+        refresh = () => {};
+        onUnauthenticated();
+      } else {
+        if (accessDenied(error)) refresh = refreshScope;
+        setFailure((error instanceof HttpError && conflicts[error.code]) || 'Unable to confirm the update. Check the refreshed dashboard before trying again.');
+      }
     } finally {
-      retry();
+      refresh();
       release();
     }
   }
 
   const blocked = pending || refreshing;
   const termination = {
-    disabled: blocked, beginMutation, onUnauthenticated, onRefresh: retry,
+    disabled: blocked, beginMutation, onUnauthenticated, onRefresh: retry, onScopeChanged: refreshScope,
     onSuccess: setMessage, onFailure: setFailure,
   };
   const dashboard = data?.dashboard;
 
-  return <section className="operator-desk" aria-labelledby="operator-dashboard-title">
+  return <section className="operator-desk" aria-labelledby="operator-dashboard-title" onFocusCapture={rememberFocus}>
     <PageHeader id="operator-dashboard-title" action={
       <Button className="dashboard-refresh" variant="secondary" disabled={loading || blocked} pending={refreshing} onClick={retry}>Refresh</Button>
     }>Operator dashboard</PageHeader>
+    {!error && dashboard && <p className="dashboard-snapshot">Updated <time dateTime={dashboard.asOf}>{serviceTime.format(new Date(dashboard.asOf))}</time> Bangkok time</p>}
     <div role="status">{pending ? 'Saving service update…' : message}</div>
     {failure && <InlineNotice>{failure}</InlineNotice>}
     {loading ? <p role="status">Loading operator dashboard…</p>
@@ -99,7 +109,7 @@ function QueuePanel({ queue, counter, act, termination, serverTime }: {
   queue: DashboardQueue;
   counter?: DashboardCounter;
   act: (path: string, body: Record<string, string>, success: string) => Promise<void>;
-  termination: Pick<React.ComponentProps<typeof TerminationControl>, 'disabled' | 'beginMutation' | 'onUnauthenticated' | 'onRefresh' | 'onSuccess' | 'onFailure'>;
+  termination: Pick<React.ComponentProps<typeof TerminationControl>, 'disabled' | 'beginMutation' | 'onUnauthenticated' | 'onRefresh' | 'onScopeChanged' | 'onSuccess' | 'onFailure'>;
   serverTime: () => number;
 }) {
   const heading = `dashboard-queue-${queue.id}`;
@@ -108,7 +118,7 @@ function QueuePanel({ queue, counter, act, termination, serverTime }: {
   const minutes = queue.nextWaitingEstimatedWaitMinutes;
   const canCall = queue.state === 'OPEN' && head && counter && !counter.busy && !active;
 
-  return <Card title={`${queue.code} — ${queue.name}`} titleId={heading} titleAs="h3" aria-labelledby={heading} className="dashboard-queue">
+  return <Card title={`${queue.code} — ${queue.name}`} titleId={heading} titleAs="h3" aria-labelledby={heading} data-focus-heading={heading} className="dashboard-queue">
     <div className="dashboard-counter">
       <span className="availability">{queue.state}</span>
       {counter ? <div className="dashboard-counter-status">
@@ -120,7 +130,7 @@ function QueuePanel({ queue, counter, act, termination, serverTime }: {
       <h4 id={`${heading}-active`}>Active service</h4>
       {active ? <>
         <div className="dashboard-active">
-          <QueueNumberDisplay label="Current queue number" number={active.displayNumber} status={active.status} />
+          <QueueNumberDisplay label="Current queue number" regionLabel="Active queue entry" number={active.displayNumber} status={active.status} />
           <p>Party size: {active.partySize}</p>
         </div>
         <div className="dashboard-times">
@@ -129,10 +139,10 @@ function QueuePanel({ queue, counter, act, termination, serverTime }: {
         </div>
         <div className="dashboard-actions">
           {active.status === 'CALLED' && <>
-            <Button disabled={termination.disabled} onClick={() => void act(`/operator/entries/${active.id}/start-service`, {}, 'Service started.')}>Start Service</Button>
-            <NoShowControl key={active.id} {...termination} entry={{ ...active, counterName: counter?.name }} serverTime={serverTime} />
+            <Button key={active.id} disabled={termination.disabled} onClick={() => void act(`/operator/entries/${active.id}/start-service`, {}, 'Service started.')}>Start Service</Button>
+            <NoShowControl key={`${active.id}:${active.calledAt}:${active.counterId}`} {...termination} entry={{ ...active, counterName: counter?.name }} serverTime={serverTime} />
           </>}
-          {active.status === 'SERVING' && <Button disabled={termination.disabled}
+          {active.status === 'SERVING' && <Button key={active.id} disabled={termination.disabled}
             onClick={() => void act(`/operator/entries/${active.id}/complete`, {}, 'Service completed.')}>Complete Service</Button>}
         </div>
       </> : <p>No active service.</p>}
@@ -152,7 +162,7 @@ function QueuePanel({ queue, counter, act, termination, serverTime }: {
         </ol>
         <p>Next: {head.displayNumber}{counter && <> at {counter.name}</>}</p>
       </> : <p>No waiting customers.</p>}
-      <Button disabled={termination.disabled || !canCall} onClick={() => {
+      <Button key={head?.id} disabled={termination.disabled || !canCall} onClick={() => {
         if (canCall) void act(`/operator/queues/${queue.id}/call-next`, { counterId: counter.id, expectedEntryId: head.id }, 'Next customer called.');
       }}>Call Next</Button>
     </section>

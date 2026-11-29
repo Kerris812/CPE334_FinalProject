@@ -71,3 +71,27 @@ test('S2-TEST-26: no-show remains manual and requires confirmation after eligibi
     ['/api/v1/operator/entries/entry/no-show', expect.objectContaining({ body: '{}' })],
   ]);
 });
+
+test('S2-TEST-10/26: premature no-show reports server eligibility, refreshes occupancy, and requires a new confirmation', async () => {
+  const calledAt = '2026-11-29T10:00:00.000Z';
+  const eligibleAt = '2026-11-29T10:05:00.000Z';
+  const called = { ...entry, status: 'CALLED', calledAt };
+  let reads = 0;
+  const fetcher = vi.fn(async (_url: string, options?: RequestInit) => {
+    if (options?.method === 'POST') return {
+      ok: false, status: 409, json: async () => ({ error: { code: 'NO_SHOW_TOO_EARLY', details: { eligibleAt } } }),
+    };
+    const asOf = ++reads === 1 ? eligibleAt : calledAt;
+    return response(dashboardSnapshot([dashboardQueue(queue, [], [called])], asOf));
+  });
+  vi.stubGlobal('fetch', fetcher);
+  render(<OperatorDesk onUnauthenticated={vi.fn()} />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Mark no-show' }));
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirm no-show' }));
+  await screen.findByText(`No-show is available at ${new Date(eligibleAt).toLocaleTimeString()}.`);
+  expect(reads).toBe(2);
+  expect(screen.getByText('OCCUPIED')).toBeTruthy();
+  expect((screen.getByRole('button', { name: 'Mark no-show' }) as HTMLButtonElement).disabled).toBe(true);
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(fetcher.mock.calls.filter(([, options]) => options?.method === 'POST')).toHaveLength(1);
+});

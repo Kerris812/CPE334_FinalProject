@@ -111,6 +111,7 @@ form { display: grid; gap: var(--space-3); }
 .queue-skeleton span { display: block; height: 16px; border: 1px solid var(--burgundy-100); border-radius: var(--radius-control); background: var(--burgundy-50); }
 .queue-skeleton span:nth-child(2) { height: 112px; }
 .availability { display: inline-block; padding: var(--space-1) var(--space-3); border-radius: var(--radius-badge); color: var(--burgundy-700); background: var(--burgundy-50); }
+.dashboard-snapshot { margin: 0 0 var(--space-3); color: var(--taupe-text); font-size: .875rem; }
 .dashboard-counter, .dashboard-counter-status, .dashboard-waiting-heading {
   display: flex;
   flex-wrap: wrap;

@@ -2,6 +2,7 @@ import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { queueRequest, QueueError } from './queue-api';
 import type { CustomerEntry, QueueInfo } from './queue-api';
+import { useRemovedControlFocus } from './useRemovedControlFocus';
 import { useQueueResource } from './useQueueResource';
 import { TerminationControl } from './components/TerminationControl';
 import { QueueNumberDisplay } from './QueueNumberDisplay';
@@ -43,6 +44,7 @@ export function CustomerQueues({ myQueue, onUnauthenticated }: { myQueue: boolea
   const [message, setMessage] = useState('');
   const [pending, setPending] = useState(false);
   const submitting = useRef(false);
+  const rememberFocus = useRemovedControlFocus('queues-title');
   const queues = resource.data?.queues ?? [];
   const queueCode = Number(partySize) >= 5 && Number(partySize) <= 8 ? 'S' : 'R';
   const queue = queues.find(value => value.code === queueCode && value.state === 'OPEN');
@@ -66,8 +68,13 @@ export function CustomerQueues({ myQueue, onUnauthenticated }: { myQueue: boolea
         resource.retry();
       } else if (error instanceof QueueError && error.code === 'QUEUE_NOT_OPEN') { setMessage('This queue is no longer open. Please refresh or try again later.'); resource.retry(); }
       else if (error instanceof QueueError && error.status === 422) setFieldError(error.fields.partySize ?? 'Check the party size and try again.');
-      else if (error instanceof QueueError && error.status === 403) setMessage('You do not have permission to join this queue.');
-      else setMessage('Unable to join the queue. Please try again.');
+      else if (error instanceof QueueError && error.status === 403) {
+        setMessage('You do not have permission to join this queue.');
+        resource.refreshScope();
+      } else {
+        setMessage('Unable to confirm the join. Check your refreshed queue status before trying again.');
+        resource.retry();
+      }
     } finally { submitting.current = false; setPending(false); }
   }
   const lifecycle = entry ? lifecycleTime(entry) : undefined;
@@ -76,7 +83,7 @@ export function CustomerQueues({ myQueue, onUnauthenticated }: { myQueue: boolea
   const Container = myQueue ? Card : 'section';
   const EntryContainer = myQueue ? Fragment : Card;
   const cardProps = myQueue ? { title: 'My queue', titleAs: 'h1' as const, titleId: 'queues-title', badge: entry?.queueCode ?? '—' } : {};
-  return <Container {...cardProps} className={myQueue ? 'customer-status' : 'customer-queues'} aria-labelledby="queues-title">
+  return <Container {...cardProps} className={myQueue ? 'customer-status' : 'customer-queues'} aria-labelledby="queues-title" onFocusCapture={rememberFocus}>
     <>{!myQueue && <PageHeader id="queues-title">Join Restaurant Queue</PageHeader>}</>
     {message && <InlineNotice>{message}</InlineNotice>}
     {resource.loading ? <div className="queue-loading" role="status"><p>Loading queue information…</p>{myQueue && <div className="queue-skeleton" aria-hidden="true"><span /><span /><span /></div>}</div> : <>
@@ -87,7 +94,7 @@ export function CustomerQueues({ myQueue, onUnauthenticated }: { myQueue: boolea
           {entry.status === 'WAITING' && <WaitPanel position={entry.position} estimatedWaitMinutes={entry.estimatedWaitMinutes} />}
           {entry.status === 'WAITING' && <TerminationControl key={entry.id} action="customer-cancel" entry={entry}
             disabled={resource.refreshing || pending} onUnauthenticated={onUnauthenticated}
-            onRefresh={resource.retry} onSuccess={setMessage} onFailure={setMessage} />}
+            onRefresh={resource.retry} onScopeChanged={resource.refreshScope} onSuccess={setMessage} onFailure={setMessage} />}
           {myQueue && !active && <a className="ui-ghost-link" href="/queues">Join a queue</a>}
           {myQueue ? <DetailList items={[
             { label: 'Queue', value: <>Queue {entry.queueCode ?? '—'}</> },

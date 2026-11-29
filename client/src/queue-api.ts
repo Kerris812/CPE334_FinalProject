@@ -1,6 +1,11 @@
 import { requestData } from './api-client';
 export interface QueueInfo { id: string; code: string; name: string; state: string }
 export interface QueueEntry { id: string; displayNumber: string; partySize: number; status: string; joinedAt: string; queueCode?: string; counterId?: string | null; calledAt?: string | null; servingAt?: string | null; completedAt?: string | null; cancelledAt?: string | null; noShowAt?: string | null }
+export interface CustomerEntry extends QueueEntry {
+  position: number | null;
+  estimatedWaitMinutes: number | null;
+}
+
 export interface DashboardCounter {
   id: string;
   code: string;

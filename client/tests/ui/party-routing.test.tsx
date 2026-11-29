@@ -6,7 +6,18 @@ const queues = [{ id: 'r', code: 'R', name: 'Restaurant Waiting Queue', state: '
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); window.history.replaceState({}, '', '/'); });
 function customer(available = queues) {
   window.history.replaceState({}, '', '/queues');
-  const fetcher = vi.fn(async (path: string, options?: RequestInit) => ({ ok: true, status: options?.method === 'POST' ? 201 : 200, json: async () => ({ data: path.endsWith('/auth/me') ? { user: { id: 'c', displayName: 'Guest', role: 'CUSTOMER' } } : path.endsWith('/entries/latest') ? null : options?.method === 'POST' ? { id: 'e', queueCode: 'S', displayNumber: 'S-0001', partySize: 5, status: 'WAITING' } : available }) })); vi.stubGlobal('fetch', fetcher); return fetcher;
+  let joined = false;
+  const entry = { id: 'e', queueCode: 'S', displayNumber: 'S-0001', partySize: 5, status: 'WAITING' };
+  const fetcher = vi.fn(async (path: string, options?: RequestInit) => {
+    const post = options?.method === 'POST';
+    if (post) joined = true;
+    const data = path.endsWith('/auth/me') ? { user: { id: 'c', displayName: 'Guest', role: 'CUSTOMER' } }
+      : path.endsWith('/entries/latest') ? joined ? { ...entry, position: 1, estimatedWaitMinutes: 0 } : null
+      : post ? entry : available;
+    return { ok: true, status: post ? 201 : 200, json: async () => ({ data }) };
+  });
+  vi.stubGlobal('fetch', fetcher);
+  return fetcher;
 }
 test('TEST-057 party size derives queue, explains ranges and submits matching ID', async () => { const fetcher = customer(); render(<App />); const field = await screen.findByLabelText('Party size'); expect(screen.queryByLabelText('Restaurant queue')).toBeNull(); await screen.findByText('Parties of 1–4 use Queue R; parties of 5–8 use Queue S.'); fireEvent.change(field, { target: { value: '5' } }); fireEvent.click(screen.getByRole('button', { name: 'Join queue' })); await screen.findByText('S-0001'); expect(fetcher.mock.calls.find(([, options]) => options?.method === 'POST')?.[0]).toBe('/api/v1/queues/s/entries'); });
 test('TEST-057 missing matching queue disables joining instead of falling back', async () => { customer([queues[0]]); render(<App />); fireEvent.change(await screen.findByLabelText('Party size'), { target: { value: '8' } }); await screen.findByText('Queue S is not open for joining.'); expect((screen.getByRole('button', { name: 'Join queue' }) as HTMLButtonElement).disabled).toBe(true); });

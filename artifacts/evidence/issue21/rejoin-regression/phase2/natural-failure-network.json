@@ -1,0 +1,511 @@
+[
+  {
+    "started": "2026-11-29T10:38:16.967Z",
+    "method": "GET",
+    "path": "queues",
+    "status": 200,
+    "duration_ms": 4.92,
+    "body": {
+      "data": [
+        {
+          "id": "d1d035f8-2ad3-43e0-a4c0-9454728d8a5f",
+          "code": "R",
+          "name": "Restaurant Waiting Queue",
+          "state": "OPEN"
+        },
+        {
+          "id": "1418f19c-5733-438c-be2b-b4a3d1a811bc",
+          "code": "S",
+          "name": "Large Party Waiting Queue",
+          "state": "OPEN"
+        }
+      ]
+    }
+  },
+  {
+    "started": "2026-11-29T10:38:16.967Z",
+    "method": "GET",
+    "path": "customer/entries/latest",
+    "status": 200,
+    "duration_ms": 5.826,
+    "body": {
+      "data": null
+    }
+  },
+  {
+    "started": "2026-11-29T10:38:17.033Z",
+    "method": "POST",
+    "path": "queues/d1d035f8-2ad3-43e0-a4c0-9454728d8a5f/entries",
+    "status": 201,
+    "duration_ms": 12.676,
+    "body": {
+      "data": {
+        "id": "1bb6ae14-a688-4c0d-99ac-4745f27189f0",
+        "queueId": "d1d035f8-2ad3-43e0-a4c0-9454728d8a5f",
+        "displayNumber": "R-0001",
+        "sequence": 1,
+        "partySize": 4,
+        "status": "WAITING",
+        "joinedAt": "2026-11-29T10:38:17.041Z"
+      }
+    }
+  },
+  {
+    "started": "2026-11-29T10:38:17.071Z",
+    "method": "GET",
+    "path": "queues",
+    "status": 200,
+    "duration_ms": 11.589,
+    "body": {
+      "data": [
+        {
+          "id": "d1d035f8-2ad3-43e0-a4c0-9454728d8a5f",
+          "code": "R",
+          "name": "Restaurant Waiting Queue",
+          "state": "OPEN"
+        },
+        {
+          "id": "1418f19c-5733-438c-be2b-b4a3d1a811bc",
+          "code": "S",
+          "name": "Large Party Waiting Queue",
+          "state": "OPEN"
+        }
+      ]
+    }
+  },
+  {
+    "started": "2026-11-29T10:38:17.071Z",
+    "method": "GET",
+    "path": "customer/entries/latest",
+    "status": 200,
+    "duration_ms": 20.274,
+    "body": {
+      "data": {
+        "id": "1bb6ae14-a688-4c0d-99ac-4745f27189f0",
+        "queueCode": "R",
+        "displayNumber": "R-0001",
+        "partySize": 4,
+        "status": "WAITING",
+        "joinedAt": "2026-11-29T10:38:17.041Z",
+        "calledAt": null,
+        "servingAt": null,
+        "completedAt": null,
+        "cancelledAt": null,
+        "noShowAt": null,
+        "position": 1,
+        "estimatedWaitMinutes": 0
+      }
+    }
+  },
+  {
+    "started": "2026-11-29T10:38:17.211Z",
+    "method": "GET",
+    "path": "customer/entries/latest",
+    "status": 200,
+    "duration_ms": 22.641000000000002,
+    "body": {
+      "data": {
+        "id": "1bb6ae14-a688-4c0d-99ac-4745f27189f0",
+        "queueCode": "R",
+        "displayNumber": "R-0001",
+        "partySize": 4,
+        "status": "WAITING",
+        "joinedAt": "2026-11-29T10:38:17.041Z",
+        "calledAt": null,
+        "servingAt": null,
+        "completedAt": null,
+        "cancelledAt": null,
+        "noShowAt": null,
+        "position": 1,
+        "estimatedWaitMinutes": 0
+      }
+    }
+  },
+  {
+    "started": "2026-11-29T10:38:17.407Z",
+    "method": "POST",
+    "path": "customer/entries/1bb6ae14-a688-4c0d-99ac-4745f27189f0/cancel",
+    "status": 200,
+    "duration_ms": 12.482,
+    "body": {
+      "data": {
+        "id": "1bb6ae14-a688-4c0d-99ac-4745f27189f0",
+        "queueCode": "R",
+        "displayNumber": "R-0001",
+        "partySize": 4,
+        "status": "CANCELLED",
+        "joinedAt": "2026-11-29T10:38:17.041Z",
+        "calledAt": null,
+        "servingAt": null,
+        "completedAt": null,
+        "cancelledAt": "2026-11-29T10:38:17.415Z",
+        "noShowAt": null,
+        "position": null,
+        "estimatedWaitMinutes": null
+      }
+    }
+  },
+  {
+    "started": "2026-11-29T10:38:17.420Z",
+    "method": "GET",
+    "path": "customer/entries/latest",
+    "status": 200,
+    "duration_ms": 10.238,
+    "body": {
+      "data": {
+        "id": "1bb6ae14-a688-4c0d-99ac-4745f27189f0",
+        "queueCode": "R",
+        "displayNumber": "R-0001",
+        "partySize": 4,
+        "status": "CANCELLED",
+        "joinedAt": "2026-11-29T10:38:17.041Z",
+        "calledAt": null,
+        "servingAt": null,
+        "completedAt": null,
+        "cancelledAt": "2026-11-29T10:38:17.415Z",
+        "noShowAt": null,
+        "position": null,
+        "estimatedWaitMinutes": null
+      }
+    }
+  },
+  {
+    "started": "2026-11-29T10:38:17.486Z",
+    "method": "GET",
+    "path": "queues",
+    "status": 200,
+    "duration_ms": 4.3260000000000005,
+    "body": {
+      "data": [
+        {
+          "id": "d1d035f8-2ad3-43e0-a4c0-9454728d8a5f",
+          "code": "R",
+          "name": "Restaurant Waiting Queue",
+          "state": "OPEN"
+        },
+        {
+          "id": "1418f19c-5733-438c-be2b-b4a3d1a811bc",
+          "code": "S",
+          "name": "Large Party Waiting Queue",
+          "state": "OPEN"
+        }
+      ]
+    }
+  },
+  {
+    "started": "2026-11-29T10:38:17.486Z",
+    "method": "GET",
+    "path": "customer/entries/latest",
+    "status": 200,
+    "duration_ms": 6.209,
+    "body": {
+      "data": {
+        "id": "1bb6ae14-a688-4c0d-99ac-4745f27189f0",
+        "queueCode": "R",
+        "displayNumber": "R-0001",
+        "partySize": 4,
+        "status": "CANCELLED",
+        "joinedAt": "2026-11-29T10:38:17.041Z",
+        "calledAt": null,
+        "servingAt": null,
+        "completedAt": null,
+        "cancelledAt": "2026-11-29T10:38:17.415Z",
+        "noShowAt": null,
+        "position": null,
+        "estimatedWaitMinutes": null
+      }
+    }
+  },
+  {
+    "started": "2026-11-29T10:38:17.531Z",
+    "method": "POST",
+    "path": "queues/d1d035f8-2ad3-43e0-a4c0-9454728d8a5f/entries",
+    "status": 201,
+    "duration_ms": 10.722999999999999,
+    "body": {
+      "data": {
+        "id": "da6ea981-29c7-4d5f-b834-162837105f0d",
+        "queueId": "d1d035f8-2ad3-43e0-a4c0-9454728d8a5f",
+        "displayNumber": "R-0002",
+        "sequence": 2,
+        "partySize": 4,
+        "status": "WAITING",
+        "joinedAt": "2026-11-29T10:38:17.540Z"
+      }
+    }
+  },
+  {
+    "started": "2026-11-29T10:38:17.545Z",
+    "method": "GET",
+    "path": "queues",
+    "status": 200,
+    "duration_ms": 3.915,
+    "body": {
+      "data": [
+        {
+          "id": "d1d035f8-2ad3-43e0-a4c0-9454728d8a5f",
+          "code": "R",
+          "name": "Restaurant Waiting Queue",
+          "state": "OPEN"
+        },
+        {
+          "id": "1418f19c-5733-438c-be2b-b4a3d1a811bc",
+          "code": "S",
+          "name": "Large Party Waiting Queue",
+          "state": "OPEN"
+        }
+      ]
+    }
+  },
+  {
+    "started": "2026-11-29T10:38:17.545Z",
+    "method": "GET",
+    "path": "customer/entries/latest",
+    "status": 200,
+    "duration_ms": 10.453999999999999,
+    "body": {
+      "data": {
+        "id": "da6ea981-29c7-4d5f-b834-162837105f0d",
+        "queueCode": "R",
+        "displayNumber": "R-0002",
+        "partySize": 4,
+        "status": "WAITING",
+        "joinedAt": "2026-11-29T10:38:17.540Z",
+        "calledAt": null,
+        "servingAt": null,
+        "completedAt": null,
+        "cancelledAt": null,
+        "noShowAt": null,
+        "position": 1,
+        "estimatedWaitMinutes": 0
+      }
+    }
+  },
+  {
+    "started": "2026-11-29T10:38:17.640Z",
+    "method": "GET",
+    "path": "customer/entries/latest",
+    "status": 200,
+    "duration_ms": 10.156,
+    "body": {
+      "data": {
+        "id": "da6ea981-29c7-4d5f-b834-162837105f0d",
+        "queueCode": "R",
+        "displayNumber": "R-0002",
+        "partySize": 4,
+        "status": "WAITING",
+        "joinedAt": "2026-11-29T10:38:17.540Z",
+        "calledAt": null,
+        "servingAt": null,
+        "completedAt": null,
+        "cancelledAt": null,
+        "noShowAt": null,
+        "position": 1,
+        "estimatedWaitMinutes": 0
+      }
+    }
+  },
+  {
+    "started": "2026-11-29T10:38:17.766Z",
+    "method": "GET",
+    "path": "operator/dashboard",
+    "status": 200,
+    "duration_ms": 9.284,
+    "body": {
+      "data": {
+        "asOf": "2026-11-29T10:38:17.773Z",
+        "queues": [
+          {
+            "id": "d1d035f8-2ad3-43e0-a4c0-9454728d8a5f",
+            "code": "R",
+            "name": "Restaurant Waiting Queue",
+            "state": "OPEN",
+            "waitingCount": 1,
+            "waitingEntries": [
+              {
+                "id": "da6ea981-29c7-4d5f-b834-162837105f0d",
+                "displayNumber": "R-0002",
+                "partySize": 4,
+                "status": "WAITING"
+              }
+            ],
+            "activeEntries": [],
+            "nextWaitingEstimatedWaitMinutes": 0
+          }
+        ],
+        "counters": [
+          {
+            "id": "21e99db0-e5a5-48f8-bcca-a8b0108934a3",
+            "code": "R",
+            "name": "Counter R",
+            "eligibleQueueIds": [
+              "d1d035f8-2ad3-43e0-a4c0-9454728d8a5f"
+            ],
+            "busy": false,
+            "occupant": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "started": "2026-11-29T10:38:17.921Z",
+    "method": "POST",
+    "path": "operator/entries/da6ea981-29c7-4d5f-b834-162837105f0d/cancel",
+    "status": 200,
+    "duration_ms": 15.618,
+    "body": {
+      "data": {
+        "id": "da6ea981-29c7-4d5f-b834-162837105f0d",
+        "displayNumber": "R-0002",
+        "partySize": 4,
+        "status": "CANCELLED",
+        "calledAt": null,
+        "servingAt": null,
+        "completedAt": null,
+        "counterId": null,
+        "cancelledAt": "2026-11-29T10:38:17.931Z",
+        "noShowAt": null
+      }
+    }
+  },
+  {
+    "started": "2026-11-29T10:38:17.937Z",
+    "method": "GET",
+    "path": "operator/dashboard",
+    "status": 200,
+    "duration_ms": 9.657,
+    "body": {
+      "data": {
+        "asOf": "2026-11-29T10:38:17.946Z",
+        "queues": [
+          {
+            "id": "d1d035f8-2ad3-43e0-a4c0-9454728d8a5f",
+            "code": "R",
+            "name": "Restaurant Waiting Queue",
+            "state": "OPEN",
+            "waitingCount": 0,
+            "waitingEntries": [],
+            "activeEntries": [],
+            "nextWaitingEstimatedWaitMinutes": null
+          }
+        ],
+        "counters": [
+          {
+            "id": "21e99db0-e5a5-48f8-bcca-a8b0108934a3",
+            "code": "R",
+            "name": "Counter R",
+            "eligibleQueueIds": [
+              "d1d035f8-2ad3-43e0-a4c0-9454728d8a5f"
+            ],
+            "busy": false,
+            "occupant": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "started": "2026-11-29T10:38:17.974Z",
+    "method": "GET",
+    "path": "customer/entries/latest",
+    "status": 200,
+    "duration_ms": 6.555000000000001,
+    "body": {
+      "data": {
+        "id": "da6ea981-29c7-4d5f-b834-162837105f0d",
+        "queueCode": "R",
+        "displayNumber": "R-0002",
+        "partySize": 4,
+        "status": "CANCELLED",
+        "joinedAt": "2026-11-29T10:38:17.540Z",
+        "calledAt": null,
+        "servingAt": null,
+        "completedAt": null,
+        "cancelledAt": "2026-11-29T10:38:17.931Z",
+        "noShowAt": null,
+        "position": null,
+        "estimatedWaitMinutes": null
+      }
+    }
+  },
+  {
+    "started": "2026-11-29T10:38:18.052Z",
+    "method": "GET",
+    "path": "queues",
+    "status": 200,
+    "duration_ms": 4.369,
+    "body": {
+      "data": [
+        {
+          "id": "d1d035f8-2ad3-43e0-a4c0-9454728d8a5f",
+          "code": "R",
+          "name": "Restaurant Waiting Queue",
+          "state": "OPEN"
+        },
+        {
+          "id": "1418f19c-5733-438c-be2b-b4a3d1a811bc",
+          "code": "S",
+          "name": "Large Party Waiting Queue",
+          "state": "OPEN"
+        }
+      ]
+    }
+  },
+  {
+    "started": "2026-11-29T10:38:18.052Z",
+    "method": "GET",
+    "path": "customer/entries/latest",
+    "status": 200,
+    "duration_ms": 7.298,
+    "body": {
+      "data": {
+        "id": "da6ea981-29c7-4d5f-b834-162837105f0d",
+        "queueCode": "R",
+        "displayNumber": "R-0002",
+        "partySize": 4,
+        "status": "CANCELLED",
+        "joinedAt": "2026-11-29T10:38:17.540Z",
+        "calledAt": null,
+        "servingAt": null,
+        "completedAt": null,
+        "cancelledAt": "2026-11-29T10:38:17.931Z",
+        "noShowAt": null,
+        "position": null,
+        "estimatedWaitMinutes": null
+      }
+    }
+  },
+  {
+    "started": "2026-11-29T10:38:18.114Z",
+    "method": "POST",
+    "path": "queues/d1d035f8-2ad3-43e0-a4c0-9454728d8a5f/entries",
+    "status": -1,
+    "duration_ms": 60.0580000000009,
+    "body": null
+  },
+  {
+    "started": "2026-11-29T10:38:18.213Z",
+    "method": "GET",
+    "path": "customer/entries/latest",
+    "status": 200,
+    "duration_ms": 6.472,
+    "body": {
+      "data": {
+        "id": "da6ea981-29c7-4d5f-b834-162837105f0d",
+        "queueCode": "R",
+        "displayNumber": "R-0002",
+        "partySize": 4,
+        "status": "CANCELLED",
+        "joinedAt": "2026-11-29T10:38:17.540Z",
+        "calledAt": null,
+        "servingAt": null,
+        "completedAt": null,
+        "cancelledAt": "2026-11-29T10:38:17.931Z",
+        "noShowAt": null,
+        "position": null,
+        "estimatedWaitMinutes": null
+      }
+    }
+  }
+]

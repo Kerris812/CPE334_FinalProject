@@ -22,10 +22,17 @@ test('pending join disables double submission and displays authoritative number 
   mock.mockImplementationOnce(() => new Promise(r => { resolve = r; }));
   fireEvent.submit(screen.getByRole('button', { name: 'Join queue' }).closest('form')!); fireEvent.submit(screen.getByRole('button', { name: 'Joining…' }).closest('form')!);
   expect((screen.getByLabelText('Party size') as HTMLInputElement).disabled).toBe(true); expect(mock.mock.calls.filter(call => String(call[0]).endsWith('/entries'))).toHaveLength(1);
-  resolve(response(201, { data: entry })); await screen.findByText('R-10000'); expect(screen.getByText('WAITING')).toBeTruthy(); expect(screen.getByRole('link', { name: 'View my queue' }).getAttribute('href')).toBe('/my-queue'); expect(screen.queryByRole('button', { name: 'Join queue' })).toBeNull();
+  mock.mockImplementation(async (path: string) => path.endsWith('/entries/latest')
+    ? response(200, { data: { ...entry, position: 3, estimatedWaitMinutes: 20 } })
+    : response(200, { data: [queue] }));
+  resolve(response(201, { data: entry }));
+  await screen.findByText('Position 3');
+  expect(screen.getByText('Estimated wait: about 20 minutes')).toBeTruthy();
+  expect(mock.mock.calls.filter(([path]) => String(path).endsWith('/entries/latest'))).toHaveLength(2);
+  await screen.findByText('R-10000'); expect(screen.getByText('WAITING')).toBeTruthy(); expect(screen.getByRole('link', { name: 'View my queue' }).getAttribute('href')).toBe('/my-queue'); expect(screen.queryByRole('button', { name: 'Join queue' })).toBeNull();
 });
 test('duplicate conflict refreshes own latest entry and shows actionable message', async () => {
-  await form(); mock.mockResolvedValueOnce(response(409, { error: { code: 'DUPLICATE_ACTIVE_ENTRY' } })); mock.mockResolvedValueOnce(response(200, { data: entry }));
+  await form(); mock.mockResolvedValueOnce(response(409, { error: { code: 'DUPLICATE_ACTIVE_ENTRY' } })); mock.mockResolvedValueOnce(response(200, { data: [queue] })); mock.mockResolvedValueOnce(response(200, { data: entry }));
   fireEvent.click(screen.getByRole('button', { name: 'Join queue' })); await screen.findByText('You already have an active queue entry.'); await screen.findByText('R-10000');
 });
 test('queue discovery recovers from connection errors and supports empty state', async () => {

@@ -1,0 +1,9 @@
+
+ RUN  v5.1.0 /private/tmp/cpe334-issue21-phase0.qngvyb8m/source/client
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  15:21:14
+   Duration  802ms (environment 54%, tests 30%, import 14%, transform 2%)
+

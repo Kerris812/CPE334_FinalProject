@@ -1,0 +1,11 @@
+c8199f46c0a3a801a759ba0e515169eb6c0eaa74 docs(#21): finalize sprint 2 release documentation
+2483285ae20a3c922b76900a20251c4fca4bccd9 docs(#21): prepare final release verification and deliverable evidence
+8ba712bc03c3be41dbde003d1d6d02cc08037d7b chore(#21): prepare safe sprint 2 release
+0cbddf0bd926bf07ece1366834386c89f802cedf fix(#21): derive no-show eligibility from the current snapshot
+92a60a9ea7436fb4fa42c425af15a4850eddecd4 test(#21): reproduce stale no-show eligibility on refresh
+f70edbef2be00233c35aaff7d2bcff0f0736876e test(#21): verify integrated user workflows
+eeb310b2dc34f0097bfa32c83e2a96b8f4e8e50d test(#21): verify migration persistence and concurrency
+2610c07f4217cfa532c4aca11d93df2f280b53b2 test(#21): verify integrated backend and authorization
+33c61a79abeb4a17d653bfa359c294cc100c08ba docs(#21): preserve raw baseline test and build logs
+e0141f139402180beebda63435ea8af76df42451 docs(#21): retain phase 0 and phase 1 verification evidence
+2e18371c51a8ebccd6c8d047e7d4db9d42645872 docs(#21): reconcile sprint 2 acceptance coverage

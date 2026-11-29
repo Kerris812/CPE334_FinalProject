@@ -1,0 +1,65 @@
+{
+  "phase": 4,
+  "status": "complete; local regression passed; remote CI not executed",
+  "tested_sha": "cc7dad615f9320e4db2bf6857885898b7cfa7f09",
+  "branch": "fix/sprint-2-rejoin-regression",
+  "results": {
+    "unit": {
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api": {
+      "passed": 192,
+      "failed": 0,
+      "skipped": 0
+    },
+    "database": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "ui": {
+      "passed": 109,
+      "failed": 0,
+      "skipped": 0
+    },
+    "repeat10": {
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    "e2e": {
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "full_suite_distinct_total": 380,
+  "additional_executions": "Targeted GREEN1 and repeated10 are separate executions of an existing test, not additional distinct tests. Full E2E count stays38.",
+  "checks": {
+    "server_typecheck": "passed",
+    "server_production_build": "passed",
+    "client_production_build": "passed",
+    "all11_runner_commands_exit0": true,
+    "diff_check": "passed",
+    "production_schema_ci_changes": "none"
+  },
+  "environment": "Node22.23.5/npm11.9/PostgreSQL16.16/UTC/workers1/macOS ARM64 host with Linux ARM64 PG container; CI uses Node22/PG16/Ubuntu, exact CI patch/hardware unavailable.",
+  "isolation": "Fresh archive of exact tested SHA; separate disposable rejoin_browser_test/rejoin_full_test/rejoin_api_test only. Blank archive server/.env and synthetic seed credentials. Migration suite uses its own unique databases. No development/production DB accessed.",
+  "root_cause": "Existing historical View my queue link was clicked before POST completion. Navigation aborted browser fetch; new page read old terminal before commit. Postcommit latest returned correct WAITING entry. Test synchronization, not a demonstrated production selection/polling/no-show defect.",
+  "red_evidence": "ef24e28, phase2 original-repeat9pass/1fail at third join; controlled fourth/post-NO_SHOW scheduling0pass/1fail with persisted newWAITING and correct independent latest. Original supplied CI37pass/1fail; public metadata confirms browser-step failure, raw job logs403.",
+  "green_correction": "cc7dad6 waits201/newnumber/WAITING before navigation; checks returned number after navigation and persisted four distinct lifecycle entries, counter links, latest and JOINED IDs.",
+  "scope": "One existing E2E source file changed; no production/configuration/schema changes, tests skipped/removed, timeout increases, arbitrary sleeps or retries.",
+  "ci_improvement": "Proposed separately in ci-artifact-proposal.txt; not implemented. No new GitHub Actions success claimed or workflow triggered.",
+  "commands": "See commands.txt and raw per-suite logs/results.tsv.",
+  "files": "Existing client/tests/e2e/issue18-termination.spec.ts correction in phase3; sanitized evidence under artifacts/evidence/issue21/rejoin-regression; release-verification.md adds current regression reference.",
+  "limitations": "Local reproduction matches CI major versions/timezone/one worker but not Ubuntu x64 exact patch/browser/runtime. Raw traces remain private /tmp, not committed. Independent teammate review and real successful CI on the fix remain required.",
+  "recommended_commits": [
+    "test(#21): preserve rejoin navigation race RED evidence",
+    "fix(#21): synchronize rejoin navigation with committed entry",
+    "test(#21): verify rejoin regression across sprint 2 suites"
+  ],
+  "push_performed": false,
+  "production_deployment_performed": false
+}

@@ -1,0 +1,9 @@
+
+ RUN  v5.1.0 /Users/saibhone/Desktop/CPE334_FinalProject/CPE334_FinalProject/client
+
+
+ Test Files  2 passed (2)
+      Tests  5 passed (5)
+   Start at  15:59:44
+   Duration  818ms (environment 58%, tests 20%, import 15%, transform 6%)
+

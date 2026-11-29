@@ -1,0 +1,39 @@
+{
+  "phase": 4,
+  "status": "verification complete; observed defect deferred Phase5",
+  "tested_sha": "eeb310b",
+  "commands": [
+    "DATABASE_URL=$TEST_DATABASE_URL npm --prefix server run db:migrate",
+    "DATABASE_URL=$TEST_DATABASE_URL npm --prefix server run db:seed",
+    "npm --prefix client run test:ui",
+    "npm --prefix client run test:e2e"
+  ],
+  "results": {
+    "ui": {
+      "passed": 107,
+      "failed": 1,
+      "skipped": 0
+    },
+    "chromium": {
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "traceability": {
+    "A": "sprint1-journey/operator-workflow/customer-status E2E",
+    "B/C": "lab7-shared-operators/party-routing/issue19-counters E2E",
+    "D/E/F": "issue20-customer/issue18-termination E2E plus deterministic Phase2/3 API/estimator fixtures",
+    "G": "issue20-refresh stale head409 then explicit second click",
+    "H": "board-navigation/public-board/customer-status and Phase2 authorization matrix"
+  },
+  "responsive_accessibility": "Chromium320/360/768/1024/1280/1440; width/button>=44 checks, keyboard/dialog focus containment/Escape/restoration, reduced motion and visibility/conflict refresh in issue20-refresh. Genuine screenshots and layout/conflict JSON retained. 320px screenshot visually inspected.",
+  "manual_instructions": "Use two operator contexts and separate customer: exercise A\u2013H in pasted instructions; check screen-reader announcements, mobile tap/focus/contrast and no unexpected poll focus. Capture screenshots at six widths with queue/actor/status/commit. Human acceptance and screen-reader audio NOT performed or approved.",
+  "defect": "B1 reproduced unchanged at issue18-termination.test.tsx:94; stale clock enabled after premature refusal. Preserve ui.log as RED; browser success does not erase UI failure.",
+  "environment": "Archived exact source; Node24/PG17/Chromium; fresh issue21_phase4_test DB at127.0.0.1:55491, API3461/web5491; synthetic fixtures. Historical direct fixture party sizes do not validate join routing; routing checked independently in API/real joined journeys.",
+  "independent_verification": "Fresh disposable browser DB: migrate+seed, set TEST_DATABASE_URL/E2E_API_PORT/E2E_WEB_PORT and evidence dirs, run commands above. Browser source archive prevents overwriting tracked historical screenshots.",
+  "capture": "ui/e2e logs and screenshots tree; no credentials/cookies",
+  "recommended_commit": "test(#21): verify integrated user workflows",
+  "commit_ready": true,
+  "release_ready": false
+}

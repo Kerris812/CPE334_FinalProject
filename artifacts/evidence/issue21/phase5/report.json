@@ -1,0 +1,48 @@
+{
+  "phase": 5,
+  "status": "complete",
+  "defect_id": "B1",
+  "related": "NFR15; S2-F08-AC02; S2-TEST-10/26",
+  "detection": "2026-11-29; Phase0 and Phase4 f70edbe source eeb310b; Node24/jsdom",
+  "severity": "UI eligibility transient; server threshold enforcement remained correct",
+  "reproduction": "Render CALLED with eligible snapshot, rerender same entry with authoritative earlier server clock after premature refusal; record every Mark no-show render. At least one render incorrectly remained enabled.",
+  "root_cause": "NoShowControl stored the previous snapshot clock in state and updated it in an effect, leaving stale eligibility during the first render of a refreshed snapshot.",
+  "correction": "Compute clock from current serverTime during render; use state only to schedule periodic rerenders. No state machine/threshold/authorization changes.",
+  "red_commit": "92a60a9",
+  "red": {
+    "passed": 0,
+    "failed": 1,
+    "skipped": 0
+  },
+  "green_focused": {
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0
+  },
+  "full_ui": {
+    "passed": 109,
+    "failed": 0,
+    "skipped": 0
+  },
+  "build": "client production build passed",
+  "commands": [
+    "cd client && npx vitest run tests/ui/issue21-no-show-clock.test.tsx",
+    "cd client && npx vitest run tests/ui/issue21-no-show-clock.test.tsx tests/ui/issue18-termination.test.tsx",
+    "npm --prefix client run test:ui",
+    "npm --prefix client run build"
+  ],
+  "files": [
+    "client/src/components/TerminationControl.tsx",
+    "client/tests/ui/issue21-no-show-clock.test.tsx",
+    "artifacts/evidence/issue21/phase5/clock-red.log",
+    "artifacts/evidence/issue21/phase5/clock-green.log",
+    "artifacts/evidence/issue21/phase5/ui.log",
+    "artifacts/evidence/issue21/phase5/client-build.log",
+    "artifacts/evidence/issue21/phase5/report.json"
+  ],
+  "capture": "Keep failing render assertions, smallest production diff, GREEN and full UI/build output; final full regression in Phase7.",
+  "limitations": "Does not claim defect-free application or replace human acceptance; release/CI/cloud gates still pending.",
+  "recommended_commit": "fix(#21): derive no-show eligibility from the current snapshot",
+  "commit_ready": true,
+  "release_ready": false
+}

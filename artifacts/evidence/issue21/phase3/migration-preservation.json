@@ -1,0 +1,60 @@
+{
+  "beforeDigest": "5c4b95dd257280f604cb15d21886b83ceb04a4b7f22e20cf9429501df72b10ee",
+  "afterMigrationAndSeedDigest": "5c4b95dd257280f604cb15d21886b83ceb04a4b7f22e20cf9429501df72b10ee",
+  "preservedCounts": {
+    "users": 8,
+    "sessions": 1,
+    "queues": 2,
+    "operator_queue_assignments": 4,
+    "queue_entries": 6,
+    "queue_events": 6
+  },
+  "countersBeforeRepeatedSeed": [
+    {
+      "id": "df9339e5-d667-4d46-8972-ac32d295c0cd",
+      "code": "R",
+      "name": "Counter R",
+      "queueId": "e1e1d3d4-0573-127e-9ee0-480caf1283d6"
+    },
+    {
+      "id": "3bb323ea-470d-4b65-8ae4-f6d68983614b",
+      "code": "S",
+      "name": "Counter S",
+      "queueId": "5dbc98dc-c983-a707-28bd-082d1a47546e"
+    }
+  ],
+  "countersAfterRepeatedSeed": [
+    {
+      "id": "df9339e5-d667-4d46-8972-ac32d295c0cd",
+      "code": "R",
+      "name": "Counter R",
+      "queueId": "e1e1d3d4-0573-127e-9ee0-480caf1283d6"
+    },
+    {
+      "id": "3bb323ea-470d-4b65-8ae4-f6d68983614b",
+      "code": "S",
+      "name": "Counter S",
+      "queueId": "5dbc98dc-c983-a707-28bd-082d1a47546e"
+    }
+  ],
+  "activeBackfill": [
+    {
+      "status": "CALLED",
+      "code": "R"
+    },
+    {
+      "status": "SERVING",
+      "code": "S"
+    }
+  ],
+  "sequences": [
+    {
+      "code": "R",
+      "last_sequence": "42"
+    },
+    {
+      "code": "S",
+      "last_sequence": "87"
+    }
+  ]
+}

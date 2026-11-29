@@ -35,20 +35,22 @@ for (const code of ['R', 'S'] as const) {
       await expect(customerPage.getByText('WAITING', { exact: true })).toBeVisible();
       await login(a, 'operator.a@example.test', process.env.DEMO_OPERATOR_PASSWORD!);
       await login(b, 'operator.b@example.test', process.env.DEMO_OPERATOR_PASSWORD!);
-      await expect(a.getByLabel('Assigned queue').locator('option')).toHaveText(['R — Restaurant Waiting Queue', 'S — Large Party Waiting Queue']);
-      await expect(b.getByLabel('Assigned queue').locator('option')).toHaveText(['R — Restaurant Waiting Queue', 'S — Large Party Waiting Queue']);
-      for (const page of [a, b]) await page.getByLabel('Assigned queue').selectOption(queue.id);
+      for (const host of [a, b]) {
+        await expect(host.getByRole('region', { name: 'R — Restaurant Waiting Queue' })).toBeVisible();
+        await expect(host.getByRole('region', { name: 'S — Large Party Waiting Queue' })).toBeVisible();
+      }
+      const queuePanel = (host: Page) => host.getByRole('region', { name: new RegExp(`^${code} —`) });
       const caller = code === 'R' ? a : b;
       const starter = code === 'R' ? b : a;
-      await caller.getByRole('button', { name: 'Call Next', exact: true }).click();
-      await expect(caller.getByText('CALLED', { exact: true })).toBeVisible();
+      await queuePanel(caller).getByRole('button', { name: 'Call Next', exact: true }).click();
+      await expect(queuePanel(caller).getByText('CALLED', { exact: true })).toBeVisible();
       await starter.getByRole('button', { name: 'Refresh', exact: true }).click();
-      await expect(starter.getByRole('button', { name: 'Start Service', exact: true })).toBeEnabled();
-      await starter.getByRole('button', { name: 'Start Service', exact: true }).click();
-      await expect(starter.getByText('SERVING', { exact: true })).toBeVisible();
+      await expect(queuePanel(starter).getByRole('button', { name: 'Start Service', exact: true })).toBeEnabled();
+      await queuePanel(starter).getByRole('button', { name: 'Start Service', exact: true }).click();
+      await expect(queuePanel(starter).getByText('SERVING', { exact: true })).toBeVisible();
       await caller.getByRole('button', { name: 'Refresh', exact: true }).click();
-      await expect(caller.getByRole('button', { name: 'Complete Service', exact: true })).toBeEnabled();
-      await caller.getByRole('button', { name: 'Complete Service', exact: true }).click();
+      await expect(queuePanel(caller).getByRole('button', { name: 'Complete Service', exact: true })).toBeEnabled();
+      await queuePanel(caller).getByRole('button', { name: 'Complete Service', exact: true }).click();
       await expect(caller.getByText('Service completed.')).toBeVisible();
       await customerPage.getByRole('button', { name: 'Refresh status', exact: true }).click();
       await expect(customerPage.getByText('COMPLETED', { exact: true })).toBeVisible();

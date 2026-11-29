@@ -1,0 +1,34 @@
+{
+  "phase": 2,
+  "status": "complete",
+  "tested_revision": "33c61a79abeb4a17d653bfa359c294cc100c08ba",
+  "environment": "Node24.14/npm11.9/PostgreSQL17; disposable127.0.0.1:55491/issue21_api_test; synthetic accounts",
+  "commands": [
+    "npm --prefix server run test:unit",
+    "npm --prefix server run test:api"
+  ],
+  "results": {
+    "unit": {
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api": {
+      "passed": 190,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "traceability": "S2-TEST-01\u201309/12\u201325/27; retained TEST-001\u2013057 API/unit and L7-001\u2013020; actual files in acceptance-coverage.md",
+  "findings": "Existing authentication/ownership/scope/cancellation/manual300000ms no-show/FIFO/ETA/public allowlist assertions passed. Exact distinct-session race and cancellation/call snapshots remain Phase3 work; full manual acceptance remains pending. B1 UI not addressed by backend pass.",
+  "files": [
+    "artifacts/evidence/issue21/phase2/report.json",
+    "artifacts/evidence/issue21/phase2/unit.log",
+    "artifacts/evidence/issue21/phase2/api.log"
+  ],
+  "independent_verification": "Use the isolated database guard and synthetic environment from Phase0 commands; run the two commands above. Do not use development or production DATABASE_URL as a test target.",
+  "capture": "Raw logs, tested SHA, isolated DB names and mapped assertions; no tokens/cookies/database export.",
+  "recommended_commit": "test(#21): verify integrated backend and authorization",
+  "commit_ready": true,
+  "release_ready": false
+}

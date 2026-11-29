@@ -1,0 +1,12 @@
+check	exit_code
+unit	0
+api	0
+database	0
+server-typecheck	0
+server-build	0
+ui	1
+client-build	0
+prisma	0
+browser-migrate	0
+browser-seed	0
+e2e	0

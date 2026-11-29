@@ -1,0 +1,12 @@
+check	exit
+repeat10	0
+browser-migrate	0
+browser-seed	0
+e2e	0
+ui	0
+unit	0
+api	0
+database	0
+server-typecheck	0
+server-build	0
+client-build	0

@@ -1,3 +1,4 @@
+import { assertPublicBoard as publicShape } from './public-board-assertions';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -9,11 +10,7 @@ const customerPassword = process.env.DEMO_CUSTOMER_PASSWORD ?? local.DEMO_CUSTOM
 const operatorPassword = process.env.DEMO_OPERATOR_PASSWORD ?? local.DEMO_OPERATOR_PASSWORD;
 const evidence = process.env.LAB7_EVIDENCE_DIR ?? '../artifacts/evidence/sprint1';
 test.afterAll(() => db.$disconnect());
-function publicShape(body: unknown) {
-  const paths: string[] = [];
-  function visit(value: unknown, prefix = '') { if (value !== null && typeof value === 'object') { expect(Array.isArray(value)).toBe(false); for (const [key, child] of Object.entries(value)) { const path = prefix ? `${prefix}.${key}` : key; paths.push(path); visit(child, path); } } }
-  visit(body); expect(paths.sort()).toEqual(['data', 'data.calledNumber', 'data.queueCode', 'data.serviceState', 'data.waitingCount'].sort());
-}
+
 async function fits(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   for (const button of await page.getByRole('button').all()) {
@@ -49,28 +46,30 @@ test('TEST-043 complete seeded R-0001 release journey with five isolated browser
     await expect(customer.getByText('R-0001', { exact: true })).toBeVisible();
     const duplicate = await customer.request.post(`/api/v1/queues/${queue.id}/entries`, { headers: { Origin: origin }, data: { partySize: 4 } }); const duplicateBody = await duplicate.json(); expect(duplicate.status()).toBe(409); expect(duplicateBody.error.code).toBe('DUPLICATE_ACTIVE_ENTRY');
     await customer.getByRole('link', { name: 'View my queue' }).click(); await expect(customer.getByText('WAITING', { exact: true })).toBeVisible();
-    await login(host, operatorA.email, operatorPassword); await expect(host.getByLabel('Assigned queue').locator('option')).toHaveCount(2); await host.getByLabel('Assigned queue').selectOption(queue.id);
-    await host.getByRole('button', { name: 'Call Next', exact: true }).click(); await expect(host.getByText('CALLED', { exact: true })).toBeVisible();
+    await login(host, operatorA.email, operatorPassword);
+    await expect(host.getByRole('region', { name: /^[RS] —/ })).toHaveCount(2);
+    const panel = host.getByRole('region', { name: /^R —/ });
+    await panel.getByRole('button', { name: 'Call Next', exact: true }).click(); await expect(host.getByText('CALLED', { exact: true })).toBeVisible();
     await customer.getByRole('button', { name: 'Refresh status', exact: true }).click(); await expect(customer.getByText('CALLED', { exact: true })).toBeVisible();
     await board.goto('/board/R'); await expect(board.getByText('R-0001', { exact: true })).toBeVisible();
     await host.screenshot({ path: `${evidence}/operator-called-desktop.png`, fullPage: true });
-    await host.getByRole('button', { name: 'Start Service', exact: true }).click(); await expect(host.getByText('SERVING', { exact: true })).toBeVisible();
+    await panel.getByRole('button', { name: 'Start Service', exact: true }).click(); await expect(host.getByText('SERVING', { exact: true })).toBeVisible();
     await customer.getByRole('button', { name: 'Refresh status', exact: true }).click(); await expect(customer.getByText('SERVING', { exact: true })).toBeVisible();
     await board.getByRole('button', { name: 'Refresh' }).click(); await expect(board.getByText('SERVING', { exact: true })).toBeVisible();
     await board.screenshot({ path: `${evidence}/public-serving-desktop.png`, fullPage: true });
     for (const width of [360, 768, 1440]) { await host.setViewportSize({ width, height: 1000 }); await fits(host); await board.setViewportSize({ width, height: 1000 }); await fits(board); }
     await host.setViewportSize({ width: 360, height: 1000 }); await host.screenshot({ path: `${evidence}/operator-serving-mobile.png`, fullPage: true });
     await board.setViewportSize({ width: 360, height: 1000 }); await board.screenshot({ path: `${evidence}/public-serving-mobile.png`, fullPage: true });
-    await host.getByRole('button', { name: 'Complete Service', exact: true }).click(); await expect(host.getByText('Service completed.')).toBeVisible();
+    await panel.getByRole('button', { name: 'Complete Service', exact: true }).click(); await expect(host.getByText('Service completed.')).toBeVisible();
     await customer.getByRole('button', { name: 'Refresh status', exact: true }).click(); await expect(customer.getByText('COMPLETED', { exact: true })).toBeVisible(); await customer.reload(); await expect(customer.getByText('COMPLETED', { exact: true })).toBeVisible(); await fits(customer);
     await customer.screenshot({ path: `${evidence}/customer-completed-mobile.png`, fullPage: true });
-    const boardResponse = await board.request.get('/api/v1/public/queues/R/board'); expect(boardResponse.status()).toBe(200); const publicBody = await boardResponse.json(); publicShape(publicBody); expect(publicBody.data).toEqual({ queueCode: 'R', calledNumber: null, serviceState: null, waitingCount: 0 });
+    const boardResponse = await board.request.get('/api/v1/public/queues/R/board'); expect(boardResponse.status()).toBe(200); const publicBody = await boardResponse.json(); publicShape(publicBody); expect(publicBody.data).toEqual({ queueCode: 'R', calledNumber: null, serviceState: null, waitingCount: 0, activeEntries: [] });
     expect((await board.context().cookies()).some(cookie => cookie.name === 'qs_session')).toBe(false); await expect(board.getByRole('button', { name: 'Log out' })).toHaveCount(0);
     await login(otherCustomer, 'customer.b@example.test', customerPassword); const foreign = await otherCustomer.request.get(`/api/v1/customer/entries/${entryId}`); const foreignBody = await foreign.json(); expect(foreign.status()).toBe(404); expect(foreignBody.error.code).toBe('ENTRY_NOT_FOUND');
     const before = await db.queueEntry.findUniqueOrThrow({ where: { id: entryId } }); const beforeEvents = await db.queueEvent.findMany({ where: { entryId }, orderBy: { occurredAt: 'asc' } });
     const unassigned = await db.user.create({ data: { email: `journey-unassigned-${randomUUID()}@example.test`, displayName: 'Unassigned journey host', role: 'OPERATOR', passwordHash: operatorA.passwordHash } });
     unassignedId = unassigned.id;
-    await login(otherOperator, unassigned.email, operatorPassword); await expect(otherOperator.getByText('No assigned queues.')).toBeVisible();
+    await login(otherOperator, unassigned.email, operatorPassword); await expect(otherOperator.getByText('No queues assigned.')).toBeVisible();
     expect((await otherOperator.request.get(`/api/v1/operator/queues/${queue.id}/desk`)).status()).toBe(403);
     const denials: { path: string; status: number; code: string }[] = [];
     for (const path of [`/queues/${queue.id}/call-next`, `/entries/${entryId}/start-service`, `/entries/${entryId}/complete`]) { const denied = await otherOperator.request.post(`/api/v1/operator${path}`, { headers: { Origin: origin }, data: {} }); const deniedBody = await denied.json(); expect(denied.status()).toBe(403); expect(deniedBody.error.code).toBe('QUEUE_ACCESS_DENIED'); denials.push({ path, status: denied.status(), code: deniedBody.error.code }); }

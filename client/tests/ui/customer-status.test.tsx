@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { CustomerQueues } from '../../src/CustomerQueues';
 const entry = { id: 'entry', queueCode: 'R', displayNumber: 'R-10000', partySize: 4, status: 'WAITING', joinedAt: '2026-11-06T10:00:00.000Z', calledAt: null, servingAt: null, completedAt: null };
@@ -20,6 +20,7 @@ test('TEST-030 customer status loading, empty and all four lifecycle states use 
   mock.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
   render(<CustomerQueues myQueue onUnauthenticated={unauthorized} />);
   expect(screen.getByText('Loading queue information…')).toBeTruthy();
+  await waitFor(() => expect(finish).toBeTypeOf('function'));
   await act(async () => { finish(response(200, { data: null })); });
   expect(screen.getByText('You have no queue entry.')).toBeTruthy();
   for (const status of ['WAITING', 'CALLED', 'SERVING', 'COMPLETED']) {

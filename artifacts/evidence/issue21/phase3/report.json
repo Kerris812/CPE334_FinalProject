@@ -1,0 +1,39 @@
+{
+  "phase": 3,
+  "status": "complete",
+  "base_sha": "2610c07f4217cfa532c4aca11d93df2f280b53b2",
+  "changes": [
+    "server/tests/api/issue21-integration.test.ts: two distinct sessions and database lock barriers; exact loser code, one actor event, winner-only sequence, cancel/call occupancy snapshots",
+    "server/tests/database/issue19-migration.test.ts: capture matching SHA256 before/after migration/reseed snapshot digests"
+  ],
+  "commands": [
+    "npm --prefix server run test:api",
+    "ISSUE19_MIGRATION_EVIDENCE=$PWD/artifacts/evidence/issue21/phase3/migration-preservation.json npm --prefix server run test:database",
+    "npm --prefix server run typecheck",
+    "pg_ctl -D /tmp/cpe334-issue21-phase0.qngvyb8m/pgdata restart",
+    "diff -u artifacts/evidence/issue21/phase3/postgres-before.txt artifacts/evidence/issue21/phase3/postgres-after.txt"
+  ],
+  "results": {
+    "api": {
+      "passed": 192,
+      "failed": 0,
+      "skipped": 0
+    },
+    "database": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "typecheck": "passed",
+    "database_restart_digest_comparison": "passed"
+  },
+  "traceability": "G1/G2; S2-TEST-05/13\u201320/25/27; FR06/09\u201312/16/24; BR04/05/07/15/16/17/20; NFR05/06/13",
+  "migration": "Historical0001+0002 fixture then actual0003; eight users, session, four assignments, all six entry states and audit; exact snapshots before/after and after seed twice. Invalid legacy data rollback and SQL constraints passed. Existing API restart tests passed separately from real PostgreSQL restart.",
+  "restart_probe": "Synthetic customer restart21@example.test, active R entry RESTART21 sequence9000021 and CALLED audit, then restart same local PGDATA and compare full entry/event hashes plus active state/link. Deleted only probe records afterward. Initial probe omitted required event id and rolled back; corrected fixture used gen_random_uuid and reran successfully.",
+  "limitations": "Local PostgreSQL17 process restart, not CloudSQL or Docker volume/redeploy. Manual/production acceptance remains unverified. No passwords or row exports retained.",
+  "independent_verification": "Set explicit distinct disposable _test URL per Phase0 recipe; run commands above. Existing database test source contains complete historical schema/fixture preparation and cleanup. Restart commands apply only to disposable local cluster.",
+  "capture": "API/database logs, migration JSON beforeDigest==afterMigrationAndSeedDigest, postgres-before/after digests, restart outputs.",
+  "recommended_commit": "test(#21): verify migration persistence and concurrency",
+  "commit_ready": true,
+  "release_ready": false
+}

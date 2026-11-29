@@ -34,15 +34,13 @@ test('TEST-043 real customer and operator workflow reflects on my-queue and publ
   try {
     const host = await hostContext.newPage(); const board = await boardContext.newPage();
     await host.setViewportSize({ width: 1440, height: 1000 }); await login(host, operator.email, process.env.DEMO_OPERATOR_PASSWORD ?? local.DEMO_OPERATOR_PASSWORD);
-    await expect(host.getByLabel('Assigned queue')).toBeVisible(); await host.getByLabel('Assigned queue').selectOption(queue.id);
+    const panel = host.getByRole('region', { name: /^R —/ });
+    await expect(panel).toBeVisible();
+    await expect(host.getByRole('region', { name: /^S —/ })).toHaveCount(0);
     await expect(host.getByRole('button', { name: 'Refresh', exact: true })).toBeEnabled();
     for (const width of [1440, 360]) {
       await host.setViewportSize({ width, height: 1000 });
-      const label = (await host.getByText('Assigned queue', { exact: true }).boundingBox())!;
-      const select = (await host.getByLabel('Assigned queue').boundingBox())!;
-      if (width === 1440) expect(select.x - label.x - label.width).toBeGreaterThanOrEqual(16);
-      const arrow = (await host.locator('.assigned-queue-chevron').boundingBox())!;
-      expect(select.x + select.width - arrow.x - arrow.width).toBeGreaterThanOrEqual(16);
+      await expect(panel.getByRole('list', { name: 'Waiting parties in FIFO order' })).toBeVisible();
       const offset = await host.getByRole('button', { name: 'Refresh', exact: true }).evaluate(button => {
         const range = document.createRange(); range.selectNodeContents(button.querySelector('.ui-button-label')!);
         const text = range.getBoundingClientRect(); const box = button.getBoundingClientRect();
@@ -64,7 +62,7 @@ test('TEST-043 real customer and operator workflow reflects on my-queue and publ
     await host.getByRole('button', { name: 'Complete Service', exact: true }).click(); await expect(host.getByText('Service completed.')).toBeVisible();
     await page.getByRole('button', { name: 'Refresh status', exact: true }).click(); await expect(page.getByText('COMPLETED', { exact: true })).toBeVisible(); await page.reload(); await expect(page.getByText('COMPLETED', { exact: true })).toBeVisible();
     await board.reload(); await expect(board.getByText('No one is being called yet', { exact: true })).toBeVisible();
-    const response = await board.request.get(`/api/v1/public/queues/${queue.id}/board`); expect(Object.keys((await response.json()).data).sort()).toEqual(['calledNumber', 'queueCode', 'serviceState', 'waitingCount']);
+    const response = await board.request.get(`/api/v1/public/queues/${queue.id}/board`); expect(Object.keys((await response.json()).data).sort()).toEqual(['activeEntries', 'calledNumber', 'queueCode', 'serviceState', 'waitingCount']);
     const entry = await db.queueEntry.findFirstOrThrow({ where: { customerId: customer.id } }); expect(entry.status).toBe('COMPLETED'); expect(await db.queueEvent.count({ where: { entryId: entry.id } })).toBe(4);
   } finally { await hostContext.close(); await boardContext.close(); }
 });

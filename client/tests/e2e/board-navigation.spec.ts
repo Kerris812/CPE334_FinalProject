@@ -17,7 +17,7 @@ test('public board Back is keyboard accessible and returns to the in-app source'
 for (const [role, fallback] of [['OPERATOR', '/operator/desk'], ['CUSTOMER', '/my-queue'], [null, '/login']] as const) {
   test(`direct public board Back uses ${role ?? 'anonymous'} fallback`, async ({ page }) => {
     await page.route('**/api/v1/auth/me', route => route.fulfill({ json: { data: { user: role ? { id: 'navigation-test', displayName: 'Navigation account', role } : null } } }));
-    await page.route('**/api/v1/operator/queues', route => route.fulfill({ json: { data: [] } }));
+    await page.route('**/api/v1/operator/dashboard', route => route.fulfill({ json: { data: { asOf: new Date().toISOString(), queues: [], counters: [] } } }));
     await page.route('**/api/v1/customer/entries/latest', route => route.fulfill({ json: { data: null } }));
     await page.setViewportSize({ width: 360, height: 780 });
     await page.goto('/board');

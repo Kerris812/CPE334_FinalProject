@@ -3,9 +3,9 @@ name: Lab 5 CI
 
 on:
   pull_request:
-    branches: [staging, main]
+    branches: [staging, main, sprint-2]
   push:
-    branches: [staging, main]
+    branches: [staging, main, sprint-2]
   workflow_call:
   
 jobs:
@@ -63,6 +63,10 @@ jobs:
         working-directory: server
         run: npm run build
 
+      - name: Check server types
+        working-directory: server
+        run: npm run typecheck
+
       - name: Run server unit tests
         working-directory: server
         run: npm run test:unit
@@ -71,17 +75,43 @@ jobs:
         working-directory: server
         run: npm run test:api
 
+      - name: Run migration and integrity tests
+        working-directory: server
+        run: npm run test:database
+
       - name: Install client dependencies
         working-directory: client
         run: npm ci
 
       - name: Build client
         working-directory: client
+        env:
+          NODE_ENV: production
         run: npm run build
 
       - name: Run client UI tests
         working-directory: client
         run: npm run test:ui
+
+      - name: Install Chromium
+        working-directory: client
+        run: npx playwright install --with-deps chromium
+
+      - name: Prepare isolated browser database
+        env:
+          PGPASSWORD: ci_test_password
+          DATABASE_URL: postgresql://queue_user:ci_test_password@127.0.0.1:5432/restaurant_browser_test
+        run: |
+          createdb -h 127.0.0.1 -U queue_user restaurant_browser_test
+          touch server/.env
+          npm --prefix server run db:migrate
+          npm --prefix server run db:seed
+
+      - name: Run browser workflows
+        working-directory: client
+        env:
+          TEST_DATABASE_URL: postgresql://queue_user:ci_test_password@127.0.0.1:5432/restaurant_browser_test
+        run: npm run test:e2e
 
   docker-build:
     name: Docker Build
@@ -96,3 +126,6 @@ jobs:
 
       - name: Build frontend Docker image
         run: docker build -f client/Dockerfile -t restaurant-queue-client:ci .
+
+      - name: Build Cloud Run frontend Docker image
+        run: docker build -f client/Dockerfile.cloudrun -t restaurant-queue-client-cloudrun:ci .

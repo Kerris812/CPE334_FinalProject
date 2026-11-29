@@ -1,0 +1,13 @@
+
+> restaurant-queue-server@0.1.0 test:unit
+> vitest run tests/unit
+
+
+ RUN  v5.1.0 /Users/saibhone/Desktop/CPE334_FinalProject/CPE334_FinalProject/server
+
+
+ Test Files  6 passed (6)
+      Tests  35 passed (35)
+   Start at  08:54:31
+   Duration  177ms (transform 48%, tests 24%, import 20%, worker 7%)
+

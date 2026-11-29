@@ -6,7 +6,7 @@ const response = (status: number, body?: unknown) => ({ ok: status >= 200 && sta
 let fetchMock: ReturnType<typeof vi.fn>;
 beforeEach(() => {
   window.history.replaceState({}, '', '/login');
-  fetchMock = vi.fn(async (path: string) => ['/api/v1/queues', '/api/v1/operator/queues'].includes(path) ? response(200, { data: [] }) : path.endsWith('/entries/latest') ? response(200, { data: null }) : response(401));
+  fetchMock = vi.fn(async (path: string) => path.endsWith('/operator/dashboard') ? response(200, { data: { asOf: new Date().toISOString(), queues: [], counters: [] } }) : path === '/api/v1/queues' ? response(200, { data: [] }) : path.endsWith('/entries/latest') ? response(200, { data: null }) : response(401));
   vi.stubGlobal('fetch', fetchMock);
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });

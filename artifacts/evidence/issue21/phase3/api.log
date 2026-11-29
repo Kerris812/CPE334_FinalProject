@@ -1,0 +1,24 @@
+
+> restaurant-queue-server@0.1.0 test:api
+> tsx scripts/test-api.ts
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "issue21_api_test", schema "public" at "127.0.0.1:55491"
+
+3 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+
+ RUN  v5.1.0 /Users/saibhone/Desktop/CPE334_FinalProject/CPE334_FinalProject/server
+
+
+ Test Files  22 passed (22)
+      Tests  192 passed (192)
+   Start at  08:55:53
+   Duration  13.88s (tests 88%, import 11%, transform 1%)
+
+    Isolate  22 workers spawned · ~53ms startup each (spawn + environment, per file)
+             at least ~1.12s faster with isolate: false — reuses workers across files instead of one per file
+

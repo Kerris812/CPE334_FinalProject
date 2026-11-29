@@ -1,6 +1,6 @@
 # Sprint 2 engineering specification
 
-> **Issue #19 scope revision:** [Approved dedicated-counter design](issue-19-design-decision.md) supersedes conflicting F-09 capacity, linkage, API and test expectations below.
+> **Issue #19 scope revision:** [Approved dedicated-counter design](issue-19-design-decision.md) governs current counter capacity and linkage. Part D preserves the earlier proposal as historical context.
 
 > NaiCha · CPE334 Theme 9 · 28 November 2026 (Asia/Bangkok) · Sprint 2 Engineering Contracts · Target `sprint-2`
 
@@ -18,7 +18,7 @@ F-06 through F-10 extend the existing React, Express and PostgreSQL system. Pres
 | FR-13 | Owner or assigned operator may cancel WAITING. Persist cancellation time, actor and operator reason atomically. |
 | FR-14 | Assigned operator may manually mark an overdue CALLED entry NO_SHOW and release its counter atomically. |
 | FR-15 | See and act on all assigned queues in one dashboard, with independent waiting counts, all active entries and counter state. |
-| FR-16 | Keep independent R/S queue ordering and persist compatible counter assignments. Allow simultaneous same-queue service with exclusive counter occupancy. |
+| FR-16 | Keep independent R/S queue ordering and persist compatible counter assignments. Allow simultaneous service across R and S with one active entry per queue and dedicated counter. |
 | FR-17 | Show private WAITING position and a capacity-aware, clearly labelled ETA, plus next-waiting ETA on the authorized operator dashboard. |
 | FR-09–12 | Call reserves a counter. Start preserves it, complete releases it, and each lifecycle mutation is audited as the authenticated actor. |
 | FR-22/24 | Refresh and recover safely from stale/conflicting data. Migrate and provision reproducibly and preserve durable state. |
@@ -27,7 +27,7 @@ F-06 through F-10 extend the existing React, Express and PostgreSQL system. Pres
 | --- | --- |
 | BR-01/02/06 | Call the lowest sequence currently WAITING in the selected OPEN queue. No priority or cross-queue FIFO. |
 | BR-04/05 | WAITING, CALLED and SERVING are active for customer uniqueness. All three terminal states permit another join subject to normal rules. |
-| BR-07 / BR-20 | A counter holds at most one CALLED or SERVING entry across all eligible queues. Each CALLED or SERVING entry must hold exactly one eligible counter. Other statuses hold none. Call reserves, start keeps, complete/no-show releases. Two different counters may serve the same queue simultaneously. |
+| BR-07 / BR-20 | Each queue and its dedicated counter hold at most one combined CALLED or SERVING entry. Counter R serves R and Counter S serves S. Call reserves the counter and start retains it. Complete and no-show release occupancy while retaining the historical counter association. WAITING and CANCELLED hold no counter. |
 | BR-08/26 | Legal service and termination edges are exactly those in the diagram. COMPLETED, CANCELLED and NO_SHOW are immutable terminal states. |
 | BR-09–14/28 | Existing role, assignment, session, origin and privacy checks apply on the server. A customer can act only on their own entry. An operator must have current assignment to the target queue and the counter must be eligible for that queue. Handoff does not depend on past actors. |
 | BR-16/17 | Guard source status and occupancy in the transaction. Every successful edge adds exactly one event with actual actor, from/to, entry and server occurrence time. Failures leave entry, occupancy and events intact. |
@@ -68,11 +68,11 @@ NFR-01/04/13 preserve identity and least-privilege DTOs, safe error messages and
 | S2-F07-AC-02 | Unauthorized, wrong-state, missing-call-time and repeated requests produce no writes. Start/no-show race commits one edge. Passage of time alone changes no persisted state. |
 | S2-F08-AC-01 | One dashboard shows all assigned queues, WAITING-only totals, all active entries and accurate occupancy. Unassigned queues and private occupant details stay hidden. Revoking one assignment removes that queue from subsequent reads and denies actions from the same session. |
 | S2-F08-AC-02 | Counters and lifecycle controls reflect server state. Success and conflicts refresh the snapshot. Loading, empty, error, responsive and keyboard paths follow UI specification. |
-| S2-F09-AC-01 | While A serves R-0001 at Counter 1, B can call and serve R-0002 at Counter 2. Repeat independently for S. Either operator may finish the other's service. The board lists both active entries using only the public field allowlist. |
-| S2-F09-AC-02 | Same-counter requests and same-preview requests have a single winner. Two eligible independent reservations serialize FIFO. PostgreSQL rejects duplicate occupancy, invalid linkage and active status without a counter. An audit insert failure rolls back a call and its reservation. |
+| S2-F09-AC-01 | R and S can be served concurrently at their dedicated counters. Either assigned operator can finish the other's service. Each queue board lists up to one active entry using the public field allowlist. |
+| S2-F09-AC-02 | Competing calls to one queue have a single winner. Calls in each queue use its lowest WAITING sequence and can proceed independently across R and S. PostgreSQL rejects duplicate occupancy, invalid linkage and active status without a counter. An audit insert failure rolls back a call and its reservation. |
 | S2-F09-AC-03 | Complete releases only its counter. Assignment, eligibility, numbering and audit history survive restart, migration and repeat seed. An invalid backfill fails without partial changes. An audit insert failure during completion leaves the counter occupied. |
-| S2-F09-AC-04 | Unassigned queue and ineligible counter requests are rejected without writes. Closed/paused queues reject new calls. Shared counter contention across queues cannot double-book. |
-| S2-F10-AC-01 | WAITING position and ETA match the documented formula for deterministic data, including fallback, all-busy, free, overrun and no-capacity cases. |
+| S2-F09-AC-04 | Unassigned queue and ineligible counter requests are rejected without writes. Closed/paused queues reject new calls. A counter cannot serve another queue. |
+| S2-F10-AC-01 | WAITING position and ETA match the documented formula for deterministic data, including fallback, occupied and free dedicated capacity, overrun and unavailable cases. |
 | S2-F10-AC-02 | Customer and operator views show labelled estimates and refresh after cancel, call, no-show and complete. Non-WAITING/empty views omit numeric estimates. Foreign and public reads expose no ETA inputs. |
 
 ## Part B — Feature inventory
@@ -86,9 +86,9 @@ NFR-01/04/13 preserve identity and least-privilege DTOs, safe error messages and
 | F-05 Service lifecycle | FR-09–12 | F-01–04 | Lab 7 handoff maintained, capacity and action projections revised under F-09 |
 | F-06 Cancellation | FR-13 | F-03/05 | Planned, #18 |
 | F-07 Manual no-show | FR-14 | F-05/09 | Planned, #18 |
-| F-08 Dashboard | FR-15/22 | F-05–07/09 | Planned, #20 |
+| F-08 Dashboard | FR-15/22 | F-05–07/09 | Implemented and locally verified in [#20](issue-20-verification.md) |
 | F-09 Counters | FR-16/24 | F-02/05 | Selected scope, implementation planned in #19 |
-| F-10 Waiting experience | FR-17 | F-04/05/08/09 | Planned, #20 |
+| F-10 Waiting experience | FR-17 | F-04/05/08/09 | Implemented and locally verified in [#20](issue-20-verification.md) |
 
 ## Part C — System-level SDS
 
@@ -113,24 +113,25 @@ erDiagram
   QUEUE ||--o{ OPERATOR_QUEUE_ASSIGNMENT : scoped
   USER ||--o{ QUEUE_ENTRY : joins
   QUEUE ||--o{ QUEUE_ENTRY : orders
-  QUEUE ||--o{ COUNTER_QUEUE_ELIGIBILITY : eligible
-  SERVICE_COUNTER ||--o{ COUNTER_QUEUE_ELIGIBILITY : supports
-  SERVICE_COUNTER o|--o| QUEUE_ENTRY : currently_occupies
+  QUEUE ||--o{ SERVICE_COUNTER : has
+  SERVICE_COUNTER o|--o{ QUEUE_ENTRY : associated_with
   QUEUE_ENTRY ||--o{ QUEUE_EVENT : logs
   USER o|--o{ QUEUE_EVENT : acts
 ```
 
-**Persistence.** Add `service_counters(id UUID, code UNIQUE, name)` and `counter_queue_eligibility(queue_id, counter_id)` with a composite primary key and restrictive FKs. Add nullable `queue_entries.counter_id` with a composite FK `(queue_id, counter_id)` to eligibility. Add a CHECK requiring counter_id exactly in CALLED/SERVING and a unique partial index on non-null counter_id. A single column precludes multiple assignments per entry. Derive occupancy from the linked entry, with no separate mutable flag. Existing `cancelledAt`, `noShowAt`, event reason and terminal enum values are already in schema. Add a nullable event counter FK for new CALLED/STARTED/COMPLETED/NO_SHOW events, recording the counter before release. Leave legacy events intact. Keep immutable sequence/number enforcement and the active-customer partial index.
+**Persistence.** Each counter stores its queue ID. A composite foreign key from the entry’s counter and queue IDs enforces queue linkage. The existing queue-level partial unique index and the active-counter partial unique index limit CALLED/SERVING occupancy. Completion and no-show retain the entry’s counter link as history. Audit events store the actual actor and transition. The existing immutable sequence, display number and active-customer uniqueness rules still apply. See the [approved dedicated-counter design](issue-19-design-decision.md).
 
-**Writer isolation.** Use PostgreSQL READ COMMITTED. Resolve stored queue identity for entry actions, lock the queue row first, revalidate actor and scope and hold the operator assignment through commit. Customer cancel locks its own user row before queue as join does. Call then locks the selected eligible counter row and rechecks availability in a subsequent statement after lock acquisition. Entry actions re-read stored status and counter under the queue lock, lock that counter where applicable, then perform a guarded update. For legacy calls with no selection, lock eligible counters in stable code order and choose first currently free. All counter writers take queue before counter, counter locks in code order when plural, and never acquire another queue after a counter. Operator paths need only read user state and hold assignment scope, with no customer-row lock. This permits concurrent service across requests and serializes competing claims, including across R/S on a shared counter. FIFO means committed assignment order, independent of HTTP response order. For stale preview, compare expected entry to fresh FIFO head. Never skip a locked FIFO head. Constraints provide a final check against duplicate occupancy. Commit entry, timestamps, occupancy and audit together. Roll back on error, translating known conflicts per API.
+**Writer isolation.** Lifecycle commands lock the stored entry’s queue, recheck the actor and current assignment, and hold that assignment through commit. Customer join and cancellation take the customer lock before the queue lock. Call then locks the queue’s dedicated counter, checks capacity, and re-reads the FIFO head. Start, completion and no-show validate the stored counter under lock. Commands commit state, timestamps and the audit event together. R and S can proceed independently. A stale preview cannot skip the FIFO head.
 
-**Read isolation.** Fetch dashboard (including history and head ETA), private entry and ETA, desk and public board as separate, internally consistent repeatable-read snapshots. Capture one server as-of time per read. Filter queues by assignments in that snapshot. For a shared counter occupied by an unassigned queue, report busy with occupant null. Compatible desk and board scalar projections use lowest active sequence. The public count always counts WAITING only. The scalar board cannot show a second active number even when two counters serve the queue. Read all active entries for the requested queue in ascending sequence from the same snapshot. Project only displayNumber, counterLabel and serviceState per entry, using the configured public counter name as the label. The UI supports scalar-only responses from legacy servers.
+**Read isolation.** Dashboard, private entry with ETA, desk and public board each use a repeatable-read snapshot. The dashboard and customer estimator take one server as-of timestamp per snapshot. The dashboard reads current assignments and omits out-of-scope queues and counters. The public count is WAITING-only. Its active list has up to one item in the requested queue with only display number, configured counter label and service state. The UI keeps compatibility with scalar-only board responses.
 
-**Migration and rollout.** Back up PostgreSQL and rehearse on a representative clone. Stop old writers and exclude mixed-version write traffic. Preflight that all active legacy rows belong to configured eligible queues, capacity covers them and CALLED/SERVING timestamps required for ongoing actions exist. In one transactional migration create configuration, backfill R→C1 and S→C2 for existing CALLED/SERVING entries, verify coverage, install constraints and remove `queue_entries_one_service_slot` last. Preserve existing numbers, timestamps, event history, assignments, sessions and WAITING/terminal rows. Abort on unexpected records or constraint failure. Provision stable counter codes and eligibility idempotently without reset or duplicate rows. Verify counts/IDs, constraints, baseline authentication/board smoke, and restart persistence before opening traffic. Follow [Lab 5 rollout and recovery](../labs/lab-05/deployment.md). A Cloud Run traffic rollback alone cannot reverse this migration. After cutover use a compatible build or an approved DB restoration/reconciliation plan. Once parallel service exists, the old one-slot model cannot accept that live state without reconciliation.
+**Migration and rollout.** Issue #19 introduced and verified the existing dedicated-counter migration. Issue #20 uses the current schema and migrations. The [Issue #19 verification report](issue-19-verification.md) records the migration and compatibility constraints. Issue #21 owns final integration and release.
 
 **Unaffected components.** Authentication endpoints, session storage, role model, party routing, queue codes, join endpoint contract, queue numbering trigger, health endpoint and legacy public board fields are reused.
 
 ## Part D — Change and approval record
+
+The rows and impact notes below record the Issue #17 proposal. The linked [Issue #19 decision](issue-19-design-decision.md) superseded its shared-counter configuration.
 
 | Evidence / decision | Finding and status |
 | --- | --- |
@@ -168,7 +169,7 @@ All commands use the identity, transaction, error handling and atomic audit conv
 
 **Requirements and actors.** FR-14, BR-07/08/11/16/17/19/20/26. Assigned operator acts on a CALLED entry with a stored counter. The same counter may have been reserved by another operator.
 
-**Success and side effects.** Dashboard computes the earliest action time from calledAt and asks for confirmation. POST no-show. Lock queue then stored counter, check state and sample the server action clock after locks. Compare elapsed time at millisecond precision using the same timestamp for noShowAt and the event. Atomically write NO_SHOW, clear counter and append NO_SHOW event storing counter and actual actor. Refresh all dashboard counters and customer status.
+**Success and side effects.** Dashboard computes the earliest action time from calledAt and asks for confirmation. POST no-show. Lock queue then stored counter, check state and sample the server action clock after locks. Compare elapsed time at millisecond precision using the same timestamp for noShowAt and the event. Atomically write NO_SHOW and the actual-actor event. The terminal state releases occupancy and preserves the historical counter link. Refresh all dashboard counters and customer status.
 
 **Alternatives.** A missing calledAt is an invalid transition. Before threshold return NO_SHOW_TOO_EARLY. A repeat, simultaneous start or wrong source status returns INVALID_TRANSITION for the losing edge. Expiry enables a manual action, with no automatic write or release. Refuse inconsistent stored occupancy as an internal invariant failure.
 
@@ -178,15 +179,15 @@ All commands use the identity, transaction, error handling and atomic audit conv
 
 **Requirements and actors.** FR-15/22, BR-07/11/16/18–20/28. Authenticated operator can load assigned queues and eligible counters. No assignments yields a successful empty snapshot.
 
-**Workflow.** GET dashboard, render R/S sections and a shared set of counter cards. Show FIFO waiting list, next waiting ETA, counts and every active customer in scope. Select queue and eligible free counter, then submit displayed head ID with Call Next. Start/complete target the entry on its persisted counter. Cancel any listed WAITING entry and mark an eligible CALLED entry no-show via the confirmation paths. Show the outcome and refresh the whole snapshot after each action, including assignments and shared occupancy.
+**Workflow.** Read the dashboard and display all assigned queue sections. Show the complete FIFO waiting list, exact WAITING count, next-waiting ETA, and dedicated counter state with the active entry, if any. Call Next automatically uses that queue’s sole counter and submits its ID with the displayed FIFO head ID. Start and Complete target the stored active entry, and any assigned operator can take over. Cancel any WAITING row with a reason and confirm no-show on an eligible CALLED row. After each action, refresh the entire assigned dashboard.
 
-**Data and failure.** Snapshot service reads assignments, counters, entries and history in one repeatable-read transaction. Writes delegate to F-05/06/07/09. A shared counter busy outside operator scope carries no occupant identity. Stale preview, revoked access and stale action status trigger the safe refresh and authorization behaviors in the [UI](ui-spec.md).
+**Data and failure.** Read assignments, counters, entries and history in one repeatable-read transaction. An operator with no assignments gets empty arrays. A revoked assignment removes the queue and its counter from the next read using the same session and denies further actions on that queue. Commands reuse F-05/06/07/09. Stale previews, conflicts and uncertain writes require a fresh read and a new action. See the [UI contract](ui-spec.md).
 
 **Dependencies and completion.** F-05–07, F-09, and the F-10 estimator. S2-F08-AC-01/02. Done when A/B can use one accessible dashboard on both screen sizes and scoped, stale and empty states are tested.
 
 ### F-09 — Service counters
 
-**Requirements and actors.** FR-09–12/16/24, BR-01/02/06/07/11/16/17/20/28. Assigned operator chooses an eligible free counter for an OPEN queue with a WAITING head. Part D defines the C1/C2 configuration.
+**Requirements and actors.** FR-09–12/16/24, BR-01/02/06/07/11/16/17/20/28. An assigned operator may call the WAITING head of an OPEN queue when its dedicated counter is free. Counter R serves Queue R and Counter S serves Queue S.
 
 ```mermaid
 sequenceDiagram
@@ -205,41 +206,29 @@ sequenceDiagram
   end
 ```
 
-**Lifecycle.** Start retains the assignment. Complete and manual no-show capture its counter in the event and release only that assignment. A counter occupied by R is also busy for S under the shared eligibility policy in Part D. Two requests specifying the same preview on different counters cannot silently consume successive entries. A queue-only legacy request calls the fresh head using the lowest free counter. Independent counter reservations using separate fresh heads remain legal. On simultaneous unconditioned calls success follows serialized FIFO.
+**Lifecycle.** Start retains the dedicated counter. Complete and no-show release active occupancy while retaining the terminal entry’s historical counter link. Legacy calls without a counter ID resolve the queue’s dedicated counter. Independent R/S reservations can proceed concurrently, and competing calls within a queue serialize before reading the FIFO head.
 
-**UI and failure.** Select a free counter against a queue with WAITING entries. The server makes the final eligibility and availability determination and UI refreshes on conflict. All database writes, migration and provisioning follow Part C.
+**UI and failure.** The dashboard automatically uses the assigned queue’s dedicated counter. The server makes the final eligibility and availability determination and UI refreshes on conflict. All database writes, migration and provisioning follow Part C.
 
-**Dependencies and completion.** F-02 scope and seed, F-05 lifecycle, #19 migration before combined F-07 release. S2-F09-AC-01–04. Done when invariants, same-queue concurrency, cross-queue contention, migration and restart are verified.
+**Dependencies and completion.** F-02 scope and seed, F-05 lifecycle, #19 migration before combined F-07 release. S2-F09-AC-01–04. Done when invariants, same-queue concurrency, independent R/S service, migration and restart are verified.
 
 ### F-10 — Customer waiting experience
 
 **Requirements and actors.** FR-07/15/17, BR-01/10/11/12/21. Owner reads own entry, operator reads next WAITING ETA per assigned queue, public projection stays restricted. Estimate indicates elapsed time until call from server as-of, measured in rounded-up whole minutes.
 
-**Deterministic estimator.** Use one as-of clock and database snapshot. Position is 1 plus smaller-sequence WAITING entries in the same queue. For service duration D in ms, select up to 20 most recent valid same-queue COMPLETED rows at or before as-of, sorted completedAt descending then ID ascending. Valid duration is positive completedAt minus servingAt. Use arithmetic mean of valid durations if at least five exist, otherwise D = 600,000 ms. Calculate D separately for each queue represented by busy eligible counters, using its completed history internally. Do not expose those inputs.
+**Deterministic estimator.** Use one server as-of time per snapshot. A WAITING entry’s position is one plus the number of lower-sequence WAITING entries in the same queue. For queue duration `D` in milliseconds, select up to 20 valid same-queue COMPLETED rows with `completedAt <= asOf`, ordered by `completedAt DESC, id ASC`. Both timestamps must be present and `completedAt − servingAt` must be positive at millisecond precision. Filter before applying the cap. Use the arithmetic mean with at least five valid samples and `600,000 ms` otherwise.
 
-```mermaid
-flowchart TD
-  A[Read entry head count history and occupancy] --> B{WAITING}
-  B -- No --> C[Return null position and ETA]
-  B -- Yes --> D[Calculate FIFO position]
-  D --> E{OPEN with eligible capacity}
-  E -- No --> F[Return position and null ETA]
-  E -- Yes --> G[Initialize one availability per eligible counter]
-  G --> H[Allocate each earlier waiter to earliest availability]
-  H --> I[Round up minimum availability in minutes]
-```
-
-For each eligible counter, initialize availability as follows.
-
-| Occupancy | Availability in ms |
+| Dedicated counter state | Availability `A` in milliseconds |
 | --- | --- |
-| Free | 0 |
-| SERVING | max(0, D for occupant queue − max(0, as-of − servingAt)) |
-| CALLED | D for occupant queue + max(0, 300,000 − max(0, as-of − calledAt)) |
+| AVAILABLE | `0` |
+| SERVING | `max(0, D − elapsedSinceServing)` |
+| CALLED | `D + max(0, 300,000 − elapsedSinceCall)` |
 
-For each earlier WAITING entry in sequence order, add target queue D to the counter with smallest availability, breaking ties by counter code. ETA is ceil(minimum remaining availability / 60,000). For missing legacy occupant timestamps use elapsed zero. Non-WAITING has null position and ETA. WAITING in a non-OPEN queue or without eligible counters retains position with null ETA. Example with no history, two free counters and position 3 yields 10 minutes. With one SERVING for 4 minutes and one CALLED for 2 minutes, position 1 yields 6 minutes. The model estimates existing commitments and same-queue predecessors. The 300,000 ms term estimates time remaining in the minimum no-show interval and does not predict a counter release. At the threshold the CALLED entry still occupies its counter. It stays occupied until a manual no-show or until service is started and then completed. Operator action timing, shared-counter allocations and service overruns can change the estimate.
+Elapsed time is `max(0, asOf − timestamp)`, or zero if a legacy timestamp is missing. The ETA for an OPEN queue with a dedicated counter is `ceil((A + (position − 1) × D) / 60,000)`. Round only the final result. A non-OPEN queue or missing dedicated counter preserves position with null ETA. Non-WAITING entries return null for both fields. Other queues’ waiters, history and occupancy have no effect.
 
-**Refresh and failure.** Compute ETA on the server for each customer latest/detail read, using one as-of time captured for its database snapshot and no writes. Refresh immediately after successful customer join/cancel, after operator actions for the dashboard, and on the customer’s next visible 10-second poll or visibility return for actions by others. The browser renders server estimates without a local countdown. UI labels the ETA as approximate and shows unavailable when calculation has no capacity. A stale value is identified as such and a foreign lookup returns 404.
+With fallback duration, a free head has ETA 0 and a third waiter has ETA 20 minutes. Five valid eight-minute samples give that third waiter 16 minutes. A SERVING entry four minutes into a ten-minute cycle leaves the head six minutes. A CALLED entry after two minutes gives the head 13 minutes, falling to 10 at the five-minute boundary. A counter can remain occupied at a zero-minute SERVING overrun. The no-show threshold enables the manual action. Occupancy changes only when a qualifying terminal transition commits.
+
+**Refresh and failure.** Calculate estimates on the server for customer latest/detail and the dashboard’s next WAITING entry. Re-read immediately after customer join/cancel and operator actions on the dashboard. The visible status and dashboard views poll every 10 seconds and refresh on visibility return. The browser displays the returned estimate without a countdown. Foreign reads return 404 and public reads have no estimate, rank, or calculation inputs.
 
 **Dependencies and completion.** F-04 ownership, F-09 capacity and F-08 projection. S2-F10-AC-01/02. Done when deterministic fixtures and real customer/operator journeys cover the calculation, refresh and privacy.
 
@@ -272,7 +261,7 @@ Carry forward the original [Sprint 1 Part B matrix](../sprint-1/specification.md
 | F-03 · FR-05/06 · BR-03–06/15/27 | AC/TEST-016–024, L7-AC-10/13/15 | Retain routing, joins, sequence and cross-queue duplicate prevention. Strengthen TEST-019/020 with a simultaneous R/S join by one customer in S2-TEST-25. Add cancellation rejoin in S2-TEST-01/02 and repeat join after NO_SHOW in S2-TEST-23. |
 | F-04 · FR-07/08/22 · BR-10/12 | AC/TEST-025–031 | Retain owner/foreign access and the legacy public field allowlist. Verify the extended list against its separate allowlist in S2-TEST-24. Revise exact private DTO tests for additive nullable fields. Extend board occupancy and WAITING-only assertions with S2-TEST-23/24. |
 | F-05 · FR-09–12 · BR-01/02/06/08/09/11/17/26/28 | AC/TEST-032/033/035–039/041–044; L7-AC-02–06/08/09/12–14 | Retain valid service order, terminal immutability, OPEN guard, distinct actors and FIFO. Supply compatible counters. Update operator desk mocks/journeys, replace queue-selector and 0/1 assertions with both queue sections and per-counter state. Add S2-TEST-10/11/12/19. |
-| F-05/09 · FR-09/16 · BR-07/16/20 | AC/TEST-034/040, TEST-056, L7-AC-07/11 and L7-011/015 | Revise single-slot and one-winner-per-queue assertions to explicit same-counter contention. Test both independent counters and cross-queue shared contention. Revise stress variants to pin the same counter or assert capacity-bounded successes in FIFO order. S2-TEST-12–16/20. |
+| F-05/09 · FR-09/16 · BR-07/16/20 | AC/TEST-034/040, TEST-056, L7-AC-07/11 and L7-011/015 | Retain one winner when calls contend in the same queue. Test independent R/S calls and preserved FIFO under contention. S2-TEST-12–16/20. |
 | F-05/08/09 · FR-11/12/15/16/22 | TEST-043/057, L7-005/010/018/019/020 | Keep handoff, audit atomicity and independent-queue lock checks. Use distinct counters for independent-queue tests. Replace selected-queue stale desk assumptions with scoped dashboard refresh and entry-specific controls. S2-TEST-08/10–12/17/27. S2-TEST-27 extends TEST-041 and L7-020 with rollback assertions for counter reservation and release. |
 
 Affected executable suites include `operator-workflow.test.ts`, `party-routing.test.ts`, `lab7-regression.test.ts`, `queue-views.test.ts`, `public-board.test.ts`, operator desk and Lab 7 UI suites, and the operator workflow, party routing, Sprint 1 and Lab 7 browser journeys. Keep baseline unit routing and numbering assertions. Extend lifecycle unit fixtures for the new legal edges, and invert only the old assertion that those named edges are unavailable.
@@ -289,4 +278,4 @@ Affected executable suites include `operator-workflow.test.ts`, `party-routing.t
 | S2-AC-006 | Part F carries forward Sprint 1 and Lab 7 traceability and records revisions. |
 | S2-AC-007 | Contracts finalized for teammate review. Both teammates’ sign-off on Issue #17 is pending. |
 
-Reviewers should check the Part D decisions, walk through same-counter contention, same-head races and shared-counter ETA, and check the migration/rollback boundary against real deployment assumptions. Record both teammates’ sign-off on #17 before feature implementation. After review, commit the four documents for integration into `sprint-2`.
+Reviewers should check the Part D decisions, walk through same-counter contention, same-head races and dedicated-counter ETA, and check the migration/rollback boundary against real deployment assumptions. Record both teammates’ sign-off on #17 before feature implementation. After review, commit the four documents for integration into `sprint-2`.

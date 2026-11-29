@@ -17,8 +17,8 @@ export function queueRoutes(db: PrismaClient) {
 export function customerEntryRoutes(db: PrismaClient, now: () => Date) {
   const router = Router();
   router.post('/:entryId/cancel', requireOwnedEntry(db), async (req, res) => { res.json({ data: await cancelEntry(db, { id: currentUser(res).id, role: 'CUSTOMER' }, req.params.entryId, req.body, now) }); });
-  router.get('/latest', async (_req, res) => { res.json({ data: await readCustomerEntry(db, currentUser(res).id) }); });
-  router.get('/:entryId', async (req, res) => { res.json({ data: await readCustomerEntry(db, currentUser(res).id, String(req.params.entryId)) }); });
+  router.get('/latest', async (_req, res) => { res.json({ data: await readCustomerEntry(db, currentUser(res).id, now) }); });
+  router.get('/:entryId', async (req, res) => { res.json({ data: await readCustomerEntry(db, currentUser(res).id, now, String(req.params.entryId)) }); });
   return router;
 }
 export function publicBoardRoutes(db: PrismaClient) {

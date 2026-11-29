@@ -3,8 +3,10 @@ import { ApiError } from '../http/errors.js';
 import { canTransition, validId } from '../queues/rules.js';
 const conflict = (code: string, message: string) => new ApiError(409, code, message);
 const denied = () => new ApiError(403, 'QUEUE_ACCESS_DENIED', 'You do not have permission to access this queue.');
-const operationalSelect = { id: true, displayNumber: true, partySize: true, status: true, calledAt: true, servingAt: true, completedAt: true, counterId: true, cancelledAt: true, noShowAt: true } satisfies Prisma.QueueEntrySelect;
-export function entryDto(entry: QueueEntry) { return { id: entry.id, displayNumber: entry.displayNumber, partySize: entry.partySize, status: entry.status, calledAt: entry.calledAt, servingAt: entry.servingAt, completedAt: entry.completedAt, counterId: entry.counterId, cancelledAt: entry.cancelledAt, noShowAt: entry.noShowAt }; }
+export const operationalSelect = { id: true, displayNumber: true, partySize: true, status: true, calledAt: true, servingAt: true, completedAt: true, counterId: true, cancelledAt: true, noShowAt: true } satisfies Prisma.QueueEntrySelect;
+export function entryDto({ id, displayNumber, partySize, status, calledAt, servingAt, completedAt, counterId, cancelledAt, noShowAt }: Prisma.QueueEntryGetPayload<{ select: typeof operationalSelect }>) {
+  return { id, displayNumber, partySize, status, calledAt, servingAt, completedAt, counterId, cancelledAt, noShowAt };
+}
 export async function authorizeOperator(tx: Prisma.TransactionClient, operatorId: string, queueId: string) {
   const operator = await tx.user.findUnique({ where: { id: operatorId }, select: { role: true, isActive: true } });
   if (!operator?.isActive) throw new ApiError(401, 'UNAUTHENTICATED', 'Please sign in to continue.');

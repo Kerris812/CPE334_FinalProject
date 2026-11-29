@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { PublicQueueBoard, PublicQueueDisplay } from '../../src/PublicQueueBoard';
 const board = { queueCode: 'R', calledNumber: 'R-10000', serviceState: 'CALLED', waitingCount: 2 };
@@ -49,6 +49,7 @@ test('board handles slow loading, network failure, safe retry and unknown queue 
   let resolve!: (value: unknown) => void;
   mock.mockImplementationOnce(() => new Promise(done => { resolve = done; }));
   render(<PublicQueueBoard queueId="queue-id" />); expect(screen.getByRole('status').textContent).toBe('Loading public queue status…');
+  await waitFor(() => expect(resolve).toBeTypeOf('function'));
   await act(async () => { resolve(response(503, { error: { message: 'Private SQL diagnostic' } })); });
   expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy(); expect(screen.queryByText('Private SQL diagnostic')).toBeNull();
   mock.mockRejectedValueOnce(new Error('offline'));

@@ -1,3 +1,4 @@
+import { dashboardQueue, dashboardSnapshot } from '../operator-dashboard-fixture';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { CustomerQueues } from '../../src/CustomerQueues';
@@ -35,7 +36,7 @@ test('S2-TEST-26: operator validates the reason and uses the waiting entry ID', 
   let waiting: typeof entry | null = entry;
   const fetcher = vi.fn(async (url: string, options?: RequestInit) => {
     if (options?.method === 'POST') { waiting = null; return response({ ...entry, status: 'CANCELLED' }); }
-    return response(url.endsWith('/queues') ? [queue] : { queue, waitingCount: waiting ? 1 : 0, nextWaiting: waiting, activeEntry: null });
+    return response(dashboardSnapshot([dashboardQueue(queue, waiting ? [waiting] : [])]));
   });
   vi.stubGlobal('fetch', fetcher);
   render(<OperatorDesk onUnauthenticated={vi.fn()} />);
@@ -56,7 +57,7 @@ test('S2-TEST-26: no-show remains manual and requires confirmation after eligibi
   let active = { ...entry, status: 'CALLED', calledAt: new Date(Date.now() - 301000).toISOString() };
   const fetcher = vi.fn(async (url: string, options?: RequestInit) => {
     if (options?.method === 'POST') { active = { ...active, status: 'NO_SHOW' }; return response(active); }
-    return response(url.endsWith('/queues') ? [queue] : { queue, waitingCount: 0, nextWaiting: null, activeEntry: active.status === 'CALLED' ? active : null });
+    return response(dashboardSnapshot([dashboardQueue(queue, [], active.status === 'CALLED' ? [active] : [])]));
   });
   vi.stubGlobal('fetch', fetcher);
   render(<OperatorDesk onUnauthenticated={vi.fn()} />);
@@ -69,4 +70,28 @@ test('S2-TEST-26: no-show remains manual and requires confirmation after eligibi
   expect(fetcher.mock.calls.filter(([, options]) => options?.method === 'POST')).toEqual([
     ['/api/v1/operator/entries/entry/no-show', expect.objectContaining({ body: '{}' })],
   ]);
+});
+
+test('S2-TEST-10/26: premature no-show reports server eligibility, refreshes occupancy, and requires a new confirmation', async () => {
+  const calledAt = '2026-11-29T10:00:00.000Z';
+  const eligibleAt = '2026-11-29T10:05:00.000Z';
+  const called = { ...entry, status: 'CALLED', calledAt };
+  let reads = 0;
+  const fetcher = vi.fn(async (_url: string, options?: RequestInit) => {
+    if (options?.method === 'POST') return {
+      ok: false, status: 409, json: async () => ({ error: { code: 'NO_SHOW_TOO_EARLY', details: { eligibleAt } } }),
+    };
+    const asOf = ++reads === 1 ? eligibleAt : calledAt;
+    return response(dashboardSnapshot([dashboardQueue(queue, [], [called])], asOf));
+  });
+  vi.stubGlobal('fetch', fetcher);
+  render(<OperatorDesk onUnauthenticated={vi.fn()} />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Mark no-show' }));
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirm no-show' }));
+  await screen.findByText(`No-show is available at ${new Date(eligibleAt).toLocaleTimeString()}.`);
+  expect(reads).toBe(2);
+  expect(screen.getByText('OCCUPIED')).toBeTruthy();
+  expect((screen.getByRole('button', { name: 'Mark no-show' }) as HTMLButtonElement).disabled).toBe(true);
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(fetcher.mock.calls.filter(([, options]) => options?.method === 'POST')).toHaveLength(1);
 });

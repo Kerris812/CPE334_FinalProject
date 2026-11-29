@@ -1,4 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client';
+import type { WaitEstimate } from './estimate.js';
+import { counterForEstimate, estimateFromSnapshot } from './wait-snapshot.js';
 import { ApiError } from '../http/errors.js';
 import { formatQueueNumber, joinInput, validId, validatePartyQueue } from './rules.js';
 const duplicate = () => new ApiError(409, 'DUPLICATE_ACTIVE_ENTRY', 'You already have an active queue entry.');
@@ -39,13 +41,47 @@ export async function joinQueue(db: PrismaClient, customerId: string, queueId: u
 }
 const privateSelect = { id: true, displayNumber: true, partySize: true, status: true, joinedAt: true, calledAt: true, servingAt: true, completedAt: true, cancelledAt: true, noShowAt: true, queue: { select: { code: true } } } satisfies Prisma.QueueEntrySelect;
 type PrivateRecord = Prisma.QueueEntryGetPayload<{ select: typeof privateSelect }>;
-export function privateDto(entry: PrivateRecord) {
-  return { id: entry.id, queueCode: entry.queue.code, displayNumber: entry.displayNumber, partySize: entry.partySize, status: entry.status, joinedAt: entry.joinedAt, calledAt: entry.calledAt, servingAt: entry.servingAt, completedAt: entry.completedAt, ...(entry.status === 'CANCELLED' || entry.status === 'NO_SHOW' ? { cancelledAt: entry.cancelledAt, noShowAt: entry.noShowAt, position: null, estimatedWaitMinutes: null } : {}) };
+export function privateDto(entry: PrivateRecord, estimate: WaitEstimate = { position: null, estimatedWaitMinutes: null }) {
+  const { id, displayNumber, partySize, status, joinedAt, calledAt, servingAt, completedAt, cancelledAt, noShowAt } = entry;
+  return { id, queueCode: entry.queue.code, displayNumber, partySize, status, joinedAt, calledAt, servingAt, completedAt, cancelledAt, noShowAt, ...estimate };
 }
-export async function readCustomerEntry(db: PrismaClient, customerId: string, entryId?: string) {
+
+export async function readCustomerEntry(db: PrismaClient, customerId: string, now: () => Date, entryId?: string) {
   const notFound = () => new ApiError(404, 'ENTRY_NOT_FOUND', 'Queue entry not found.');
   if (entryId !== undefined && !validId(entryId)) throw notFound();
-  const entry = await db.queueEntry.findFirst({ where: { customerId, ...(entryId === undefined ? {} : { id: entryId }) }, orderBy: [{ joinedAt: 'desc' }, { id: 'desc' }], select: privateSelect });
-  if (!entry) { if (entryId !== undefined) throw notFound(); return null; }
-  return privateDto(entry);
+
+  return db.$transaction(async tx => {
+    const entry = await tx.queueEntry.findFirst({
+      where: { customerId, ...(entryId === undefined ? {} : { id: entryId }) },
+      orderBy: [{ joinedAt: 'desc' }, { id: 'desc' }],
+      select: { ...privateSelect, sequence: true, queueId: true, queue: { select: { code: true, state: true } } },
+    });
+    const asOf = now();
+    if (!entry) {
+      if (entryId !== undefined) throw notFound();
+      return null;
+    }
+    if (entry.status !== 'WAITING') return privateDto(entry);
+
+    const positionEntries = await tx.queueEntry.findMany({
+      where: { queueId: entry.queueId, status: 'WAITING', sequence: { lt: entry.sequence } },
+      select: { queueId: true, status: true, sequence: true },
+    });
+    const counter = entry.queue.state === 'OPEN' ? await tx.serviceCounter.findFirst({
+      where: { queueId: entry.queueId },
+      orderBy: { code: 'asc' },
+      select: {
+        queueId: true,
+        entries: {
+          where: { status: { in: ['CALLED', 'SERVING'] } },
+          select: { status: true, calledAt: true, servingAt: true },
+        },
+      },
+    }) : null;
+    const estimate = await estimateFromSnapshot(tx, {
+      asOf, entry, queueState: entry.queue.state, positionEntries,
+      counter: counter ? counterForEstimate(counter.queueId, counter.entries[0]) : null,
+    });
+    return privateDto(entry, estimate);
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
 }

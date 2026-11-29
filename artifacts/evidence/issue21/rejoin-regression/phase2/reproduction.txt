@@ -1,0 +1,17 @@
+Phase1 source HEAD dde3e9954a7047c9322989bddfd1ba38823a22e2, candidate tree40039d640f5f618d714d435e90462e11a64dda96.
+Source prepared using git archive HEAD > source.tar and tar extraction under this private directory. Installed server/client node_modules linked, source/server/.env blank. Temporary node@22 installed only under node22 with its npm cache here. No source/test/workflow in repository modified.
+Disposable setup executed:
+docker run -d --name issue21-rejoin-pg16 -p 127.0.0.1:55494:5432 -e POSTGRES_USER=rejoin_local -e POSTGRES_DB=rejoin_browser_test -e POSTGRES_HOST_AUTH_METHOD=trust postgres:16
+npm install --prefix /tmp/issue21-rejoin-phase1-iw4nyv16/node22 --cache /tmp/issue21-rejoin-phase1-iw4nyv16/npm-cache node@22
+source /tmp/issue21-rejoin-phase1-iw4nyv16/env.sh
+export PATH=/tmp/issue21-rejoin-phase1-iw4nyv16/node22/node_modules/.bin:$PATH
+cd /tmp/issue21-rejoin-phase1-iw4nyv16/source
+DATABASE_URL="$TEST_DATABASE_URL" npm --prefix server run db:migrate
+DATABASE_URL="$TEST_DATABASE_URL" npm --prefix server run db:seed
+cd client
+Run exact commands listed in phase1-root-cause.txt, sequentially, without retries. env.sh creates fresh random synthetic demo credentials; changing those variables on a reused seeded DB does not rotate hashes, so recreate disposable DB/container for a fresh independent run.
+Diagnostic config/test live only in source/client/diagnostics and source/client/rejoin-diagnostic.config.ts; original source remains byte-identical. Optional REJOIN_CONTROLLED enables a real queue FOR UPDATE barrier, released after new-page latest response. No production fix or test assertions were edited in the repository.
+For private trace viewer from archive/client:
+npx playwright show-trace /tmp/issue21-rejoin-phase1-iw4nyv16/original-repeat/issue18-termination-S2-TES-bc4d9-n-manual-no-show-and-rejoin-repeat2/trace.zip
+No raw trace headers/cookies should be exported into Git or public CI artifacts.
+Cleanup: docker rm -f issue21-rejoin-pg16 (only disposable container created here). Captured cleanup-state.json before removal; operational PostgreSQL never accessed.

@@ -1,0 +1,52 @@
+[WebServer] (node:89963) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:89964) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:89991) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:89993) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 diagnostics/rejoin-diagnostic.spec.ts:11:1 › DIAGNOSTIC S2-TEST-26: customer and operator cancellation, manual no-show and rejoin (7.5s)
+
+
+  1) diagnostics/rejoin-diagnostic.spec.ts:11:1 › DIAGNOSTIC S2-TEST-26: customer and operator cancellation, manual no-show and rejoin 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('WAITING', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('WAITING', { exact: true }) with timeout 5000ms
+      - waiting for getByText('WAITING', { exact: true })
+
+
+      61 |       log({ event: 'after join click', visibleEntry: await customer.locator('.queue-ticket-content').innerText().catch(() => null) });
+      62 |       await customer.getByRole('link', { name: 'View my queue' }).click();
+    > 63 |       try { await expect(customer.getByText('WAITING', { exact: true })).toBeVisible(); }
+         |                                                                          ^
+      64 |       catch (error) {
+      65 |         release?.();
+      66 |         await holding;
+        at join (/private/tmp/issue21-rejoin-phase1-iw4nyv16/source/client/diagnostics/rejoin-diagnostic.spec.ts:63:74)
+        at /private/tmp/issue21-rejoin-phase1-iw4nyv16/source/client/diagnostics/rejoin-diagnostic.spec.ts:110:5
+
+    Error Context: ../../../../../tmp/issue21-rejoin-phase1-iw4nyv16/controlled/rejoin-diagnostic-DIAGNOST-ac3ae-n-manual-no-show-and-rejoin/error-context.md
+
+    Error Context: ../../../../../tmp/issue21-rejoin-phase1-iw4nyv16/controlled/rejoin-diagnostic-DIAGNOST-ac3ae-n-manual-no-show-and-rejoin/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../tmp/issue21-rejoin-phase1-iw4nyv16/controlled/rejoin-diagnostic-DIAGNOST-ac3ae-n-manual-no-show-and-rejoin/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../../tmp/issue21-rejoin-phase1-iw4nyv16/controlled/rejoin-diagnostic-DIAGNOST-ac3ae-n-manual-no-show-and-rejoin/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    diagnostics/rejoin-diagnostic.spec.ts:11:1 › DIAGNOSTIC S2-TEST-26: customer and operator cancellation, manual no-show and rejoin 

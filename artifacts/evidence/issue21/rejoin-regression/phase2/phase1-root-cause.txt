@@ -1,0 +1,71 @@
+SPRINT 2 REJOIN E2E REGRESSION — PHASE 1 ONLY
+
+Status: reproduction and root-cause analysis complete. Stop before Phase2.
+Repository unchanged: fix/sprint-2-rejoin-regression at dde3e9954a7047c9322989bddfd1ba38823a22e2, clean before/after. No source/test/workflow modifications, source comments, Git writes, push, PR, main change, retries, increased timeouts, arbitrary test sleeps, production database or cloud action. Evidence and observational diagnostic copies are PRIVATE temporary files outside the repository.
+
+CI / MERGE BASELINE
+Public failing run46251794421, PR71 sprint-2->main; Build and Test job141311452265 failed at Run browser workflows; Docker Build141311452499 succeeded. Run head_sha is dde3e9954a7047c9322989bddfd1ba38823a22e2. The same head's push run46251535208 succeeded; this fact does not establish the failed PR run passed.
+PR merge candidate1375a935a332034fed8de8bcd0831b8ce5998cb8 has parents28e662c782028fa38450c12e53778396be2b51f4 and dde3e9954a7047c9322989bddfd1ba38823a22e2. Public Git commit APIs report identical candidate/head tree40039d640f5f618d714d435e90462e11a64dda96. Therefore tested source content equals the proposed merge tree; no merge-specific content discrepancy was found.
+The CI job-log download endpoint returned403 Must have admin rights to Repository; its exact checkout log, CI patch versions and original failure payload cannot be independently read here. The supplied CI stack identifies the fourth join, original line63, after NO_SHOW. That invocation matches the supplied context, not an independently downloaded job log. Do not claim the CI job's concrete response/DB timing was observed remotely.
+
+ENVIRONMENT
+Unchanged HEAD archived with read-only git archive to source/. Installed matching client/server node_modules linked, blank server/.env, no operational environment copied. Source-integrity comparison107 source/test/workflow files identical. Temporary Node22.23.5 and isolated PostgreSQL16.16 on ARM64 Linux container, UTC, workers1, no retries. CI specifies Node22/PostgreSQL16/UTC/workers1; local host is macOS ARM64, CI ubuntu-latest typically x64; CI exact patch/browser/runner versions unavailable. Disposable database rejoin_browser_test only, loopback55494; development URL uses distinct unused name. Random synthetic passwords were generated for seed only and are not included in this report.
+
+ACTUAL REPRODUCTION
+1. Original unchanged failing file alone:1 passed,0 failed,0 skipped (5.2s).
+2. Original unchanged failing file repeat-each10, workers1, trace on:9 passed,1 failed,0 skipped (34.3s). Repeat index2 failed in join at original line26, called at line48: THIRD invocation after operator cancellation. It is the same helper/WAITING timeout as CI, at an earlier terminal-rejoin invocation. No other test file was needed to reproduce.
+3. Original complete E2E suite, workers1, trace retain-on-failure:38 passed,0 failed,0 skipped (41.0s). No new regression cases were added; unchanged full count38. A passing full run does not erase the isolated repeat failure or prove every order dependency absent.
+4. Observational copy only, outside original testDir, with a controlled PostgreSQL queue lock during FOURTH/post-NO_SHOW join:0 passed,1 expected failure,0 skipped. Original join/cancel/no-show assertions retained, no production correction. Lock released after the navigated page's initial latest response, without timeout changes/sleeps/retries. This is a scheduling diagnostic, not a new maintained regression test or a GREEN result.
+
+DEMONSTRATED SEQUENCE
+The helper does: goto /queues -> click Join queue -> click View my queue -> assert WAITING. CustomerQueues renders View my queue for ANY existing entry, including CANCELLED/NO_SHOW. It is already actionable for the PREVIOUS entry and does not prove the new POST has completed.
+Natural failure trace: operator cancelled R-0002 successfully; latest returned R-0002 CANCELLED. Third join POST started10:38:18.114Z but recorded browser status-1/response unavailable as navigation occurred. New-page latest at10:38:18.213Z returned200 with R-0002 CANCELLED. Error context shows /my-queue rendering that cancelled entry; existing5000ms assertion failed. Do not invent a201 response for this interrupted POST; the natural trace cannot prove whether its transaction later committed because finally cleanup removed fixtures.
+Controlled fourth invocation supplies persisted-state evidence:
+-10:40:13.745Z Join click issued POST while old R-0003 NO_SHOW remained visible.
+-10:40:13.765Z PostgreSQL observation confirmed its writer blocked on the held queue lock.
+-10:40:13.799Z native navigation to /my-queue aborted the browser POST (net::ERR_ABORTED).
+-10:40:13.863Z new-page latest returned200/R-0003 NO_SHOW before commit; only then the diagnostic released the lock.
+-Database later held R-0004 WAITING, sequence4, no counter; R-0003 remained NO_SHOW with retained historical counter. Earlier R-0001/R-0002 remained CANCELLED.
+-At assertion failure, independent latest GET returned200 with R-0004 WAITING, position1, ETA0. Thus latest selection is correct after commit; the initial response was correct at its earlier snapshot.
+The response to the aborted browser POST is unavailable, not HTTP201 observed. Durable new row plus later successful private GET establishes server commit independently of client receipt.
+
+TWELVE INVESTIGATION QUESTIONS
+1 Join submitted? YES, traced POST; controlled writer lock additionally proves server transaction reached the queue lock.
+2 POST succeeded? Controlled transaction persisted R-0004; browser response was aborted, so client-side201 cannot be claimed. Natural failing POST outcome beyond trace is unknown.
+3 HTTP status/payload? Earlier joins201/WAITING captured; failing browser POST status-1/no body. Initial latest200 old terminal; later independent latest200 new WAITING. See JSON logs.
+4/5 New row persisted and WAITING? YES in controlled fourth scenario before cleanup; snapshot records all four numbers/statuses.
+6 Previous terminal preserved? YES controlled R1/R2 CANCELLED and R3 NO_SHOW/history retained.
+7 Latest correct? YES after commit; it correctly returned old terminal before commit.
+8 UI stale terminal? YES relative to eventual committed row, but the UI initially rendered a valid precommit read, not a mis-selected row.
+9 Overlapping resource requests overwrite newer accepted state? No such overwrite observed. The new document's first latest read precedes commit. The old document's POST is aborted on navigation and its refresh cannot update the new component. Resource cleanup active=false prevents old completion from setting state.
+10 Navigation before authoritative data? YES, directly demonstrated in natural trace and controlled fourth invocation.
+11 Fixture/order effects? Failure reproduced with only this file; fresh fixtures restore own entries/events/users/sequences. After all runs/controlled cleanup:0 entries,0 events,0 synthetic queue-* users; R/S sequences0. Full38 test pass after repeated run shows no observed residual pollution; does not prove all possible orders.
+12 Application bug or incorrect test assumption? Demonstrated release-test synchronization error: visibility of an existing historical link is wrongly treated as acknowledgement of a newly successful join. Current application permits viewing previous history while join is pending; the test races that valid existing navigation. No backend latest selection, terminal transition, duplicate guard, clock or stale-response algorithm defect was demonstrated. No speculative production change is justified by Phase1 evidence.
+
+CODE REVIEW
+client/tests/e2e/issue18-termination.spec.ts lines22–27 share the helper across initial join, after owner cancellation(line37), after staff cancellation(line48), after NO_SHOW(line63). All three rejoin calls can see an already-present historical link; initial no-entry page also has View my queue fallback, so completion must never be inferred from link visibility.
+client/src/CustomerQueues.tsx submits asynchronously, awaits POST then schedules authoritative resource.retry(); historical entry/link remain rendered while pending. myQueue poll interval10000ms explains why valid old snapshot can remain beyond existing5000ms assertion; increasing timeout would only conceal the ordering mistake.
+server/src/queues/service.ts join uses customer then queue lock, transaction, increment, WAITING insert and actual-actor audit; readCustomerEntry uses owned joinedAt DESC/id DESC repeatable-read snapshot. Captured postcommit independent GET proves correct new-entry selection. Detail route uses the same ownership/read service with ID filter.
+server/src/lifecycle/termination.ts retains owner/staff WAITING rules, validated reason, inclusive300000ms manual CALLED-only no-show, historical counter links and atomic actor events. No evidence these caused navigation race.
+client/src/useQueueResource.ts single-flight/retryQueued/active cancellation reviewed; pre-navigation requests belong to old document, not an observed stale-overwrite of a newer accepted result. Issue21 clock correction derives serverTime during render in NoShowControl and is unrelated to the join helper's early link click.
+server/tests/support/queue-fixture.ts uses separate synthetic users, R/S snapshots and removes own events/entries/sessions/assignments/users; restores queue state/sequence. Repetition is one worker. No additional shared occupancy remains after cleanups observed.
+client/playwright.config.ts uses workers1, isolated ports, API dev:e2e test guard and no reused web server. CI creates distinct browser database/migrates/seeds, touch server/.env; no failure trace/artifact upload configured. All inspected files remain unchanged.
+
+PROPOSED CORRECTION — NOT APPLIED
+In the existing join helper, establish the actual new-entry completion before navigating:
+- Register the join-response promise BEFORE clicking Join queue, matching POST to the selected queue's /entries endpoint.
+- Require201, WAITING and a NEW returned entry ID/display number, then wait for the authoritative /queues UI to show that returned number and WAITING (or the corresponding latest response for that ID plus rendered state).
+- Only then click View my queue and assert BOTH returned number and WAITING on the private page.
+Preserve every existing S2-TEST-26 cancellation/reason/threshold/no-auto-transition/no-show/audit/rejoin assertion, normal5000ms expectation, workers1 and no retries/sleeps. This is synchronization on the documented committed result, not assertion weakening. First use the existing reproduced failure as RED and, in authorized Phase2, add only a focused controlled-scheduling regression if it improves reproducibility. Do not change backend selection, polling interval or production logic without new contrary evidence. No correction/GREEN run was made in Phase1.
+
+EVIDENCE AND COMMANDS
+All evidence: /tmp/issue21-rejoin-phase1-iw4nyv16 (private directory). ci-run/jobs/commits JSON; original-single/repeat/full logs; exits.txt; natural-failure-network.json and natural-failure-stack.json; original-repeat failing trace/error-context; controlled.log/events.jsonl and trace/error-context; cleanup-state.json; repository-integrity.json. Raw traces can include synthetic session cookies; keep private and do not commit/upload unredacted traces. Sanitized JSON omits headers/cookies/passwords; fixture sessions are removed during cleanup and DB container is removed after capture.
+Commands from archive/client after explicit disposable seed, Node22 PATH and TZ=UTC:
+npx playwright test issue18-termination.spec.ts --workers=1 --trace=on --output=/tmp/issue21-rejoin-phase1-iw4nyv16/original-single
+npx playwright test issue18-termination.spec.ts --workers=1 --repeat-each=10 --trace=on --output=/tmp/issue21-rejoin-phase1-iw4nyv16/original-repeat
+npx playwright test --workers=1 --trace=retain-on-failure --output=/tmp/issue21-rejoin-phase1-iw4nyv16/original-full
+Temporary diagnostic: REJOIN_CONTROLLED=1 REJOIN_DIAGNOSTIC_LOG=.../controlled-events.jsonl npx playwright test --config=rejoin-diagnostic.config.ts --workers=1 --trace=on --output=.../controlled
+Exact disposable setup and safe replay command notes are in reproduction.txt. Passwords randomized, not copied.
+Future separate CI improvement: upload error-context/screenshots and privately retained traces on failure, with restricted access/retention and synthetic-only sessions. Not implemented in this phase; traces need redaction before wider sharing.
+
+PHASE 1 COMPLETE: WAITING FOR USER REVIEW

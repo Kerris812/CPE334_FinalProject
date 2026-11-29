@@ -1,0 +1,34 @@
+{
+  "phase": 2,
+  "status": "RED evidence preserved; no production correction",
+  "tested_sha": "dde3e9954a7047c9322989bddfd1ba38823a22e2",
+  "test": "Existing complete S2-TEST-26 is sufficient; no new maintained test or skipped/weakened assertion introduced. Phase1 naturally reproduced original helper failure, with independent controlled fourth-invocation confirmation.",
+  "actual_red_results": {
+    "unchanged_single": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "unchanged_repeat10": {
+      "passed": 9,
+      "failed": 1,
+      "skipped": 0
+    },
+    "unchanged_full": {
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0
+    },
+    "controlled_diagnostic": {
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    }
+  },
+  "root_cause": "Historical View my queue link was actionable before new join completed; navigation aborted browser POST and new page read the old terminal before commit. Independent GET after commit returned the new WAITING row.",
+  "commands": "Exact original/repeated/full/controlled commands and environment reproduction in reproduction.txt and phase1-root-cause.txt.",
+  "privacy": "Only synthetic allowlisted payloads/IDs and logs copied. Raw traces containing cookie headers remain private in /tmp and are NOT committed.",
+  "correction_proposed": "Synchronize helper on HTTP201 and rendered newly returned number/WAITING before navigation. Preserve complete lifecycle and audit assertions.",
+  "production_files_modified": [],
+  "recommended_commit": "test(#21): preserve rejoin navigation race RED evidence"
+}

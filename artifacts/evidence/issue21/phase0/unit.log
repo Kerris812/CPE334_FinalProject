@@ -1,0 +1,13 @@
+
+> restaurant-queue-server@0.1.0 test:unit
+> vitest run tests/unit
+
+
+ RUN  v5.1.0 /private/tmp/cpe334-issue21-phase0.qngvyb8m/source/server
+
+
+ Test Files  6 passed (6)
+      Tests  35 passed (35)
+   Start at  08:20:09
+   Duration  169ms (transform 60%, import 21%, tests 11%, worker 8%)
+

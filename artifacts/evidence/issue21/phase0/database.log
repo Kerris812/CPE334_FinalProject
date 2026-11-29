@@ -1,0 +1,13 @@
+
+> restaurant-queue-server@0.1.0 test:database
+> vitest run tests/database --maxWorkers=1 --no-file-parallelism
+
+
+ RUN  v5.1.0 /private/tmp/cpe334-issue21-phase0.qngvyb8m/source/server
+
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  08:20:26
+   Duration  1.53s (tests 97%, import 1%, transform 1%)
+

@@ -1,0 +1,26 @@
+ISSUE #21 PHASE 1 REPORT
+
+Status: Phase1 complete; waiting for user review. Baseline c26122ffa0a2b2b0e5b21efcbd779a51e3caf46f unchanged.
+
+Work: reconciled current dedicated R/R and S/S counter semantics, four A/B assignment pairs, per-queue/per-counter CALLED/SERVING capacity, retained terminal history, automatic dashboard counter selection, exact private ETA formula and public allowlists. Historical shared C1/C2 proposal remains explicitly historical. Corrected stale implemented/planned labels and preserved NFR-08 as original800ms p95 performance requirement, instead of incorrectly redefining it as ETA determinism. Retained44px and contrast targets. Added controlled migration/writer exclusion obligations.
+
+Created docs/sprint-2/acceptance-coverage.md with all27 Sprint2 scenarios,12 feature AC,7 contract-review criteria,44 Sprint1 AC, TEST-045–057 supplementary mapping,15 Lab7 AC/20 STS cases,9 Lab7 FR/4 preservation requirements,24 FR,28 BR and15 NFR. Every row resolves feature/requirements/criteria, test contract, actual implementation/test source, manual obligation, priority, execution provenance, acceptance status and known limitation, directly or through indexed component/manual keys.
+
+Exact files: see changed-files.txt. Four existing Sprint2 Markdown contracts modified; matrix and Phase0/Phase1 evidence added. No production, schema, test implementation or environment file modified. No Git ref/write/cloud changes.
+
+Execution: documentation verifier PASSED (see documentation-checks.json) and git diff --check PASSED. This phase ran zero product tests:0 passed,0 failed,0 skipped. Existing Phase0 results are preserved evidence only:35 unit,190 API,6 DB,107 UI passed+1 failed initially,38 browser passed; focused UI repeat4/4 and full repeat108/108. Latest suite outcomes377 pass does not erase initial failure. New planned acceptance checks are not counted as skips or passes.
+
+Defects/gaps: B1 early-no-show UI reliability remains open. G1 exact two-session cross-queue join race not proven by current single-cookie tests. G2 cancellation/call race preview-code/full-state/barrier assertions require review. Full actor-route matrix, manual accessibility/mobile/secret/log audit remain planned. Do not weaken STS or claim full NFR acceptance from file passes. No source fix belongs to this phase.
+
+Unresolved release requirements: B2 unsafe migrate-before-compatible-backend sequence/all-writer exclusion, B3 missing mandatory CI gates, B4 teammate/manual acceptance review, B5 exact candidate/deployed SHA, persistence and compatible recovery. NFR08/Sprint3 and Deliverable2 progress remain honestly planned beyond Sprint2 verification. No unresolved R/S architecture or ETA parameter decision remains; the requirement/test gaps and approvals are explicit blockers.
+
+Commands executed and exact independent Bash commands: commands.txt. Main independent check:
+python3 artifacts/evidence/issue21/phase1/verify-docs.py
+Then git diff --check, git diff for the four contracts and git diff --no-index -- /dev/null docs/sprint-2/acceptance-coverage.md to review the new matrix.
+
+Evidence to capture: documentation diff, check JSON, exact baseline SHA, Phase0 initial failure+repeats, digest manifest and review of every open B/G row. Record actual teammate approvals and later scenario/release evidence separately. Copied Phase0 artifacts are byte-identical; no secrets/environment/DB data directories copied.
+
+Recommended commit: docs(#21): reconcile sprint 2 acceptance coverage
+Ready for user's review/commit: YES for this documentation-only phase. No commit was made. Product acceptance/release readiness: NOT APPROVED. Phase2 not started.
+
+PHASE 1 COMPLETE: WAITING FOR USER REVIEW

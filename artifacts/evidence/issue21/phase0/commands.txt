@@ -1,0 +1,22 @@
+Actual baseline execution, from repository root unless noted:
+Read-only Git: status --short; branch --show-current; rev-parse HEAD; log -12 --oneline; branch -avv; log --all --oneline --grep='#66\|#67\|#68\|Revert'; rev-parse main origin/main sprint-2; diff --stat origin/main..sprint-2; log --oneline sprint-2..origin/main; log --oneline origin/main..sprint-2; show 4b72e2a/54a4d27/bbc5c49/09c129a; merge-base origin/main sprint-2; diff --quiet 1a44362 origin/main; diff --quiet 54a4d27 origin/main; merge-tree 54a4d27 origin/main sprint-2; diff --check.
+Snapshot: git archive HEAD > source.tar; tar -xf source.tar -C source; symlink installed client/server node_modules; blank source/server/.env. No operational environment files copied.
+PostgreSQL setup:
+initdb -D /tmp/cpe334-issue21-phase0.qngvyb8m/pgdata -U issue21_local --auth=trust --no-locale --encoding=UTF8
+pg_ctl -D /tmp/cpe334-issue21-phase0.qngvyb8m/pgdata -l /tmp/cpe334-issue21-phase0.qngvyb8m/postgres.log -o '-h 127.0.0.1 -p 55491 -k /tmp/cpe334-issue21-phase0.qngvyb8m' start
+createdb -h 127.0.0.1 -p 55491 -U issue21_local issue21_api_test
+createdb -h 127.0.0.1 -p 55491 -U issue21_local issue21_browser_test
+bash /tmp/cpe334-issue21-phase0.qngvyb8m/verify.sh
+The exact environment and all suite commands are in env.sh and verify.sh.
+Additional UI checks, from source/client:
+npx vitest run tests/ui/issue18-termination.test.tsx
+npm run test:ui
+Docker builds:
+docker build -t cpe334-issue21-phase0-server:baseline /tmp/cpe334-issue21-phase0.qngvyb8m/source
+docker build -f /tmp/cpe334-issue21-phase0.qngvyb8m/source/client/Dockerfile -t cpe334-issue21-phase0-client:baseline /tmp/cpe334-issue21-phase0.qngvyb8m/source
+docker build -f /tmp/cpe334-issue21-phase0.qngvyb8m/source/client/Dockerfile.cloudrun -t cpe334-issue21-phase0-cloudrun-client:baseline /tmp/cpe334-issue21-phase0.qngvyb8m/source
+Public GitHub checks: gh api .../pulls/66 failed (not logged in); web read PR66/67/68 and Issue21; Python urllib failed first on network sandbox and then SSL trust; system curl --fail --silent --show-error succeeded for branches/main, branches/sprint-2 and commits/c26122ffa0a2b2b0e5b21efcbd779a51e3caf46f/check-runs.
+Local env URLs inspected with Python urlparse, only host/port/database and credential-present boolean printed. No credentials printed, no local development queries or writes performed.
+Database inspection: psql isolated API database SELECT migration_name,finished_at IS NOT NULL,rolled_back_at IS NULL FROM _prisma_migrations ORDER BY migration_name; isolated browser database SELECT c.code,q.code FROM service_counters c JOIN queues q ON q.id=c.queue_id ORDER BY c.code; SELECT count(*) FROM operator_queue_assignments.
+pg_ctl -D /tmp/cpe334-issue21-phase0.qngvyb8m/pgdata stop
+PDF: fitz import unavailable; Swift PDFKit extraction with CLANG_MODULE_CACHE_PATH and -module-cache-path under this evidence directory succeeded; page 1 thumbnail visually inspected.

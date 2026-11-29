@@ -1,0 +1,58 @@
+{
+  "preservedCounts": {
+    "users": 8,
+    "sessions": 1,
+    "queues": 2,
+    "operator_queue_assignments": 4,
+    "queue_entries": 6,
+    "queue_events": 6
+  },
+  "countersBeforeRepeatedSeed": [
+    {
+      "id": "ba0d62d8-f37c-484b-a7db-4db16726b43e",
+      "code": "R",
+      "name": "Counter R",
+      "queueId": "e1e1d3d4-0573-127e-9ee0-480caf1283d6"
+    },
+    {
+      "id": "8d9b3e28-df7f-4682-9091-d597c407c44b",
+      "code": "S",
+      "name": "Counter S",
+      "queueId": "5dbc98dc-c983-a707-28bd-082d1a47546e"
+    }
+  ],
+  "countersAfterRepeatedSeed": [
+    {
+      "id": "ba0d62d8-f37c-484b-a7db-4db16726b43e",
+      "code": "R",
+      "name": "Counter R",
+      "queueId": "e1e1d3d4-0573-127e-9ee0-480caf1283d6"
+    },
+    {
+      "id": "8d9b3e28-df7f-4682-9091-d597c407c44b",
+      "code": "S",
+      "name": "Counter S",
+      "queueId": "5dbc98dc-c983-a707-28bd-082d1a47546e"
+    }
+  ],
+  "activeBackfill": [
+    {
+      "status": "CALLED",
+      "code": "R"
+    },
+    {
+      "status": "SERVING",
+      "code": "S"
+    }
+  ],
+  "sequences": [
+    {
+      "code": "R",
+      "last_sequence": "42"
+    },
+    {
+      "code": "S",
+      "last_sequence": "87"
+    }
+  ]
+}

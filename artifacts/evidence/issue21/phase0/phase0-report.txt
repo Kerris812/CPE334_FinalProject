@@ -1,0 +1,109 @@
+ISSUE #21 — PHASE 0 INTEGRATION BASELINE
+29 November 2026, Asia/Bangkok
+
+STATUS
+Phase 0 complete. Integration baseline established; release is NOT approved.
+Only Phase 0 was executed. No repository source, tests, contracts, environment files or Git refs were changed. No branch switch, commit, push, merge, PR, tag, cloud action or production/development database mutation was performed. Temporary test databases were created and stopped; local Docker images were built without publishing them.
+
+BASELINE AND DEPENDENCIES
+Branch: release/21-sprint-2-verification
+HEAD, sprint-2 and origin/sprint-2: c26122ffa0a2b2b0e5b21efcbd779a51e3caf46f
+Working tree clean before and after verification. git diff --check passed.
+Local main: 1a44362ba238b03af65a55028ff685231f79b52a (stale).
+origin/main: 28e662c782028fa38450c12e53778396be2b51f4.
+Public GitHub API independently confirmed current main=28e662c and sprint-2=c26122f. No fetch or ref writes were necessary.
+
+#17 integrated: docs/sprint-2/specification.md, api-spec.md, ui-spec.md and tests.md contain current F06–F10 contracts and S2-TEST-01–27. Their current top sections recognize dedicated R/S capacity; Part D preserves the original C1/C2 proposal as historical evidence. No C1/C2 implementation was restored.
+#18 integrated by implementation: server/src/lifecycle/termination.ts implements owner/staff WAITING cancellation, trimmed Unicode reason validation, transaction/audit rollback, and inclusive manual no-show at 300000 ms. Routes are registered in server/src/app.ts and queues/routes.ts. client/src/components/TerminationControl.tsx supplies confirmation/reason/no-show controls. Existing API/UI/browser tests executed below.
+#19 integrated by implementation: schema, migration 0003, seed and server/src/operator/service.ts implement dedicated association, stored assignment authorization, queue/counter row locking, combined CALLED/SERVING occupancy, immutable history and actual actor events. Public projection uses its explicit allowlist. No mutable occupancy flag. A/B have all four persisted assignments; isolated seed confirms R->R and S->S.
+#20 integrated by implementation: server/src/operator/dashboard.ts reads all assigned queues, FIFO waiters and counters in a repeatable-read transaction. queues/estimate.ts implements deterministic sampling, fallback, availability and rounding; wait-snapshot.ts selects same-queue valid completed history. Private reads add position/ETA; public reads omit those private fields. client/src/OperatorDesk.tsx, CustomerQueues.tsx and useQueueResource.ts implement unified dashboard, server estimates, polling/visibility refresh and conflict refresh without mutation replay. No #20 schema migration.
+Feature verification reports for #18, #19 and #20 were reviewed as historical evidence; fresh results below supersede their counts for this SHA. No mandatory feature dependency is missing.
+
+FRESH EXECUTION RESULTS
+All suite executions used a git archive of the exact HEAD, with installed dependencies linked and no operational .env copied. This prevents browser screenshot tests from overwriting tracked historical evidence. API, migration and browser tests used only a fresh PostgreSQL cluster under this evidence directory, listening on 127.0.0.1:55491, with separate issue21_api_test and issue21_browser_test databases. API/browser suites were sequential. The cluster was stopped afterward.
+
+Suite                         Passed Failed Skipped
+Unit                          35     0      0
+PostgreSQL API                190    0      0
+Migration/integrity            6      0      0
+UI, first full run            107    1      0
+Playwright Chromium           38     0      0
+Initial complete baseline     376    1      0
+UI, focused repeat            4      0      0
+UI, second full run           108    0      0
+Latest suite outcomes         377    0      0
+
+Repeats are NOT additional distinct tests and do not erase the initial failure.
+Prisma validation, server TypeScript check, server build, client production build, repository whitespace check and all three Docker builds (server, regular frontend, Cloud Run frontend) passed. These checks are not added to the automated test total. Existing dependency installations were used locally; Docker builds execute npm ci. Host Node v24.14.0/npm11.9.0/PostgreSQL17; CI uses Node22/PostgreSQL16. Docker uses Node22 base images; Docker daemon29.9.3. This host-version difference remains disclosed.
+
+OBSERVED FAILURE / DEFECT REGISTER
+P0-OBS-01: intermittent early-no-show UI test failure. client/tests/ui/issue18-termination.test.tsx:94, S2-TEST-10/26, expected Mark no-show.disabled=true after NO_SHOW_TOO_EARLY and a refreshed snapshot; first full run observed false. That same four-test file and a second full 108-test UI run passed unchanged. The assertion waits for the error message, which can precede completion of the authoritative refresh/render and timer effect. An asynchronous assertion race is a plausible explanation, not a proven root cause. Server no-show boundary/security tests and real browser no-show journeys passed. Preserve ui.log, ui-focused-repeat.log and ui-full-repeat.log; investigate with controlled response/timer scheduling in the authorized defect phase. Do not claim unconditional stable green or weaken the assertion.
+No other test failures or missing mandatory dependency were found in Phase 0. A fresh detailed acceptance matrix remains future work; passing suites alone do not establish every requirement or manual NFR.
+
+MIGRATIONS AND DATABASE SAFETY
+0001_foundation: base users, sessions, R/S queues, assignments, entries/events, immutable public-number uniqueness, partial active-customer uniqueness and combined queue service-slot uniqueness.
+0002_immutable_queue_sequence: database trigger protects queue ID, sequence and display number.
+0003_service_counters: transactional preflight for supported active queues/timestamps; dedicated counters; active backfill; composite counter/queue FK; state/linkage CHECK; partial unique active counter reservation. Earlier migrations remain retained. COMPLETED/NO_SHOW retain counter history; legacy terminal rows may have null associations. WAITING/CANCELLED have none.
+All three applied successfully to fresh API/browser databases; migration records finished and not rolled back. Six integrity/migration tests passed, including populated migration, invalid-data rollback and repeated provisioning. Evidence JSON records preserved 8 users,1 session,2 queues,4 assignments,6 entries,6 events, unchanged R42/S87 sequences, R CALLED/S SERVING backfill, and stable counter UUIDs through repeated seed.
+Configured local development URL is loopback127.0.0.1:55432/cpe334_auth_dev. Configured test URL is loopback127.0.0.1:55432/cpe334_auth_test. Names differ and configured test ends _test. Neither configured database was used by this audit; no claim is made about current development schema/data state. Credentials were neither copied nor printed. Test-database guard requires explicit PostgreSQL _test target distinct from development. Migration tests additionally create/drop only their own unique disposable databases.
+
+CI/CD INVENTORY AND BLOCKERS
+.github/workflows/ci.yml: pull_request/push on staging,main,sprint-2 plus workflow_call. Build and Test uses PostgreSQL16 and Node22; installs/generates/builds server, runs unit/API, installs/builds client and runs UI. Docker Build builds server and regular frontend. It omits explicit server typecheck, test:database, Playwright and Cloud Run frontend packaging. Client build performs client tsc. Existing CI's green status is therefore narrower than this local baseline.
+GitHub API confirms both Docker Build and Build and Test completed successfully at c26122f:
+https://github.com/Kerris812/CPE334_FinalProject/actions/runs/46240916381/job/141277277264
+https://github.com/Kerris812/CPE334_FinalProject/actions/runs/46240916381/job/141277277026
+These are actual observed public results, not a newly triggered run. Future release/merge SHA still needs its own required checks and review.
+.github/workflows/deploy.yml: main push invokes reusable CI, builds/pushes images, updates/executes migration job, then updates backend/frontend services and performs health/public-board smoke checks. No writer-quiescence step precedes migration. Existing smoke checks omit authenticated critical lifecycle/persistence validation.
+RELEASE BLOCKER P0-REL-01: migration0003 rejects old call writers that omit counterId. Current migrate-before-backend-update order risks old instances writing against the new schema. Stop/exclude ALL old write paths before migration, including revision-tag/direct URLs, old instances/in-flight work and jobs. Traffic0% alone is insufficient. Review a controlled rollout and a compatible recovery/restore plan in the authorized release phase. Application revision rollback does not reverse schema changes. Do not deploy this workflow unchanged with live old writers.
+Other blockers: intermittent UI test needs resolution/evidence; mandatory database/E2E gates not in CI; exact candidate/merge validation, teammate engineering review, branch protection evidence, deployed SHA/smoke/persistence and release artifacts remain unverified. Current green CI cannot substitute for those gates.
+
+BRANCH / REVERT ANALYSIS
+PR66 merged 4b72e2a to main, carrying12 commits and35 changed files, not just CI: it included #17/#18 contracts/lifecycle/UI/tests/evidence.
+PR67 merged the revert54a4d27 into sprint-2 via4803095, removing those changes there.
+PR68 merged the same revert into main via28e662c. main's tree equals the old1a44362 tree.
+Sprint-2 then explicitly reverted PR67 with bbc5c49, restoring34 feature/evidence files, and reapplied the CI branch triggers in09c129a. #19 and#20 were subsequently integrated by PR65/69.
+The merge base of origin/main and sprint-2 is54a4d2754bbd392ef2658e963e592bf8b89cfc83. git diff --quiet 54a4d27 origin/main returned0: remote main has exactly that ancestor's tree. Thus the current future three-way merge has no main-side content changes and should retain Sprint2's restored feature tree; a read-only three-argument merge-tree preview was captured. No merge or object/ref mutation was executed.
+Conclusion: re-merging only the old pre-revert feature commits would risk omission because they are already ancestors. The current complete Sprint2 tip contains explicit restoration and avoids that specific risk. This is not a permanent guarantee if main/Sprint2 changes or conflicts are resolved differently. Recheck both SHAs and verify the actual user-created merge candidate in the later authorized release phase. Local main is stale; do not base release decisions only on it.
+Public references:
+https://github.com/Kerris812/CPE334_FinalProject/pull/66
+https://github.com/Kerris812/CPE334_FinalProject/pull/67
+https://github.com/Kerris812/CPE334_FinalProject/pull/68
+
+PRELIMINARY REQUIREMENT/TEST TRACEABILITY AND NEXT ACCEPTANCE PLAN
+Maintained Sprint1 F01–F05: authentication/authorization/ownership/party routing/FIFO/private/public/persistence; TEST-001–057 in existing unit/API/UI/E2E suites. Lab7 CR-L7-01 L7-001–020: both assignments, generic A/B handoff, actual actor, independent R/S locking, audit rollback/restart in lab7-provisioning/lab7-regression and browser shared-operators tests. Lab6 WAITING-only counts in public-board/party-routing regression. These all ran as part of the complete suite.
+F06 FR13 S2-TEST-01–05/26: issue18-cancellation API, issue18-termination UI/E2E; owner/staff, validation, races, rollback and rejoin.
+F07 FR14 S2-TEST-06–08/26: issue18-no-show API, termination UI/E2E;299999/300000/300001 boundaries, no automatic transition, start/no-show contention, isolation and actor audit. UI reliability observation above remains open.
+F08 FR15 S2-TEST-09–11: issue20-requirements API/UI, issue20-refresh UI/E2E; scoped FIFO dashboard, revocation, visibility/polling, stale-head conflict and focus.
+F09 FR16 S2-TEST-12–20/27: issue19-counters/concurrency/provisioning/audit-errors API; issue19-migration database; issue19-counters UI/E2E. Dedicated association, capacities, historical links, migration/reseed/restart, busy/stale/foreign counters, independent R/S and audit rollback.
+F10 FR17 S2-TEST-21–24/26: wait-estimate unit, issue20-requirements API/UI, issue20-customer/refresh E2E. At most20 valid same-queue completed samples, minimum5,600000ms fallback, mean, upward minute rounding; free/serving/called availability, overrun, inclusive threshold without occupancy release, terminal null estimates and public privacy.
+Cross-feature S2-TEST-24/25/27: public allowlist and WAITING counts, retained baseline and numbering, cross-queue uniqueness, atomic audit. Existing cross-queue same-customer race is present; Phase1 must inspect exact multi-session/error-code assertions rather than treating title coverage as full acceptance.
+Next authorized Phase1 should build the complete FR/BR/NFR->AC->test/file->version/result/evidence matrix from Sprint1 contracts, Lab7 revisions and current Sprint2 contracts without erasing historical supersession. Later phases should perform explicit adversarial auth/concurrency/migration, six-width UI/E2E/keyboard/accessibility and stable controlled timing checks, then authorized defect TDD, release workflow/runbook/merge-candidate verification, and documentation/manual release support. No later phase was started.
+
+DOCUMENTATION / DELIVERABLE STATUS
+Reviewed source inventory includes docs/sprint-1/{specification,api-spec,ui-spec,tests,acceptance-coverage,release-verification}.md; docs/lab7/{README,impact-analysis,srs-revision,feature-sds-revision,system-sds-revision,sts-revision}.md; Sprint2 contracts/verification/decision files; docs/releases/v0.1.0.md; docs/labs/lab-05/deployment.md; schema/migrations, Dockerfiles and workflows. Historical acceptance/release reports describe their own earlier versions and are not current release approval. Sprint2 has no complete dedicated acceptance-coverage/release-verification report yet; create only in the later authorized phases.
+The supplied five-page artifacts/course-handouts/project_deliverable_2_v1.pdf is available and was text-extracted using macOS PDFKit (page1 also rendered/inspected). It requires Sprint3 contracts and genuine tested Sprint3 progress as well as a deployed integrated candidate and current traceability/finish plan. A Sprint2 green run alone cannot satisfy Deliverable2. This audit does not claim those later deliverables, teammate sign-off, deployment or acceptance.
+Issue20 verification references $HOME/CPE334-evidence/issue20/... external logs/replay wrapper; that referenced07-regression/verify.sh is absent at that path on this machine. Historical reported377 passes cannot be independently replayed from that wrapper here; this fresh archive run supplies its own evidence and commands instead.
+
+FILES AND INDEPENDENT VERIFICATION
+Repository files created/modified: NONE. No commit required or appropriate; recommended commit message: not applicable (Phase0 verification only).
+New temporary files: phase0-report.txt, commands.txt, env.sh (synthetic only), verify.sh (actual execution), verify-fresh.sh (independent fresh-cluster replay), results.tsv, suite/build/docker logs, migrations.txt, seed-counters.txt, migration-preservation.json, github-checks.json, github-sprint2.json, merge-preview.txt, git-after.txt, deliverable2.txt/page1.png, source.tar and source archive with test artifacts/screenshots; disposable pgdata and Swift caches remain under this evidence root. Supporting failure-only network metadata is retained. See evidence-files.txt for the exact top-level evidence list. Nothing should be staged from database/cache directories.
+
+Independent Bash commands (installed server/client dependencies, generated matching Prisma client, Chromium, PostgreSQL CLI and running Docker required):
+bash -n /tmp/cpe334-issue21-phase0.qngvyb8m/verify-fresh.sh
+bash /tmp/cpe334-issue21-phase0.qngvyb8m/verify-fresh.sh /Users/saibhone/Desktop/CPE334_FinalProject/CPE334_FinalProject
+The replay makes a fresh /tmp archive/cluster, runs all existing tests/static/build/image checks and stops its cluster via EXIT trap. Ports default55491/3461/5491; override ISSUE21_PG_PORT/E2E_API_PORT/E2E_WEB_PORT if occupied. It reports and preserves every failure rather than overwriting it. It is syntax-checked and derived from the actual executed commands; the replay wrapper itself was not run a second time. Actual test runner verify.sh was executed in full. commands.txt contains the executed commands, environment/setup, additional repeats and read-only inspection details.
+Read-only independent history checks:
+git rev-parse HEAD main origin/main sprint-2
+git merge-base origin/main sprint-2
+git diff --quiet 54a4d27 origin/main
+git log --all --oneline --grep='#66\|#67\|#68\|Revert'
+git diff --check
+git status --short
+
+EVIDENCE TO CAPTURE / RETAIN
+Keep raw first-failure and repeat logs, per-suite counts, exact SHA/environment, migration-preservation JSON, both actual GitHub jobs, the branch/revert comparison, and genuine archived browser screenshots. Capture later teammate review and exact release-candidate gates separately; only after explicit manual authorization capture deployed revision/SHA, migration window/all-writer exclusion, authenticated smoke journey, persistence and compatible recovery evidence. No manual screenshot or screen-reader audio verification is claimed by this phase. Temporary evidence is not durable; copy selected nonsecret logs/report to the desired evidence location before /tmp cleanup, without copying pgdata/caches as release evidence.
+
+COMMIT READINESS
+Phase0 verification is ready for user review. No repository changes and no commit needed. Release readiness is blocked by the items above. Await explicit Phase1 authorization.
+
+PHASE 0 COMPLETE: WAITING FOR USER REVIEW

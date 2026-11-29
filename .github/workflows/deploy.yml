@@ -1,8 +1,21 @@
-name: Lab 5 CD
+name: Reviewed Production CD
 
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
+    inputs:
+      candidate_sha:
+        description: Reviewed main commit SHA
+        required: true
+        type: string
+      backup_reference:
+        description: Verified recoverable Cloud SQL backup reference
+        required: true
+        type: string
+      old_writers_excluded:
+        description: All old revisions, direct URLs, tags, jobs and in-flight writers excluded under the approved runbook
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -20,6 +33,7 @@ jobs:
   deploy:
     name: Build, Migrate, Deploy and Smoke Test
     needs: verify-ci
+    environment: production
     runs-on: ubuntu-latest
 
     permissions:
@@ -37,6 +51,17 @@ jobs:
       WEB_IMAGE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/restaurant-queue/restaurant-web:${{ github.sha }}
 
     steps:
+      - name: Require reviewed maintenance window
+        env:
+          CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+          BACKUP_REFERENCE: ${{ inputs.backup_reference }}
+          OLD_WRITERS_EXCLUDED: ${{ inputs.old_writers_excluded }}
+        run: |
+          test "$GITHUB_REF" = refs/heads/main
+          test "$CANDIDATE_SHA" = "$GITHUB_SHA"
+          test -n "$BACKUP_REFERENCE"
+          test "$OLD_WRITERS_EXCLUDED" = true
+
       - name: Checkout approved release
         uses: actions/checkout@v4
 

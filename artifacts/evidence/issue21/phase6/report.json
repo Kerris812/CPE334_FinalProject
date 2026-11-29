@@ -1,0 +1,37 @@
+{
+  "phase": 6,
+  "status": "release preparation complete; release blocked on human gates",
+  "base_sha": "0cbddf0bd926bf07ece1366834386c89f802cedf",
+  "files": [
+    ".github/workflows/ci.yml",
+    ".github/workflows/deploy.yml",
+    "docs/sprint-2/release-readiness.md",
+    "docs/sprint-2/deployment-runbook.md",
+    "artifacts/evidence/issue21/phase6/"
+  ],
+  "commands": [
+    "ruby -ryaml -e YAML.load_file for both workflows",
+    "docker build -t cpe334-issue21-server:verified .",
+    "docker build -f client/Dockerfile -t cpe334-issue21-client:verified .",
+    "docker build -f client/Dockerfile.cloudrun -t cpe334-issue21-cloudrun-client:verified .",
+    "temporary docker network/API/frontend with synthetic disposable DB; HTTP /health and /api/v1/public/queues/R/board; inspect migration and generated Prisma client; remove containers/network"
+  ],
+  "checks": {
+    "workflow_yaml_parse": "passed; actionlint unavailable, remote workflow not executed",
+    "docker_builds": "3 passed",
+    "container_start_proxy_health_public_and_prisma": "passed after startup retry; initial connection/502 transient retained in report",
+    "product_tests": {
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "traceability": "NFR06/12/14, FR24, B2/B3/B5; CI all suites/types/builds; approved dedicated counter migration and compatible recovery",
+  "changes": "CI adds DB/E2E/typecheck/CloudRun package checks; separate browser test DB. CD push trigger removed, manual main-SHA/backup/writer-exclusion attestation and production environment required. No cloud resource modified.",
+  "limitations": "Actual environment protection, all-writer enforcement, backup restore, exact main merge candidate, remote CI and deployment remain unverified. Current CI secrets still required. Git history/tree analysis from Phase0; no main branch modified or candidate constructed. Candidate instructions in release-readiness.md.",
+  "capture": "Workflow diff, build logs, smoke logs, main/candidate refs and future CI/protection/review evidence; no credentials.",
+  "independent_verification": "Use above image build commands, Ruby YAML parse and fresh Phase7 full test commands; authorized human candidate/cloud commands only in runbook.",
+  "recommended_commit": "chore(#21): prepare safe sprint 2 release",
+  "commit_ready": true,
+  "release_ready": false
+}

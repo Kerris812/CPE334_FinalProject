@@ -4,6 +4,8 @@
 
 [Engineering specification](specification.md) · [API](api-spec.md) · [Sprint 1 UI](../sprint-1/ui-spec.md) · Sprint 2 Engineering Contracts
 
+[Acceptance coverage](acceptance-coverage.md) distinguishes executed baseline automation from pending manual review. The dedicated counter is selected automatically by queue; there is no C1/C2 picker. Existing desk compatibility does not replace the unified assigned-queue dashboard.
+
 ## Customer queue
 
 Keep existing join, routing and status presentation. Render the customer's own number, queue, party size and lifecycle status. For WAITING, show “Position 3” and “Estimated wait: about 20 minutes” or “Estimated wait unavailable.” Use “Estimated wait: Less than 1 minute” for zero and explain that the estimate can change as operators call, complete or manually mark no-show. The server calculates ETA when it reads the customer’s latest entry or detail. Render the returned value directly and refresh after successful join/cancel, every 10 seconds while visible, and on visibility return on My queue. After CALLED, SERVING or a terminal state, replace the wait panel with the current status and relevant timestamp. Show a join action after COMPLETED, CANCELLED or NO_SHOW. Status changes and error recovery always use server data.
@@ -31,7 +33,7 @@ Cancel prompts for a single-line reason with a 200-code-point maximum and inline
 | Authorization | Clear private state on 401 and present sign-in. On 403 remove affected content, refresh authorized scope or show access denied if the role is invalid. |
 | Validation | Place reason errors by the input and preserve text. Render all user text as text. |
 
-Support 320 CSS px without horizontal page scroll. The local verification covers 320, 360, 768, 1024, 1280 and 1440 CSS px. Use headings, semantic lists, explicit counter and queue labels, keyboard access and visible focus. State text complements color. Announce results via a polite status region, reserving alerts for actionable errors. Trap focus in confirmation dialogs, restore focus on dismiss, and move focus to the affected section heading when the original control disappears. Keep focus on unchanged controls and avoid repetitive announcements on unchanged polls. Display the timestamp of the accepted snapshot. Respect reduced-motion preferences. The anonymous board follows the projection described below.
+Support 320 CSS px without horizontal page scroll and retain principal controls at least 44×44 CSS px. Required viewport checks cover 320, 360, 768, 1024, 1280 and 1440 CSS px; execution evidence belongs in the coverage matrix rather than defining acceptance by a previous run. Retain NFR-10 contrast thresholds: 4.5:1 for normal text and 3:1 for large text and essential graphical controls. Use headings, semantic lists, explicit counter and queue labels, keyboard access and visible focus. State text complements color. Announce results via a polite status region, reserving alerts for actionable errors. Trap focus in confirmation dialogs, restore focus on dismiss, and move focus to the affected section heading when the original control disappears. Keep focus on unchanged controls and avoid repetitive announcements on unchanged polls. Display the timestamp of the accepted snapshot. Respect reduced-motion preferences. Manual mobile and assistive-technology review remains separately recorded. The anonymous board follows the projection described below.
 
 ## Anonymous public board
 

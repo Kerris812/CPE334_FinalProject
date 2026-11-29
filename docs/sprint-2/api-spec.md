@@ -4,6 +4,8 @@
 
 [Engineering specification](specification.md) · [Sprint 1 API](../sprint-1/api-spec.md) · Sprint 2 Engineering Contracts
 
+[Current acceptance coverage and open gates](acceptance-coverage.md). Counter R belongs only to Queue R and Counter S only to Queue S; persisted A/R, A/S, B/R and B/S assignments permit handoff without granting service ownership. Combined CALLED/SERVING occupancy is at most one per queue and per counter. Historical COMPLETED/NO_SHOW linkage is not occupancy. The legacy `eligibleQueueIds` array represents exactly one queue, not shared eligibility.
+
 ## Common contract
 
 All paths below are relative to `/api/v1`. Private routes use the existing session cookie, role and assignment guards and `Cache-Control: no-store`. POST requires the configured Origin and application/json. Send an empty JSON object for bodyless actions. For new or revised bodies, reject unknown fields and non-object/null/array bodies with 422. UUID path parameters follow existing queue/entry handling. Validate authorization before reporting entry state or conflicts. Resolve entry queue from storage. All timestamps are UTC ISO 8601 strings or explicit null; omit no promised field. No new query parameters. Successful responses use `{"data":...}`. Errors use `{"error":{"code":"INVALID_TRANSITION","message":"This queue entry cannot be moved to that status.","requestId":"<uuid>"}}`. Optional details are allowlisted, as described below.
@@ -19,6 +21,8 @@ All paths below are relative to `/api/v1`. Private routes use the existing sessi
 | 500 | INTERNAL_ERROR for unexpected or invariant failures. No DB details, reason text or secrets. |
 
 Conflicts have no partial writes. Re-read after a conflict. A lost response can represent a committed write, so refresh before attempting a new action. Clients never auto-replay mutations.
+
+The call-next compatibility exception permits an absent body with the existing JSON content type; its table below governs over the general empty-object convention. Neither that exception nor optional `counterId` permits a counter from another queue. Public responses use the additive five-field Sprint 2 shape below; the four-field example is only a legacy compatibility fixture.
 
 ## Customer endpoints
 

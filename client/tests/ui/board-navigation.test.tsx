@@ -6,7 +6,7 @@ function mount(role: 'CUSTOMER' | 'OPERATOR' | null = null, referrer = '', lengt
   vi.spyOn(document, 'referrer', 'get').mockReturnValue(referrer);
   vi.spyOn(window.history, 'length', 'get').mockReturnValue(length);
   vi.stubGlobal('fetch', vi.fn(async (path: string) => {
-    const data = path.endsWith('/auth/me') ? { user: role ? { id: 'u', displayName: 'Account', role } : null } : path.includes('/public/') ? { queueCode: path.includes('/S/') ? 'S' : 'R', calledNumber: null, serviceState: null, waitingCount: 0 } : path.endsWith('/entries/latest') ? null : [];
+    const data = path.endsWith('/auth/me') ? { user: role ? { id: 'u', displayName: 'Account', role } : null } : path.includes('/public/') ? { queueCode: path.includes('/S/') ? 'S' : 'R', calledNumber: null, serviceState: null, waitingCount: 0 } : path.endsWith('/entries/latest') ? null : path.endsWith('/operator/dashboard') ? { asOf: new Date().toISOString(), queues: [], counters: [] } : [];
     return { ok: true, status: 200, json: async () => ({ data }) };
   })); render(<App />);
 }

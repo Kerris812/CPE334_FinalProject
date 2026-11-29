@@ -4,10 +4,11 @@ import { Button, FormField } from './ui';
 
 type Action = 'customer-cancel' | 'operator-cancel' | 'no-show';
 
-export function TerminationControl({ action, entry, disabled, onUnauthenticated, onRefresh, onSuccess, onFailure }: {
+export function TerminationControl({ action, entry, disabled, beginMutation, onUnauthenticated, onRefresh, onSuccess, onFailure }: {
   action: Action;
   entry: { id: string; displayNumber: string; counterName?: string };
   disabled?: boolean;
+  beginMutation?: () => (() => void) | null;
   onUnauthenticated: () => void;
   onRefresh: () => void;
   onSuccess: (message: string) => void;
@@ -31,6 +32,8 @@ export function TerminationControl({ action, entry, disabled, onUnauthenticated,
       setError(reasonMessage);
       return;
     }
+    const release = beginMutation?.();
+    if (release === null) return;
     sending.current = true;
     setPending(true);
     setError('');
@@ -55,9 +58,12 @@ export function TerminationControl({ action, entry, disabled, onUnauthenticated,
           'Unable to confirm the update. Check refreshed status before trying again.');
       }
     } finally {
-      if (!dialog.current?.open) onRefresh();
-      sending.current = false;
-      setPending(false);
+      try { if (!dialog.current?.open) onRefresh(); }
+      finally {
+        release?.();
+        sending.current = false;
+        setPending(false);
+      }
     }
   }
 

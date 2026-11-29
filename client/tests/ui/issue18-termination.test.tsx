@@ -1,3 +1,4 @@
+import { dashboardQueue, dashboardSnapshot } from '../operator-dashboard-fixture';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { CustomerQueues } from '../../src/CustomerQueues';
@@ -35,7 +36,7 @@ test('S2-TEST-26: operator validates the reason and uses the waiting entry ID', 
   let waiting: typeof entry | null = entry;
   const fetcher = vi.fn(async (url: string, options?: RequestInit) => {
     if (options?.method === 'POST') { waiting = null; return response({ ...entry, status: 'CANCELLED' }); }
-    return response(url.endsWith('/queues') ? [queue] : { queue, waitingCount: waiting ? 1 : 0, nextWaiting: waiting, activeEntry: null });
+    return response(dashboardSnapshot([dashboardQueue(queue, waiting ? [waiting] : [])]));
   });
   vi.stubGlobal('fetch', fetcher);
   render(<OperatorDesk onUnauthenticated={vi.fn()} />);
@@ -56,7 +57,7 @@ test('S2-TEST-26: no-show remains manual and requires confirmation after eligibi
   let active = { ...entry, status: 'CALLED', calledAt: new Date(Date.now() - 301000).toISOString() };
   const fetcher = vi.fn(async (url: string, options?: RequestInit) => {
     if (options?.method === 'POST') { active = { ...active, status: 'NO_SHOW' }; return response(active); }
-    return response(url.endsWith('/queues') ? [queue] : { queue, waitingCount: 0, nextWaiting: null, activeEntry: active.status === 'CALLED' ? active : null });
+    return response(dashboardSnapshot([dashboardQueue(queue, [], active.status === 'CALLED' ? [active] : [])]));
   });
   vi.stubGlobal('fetch', fetcher);
   render(<OperatorDesk onUnauthenticated={vi.fn()} />);

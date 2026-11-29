@@ -1,3 +1,4 @@
+import { dashboardQueue, dashboardSnapshot } from '../operator-dashboard-fixture';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { CustomerQueues } from '../../src/CustomerQueues';
@@ -15,10 +16,9 @@ for (const view of ['customer', 'operator', 'public'] as const) {
     let reads = 0;
     const response = (data: unknown) => ({ ok: true, status: 200, json: async () => ({ data }) });
     vi.stubGlobal('fetch', vi.fn(async (url: string) => {
-      if (url.endsWith('/operator/queues')) return response([queue]);
       reads++;
       if (reads === 2) await pending;
-      return response(view === 'customer' ? entry : view === 'operator' ? { queue, waitingCount: 0, activeEntry: entry, nextWaiting: null } : { queueCode: 'R', calledNumber: entry.displayNumber, serviceState: 'CALLED', waitingCount: 0 });
+      return response(view === 'customer' ? entry : view === 'operator' ? dashboardSnapshot([dashboardQueue(queue, [], [entry])]) : { queueCode: 'R', calledNumber: entry.displayNumber, serviceState: 'CALLED', waitingCount: 0 });
     }));
     render(view === 'customer' ? <CustomerQueues myQueue onUnauthenticated={vi.fn()} /> : view === 'operator' ? <OperatorDesk onUnauthenticated={vi.fn()} /> : <PublicQueueBoard queueId="R" />);
     const number = await screen.findByText(entry.displayNumber);

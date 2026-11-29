@@ -1,3 +1,4 @@
+import { dashboardQueue, dashboardSnapshot } from '../operator-dashboard-fixture';
 import { expect, test } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { originalTypography, currentTypography } from './typography-baseline';
@@ -27,8 +28,14 @@ for (const width of [360, 1440]) for (const name of pages) {
         if (state === 'error') return await route.fulfill({ status: 503, json: { error: { code: 'INTERNAL_ERROR', message: 'DO NOT RENDER raw diagnostics' } } });
         const status = state === 'serving' ? 'SERVING' : state === 'completed' ? 'COMPLETED' : 'CALLED';
         let data: unknown;
-        if (url.endsWith('/operator/queues')) data = [queues[0]];
-        else if (url.endsWith('/desk')) data = { queue: queues[0], waitingCount: state === 'empty' ? 0 : 2, nextWaiting: state === 'empty' ? null : { ...entry, displayNumber: 'R-10001', status: 'WAITING' }, activeEntry: ['empty', 'completed'].includes(state) ? null : { ...entry, status } };
+        if (url.endsWith('/operator/dashboard')) {
+          const waiting = state === 'empty' ? [] : [
+            { ...entry, id: 'wait-1', displayNumber: 'R-10001' },
+            { ...entry, id: 'wait-2', displayNumber: 'R-10002' },
+          ];
+          const active = ['empty', 'completed'].includes(state) ? [] : [{ ...entry, status, calledAt: entry.joinedAt }];
+          data = dashboardSnapshot([dashboardQueue(queues[0], waiting, active), dashboardQueue(queues[1])]);
+        }
         else if (url.endsWith('/entries/latest')) data = ['empty','form'].includes(state) ? null : { ...entry, status };
         else if (url.endsWith('/board')) data = { queueCode: url.includes('/S/') ? 'S' : 'R', calledNumber: ['empty', 'completed'].includes(state) ? null : url.includes('/S/') ? 'S-0001' : 'R-10000', serviceState: ['empty', 'completed'].includes(state) ? null : status, waitingCount: state === 'empty' ? 0 : 2 };
         else if (url.endsWith('/queues')) data = state === 'empty' ? [] : queues;
@@ -41,11 +48,11 @@ for (const width of [360, 1440]) for (const name of pages) {
       if (name === 'login') {
         await expect(page.getByLabel('Email')).toBeVisible();
         if (state !== 'empty') { await page.getByLabel('Email').fill('visual@example.test'); await page.getByLabel('Password', { exact: true }).fill('synthetic-visual-fixture'); await page.getByRole('button', { name: 'Sign in', exact: true }).click(); if (state === 'error') await expect(page.getByRole('alert')).toBeVisible(); else await expect(page.getByRole('button', { name: 'Signing in…', exact: true })).toBeVisible(); }
-      } else if (state === 'loading') await expect(page.getByText(/Loading (queue information|public queue status|assigned queues)/).first()).toBeVisible();
+      } else if (state === 'loading') await expect(page.getByText(/Loading (queue information|public queue status|operator dashboard)/).first()).toBeVisible();
       else if (state === 'error') await expect(page.getByRole('alert').first()).toBeVisible();
       else if (name === 'my-queue' || name === 'queues') await expect(['empty','form'].includes(state) ? (state === 'form' ? page.getByRole('button', { name: 'Join queue', exact: true }) : page.getByText(name === 'my-queue' ? 'You have no queue entry.' : 'No open queues are available.')) : page.getByText('R-10000', { exact: true })).toBeVisible();
       else if (name === 'board') await expect(page.getByRole('heading', { name: 'Queue R', exact: true })).toBeVisible();
-      else await expect(page.getByLabel('Assigned queue')).toBeVisible();
+      else await expect(page.getByRole('region', { name: /^[RS] —/ })).toHaveCount(2);
       if (!['error','loading','empty'].includes(state) || (name === 'login' && state === 'empty')) {
         const actual = await currentTypography(page, name);
         const expected = Object.fromEntries(Object.keys(actual).map(key => [key, reference[key]]));

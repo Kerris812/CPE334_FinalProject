@@ -1,3 +1,4 @@
+import { dashboardQueue, dashboardSnapshot } from '../operator-dashboard-fixture';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { OperatorDesk } from '../../src/OperatorDesk';
@@ -12,10 +13,7 @@ function mock(busy = false, conflict = false) {
       return conflict ? { ok: false, status: 409, json: async () => ({ error: { code: 'SERVICE_SLOT_BUSY' } }) } : { ok: true, status: 200, json: async () => ({ data: {} }) };
     }
     const active = busy ? { ...head, status: 'CALLED', counterId: 'counter-r' } : null;
-    const data = url.endsWith('/queues') ? [queue] : {
-      queue, waitingCount: 1, nextWaiting: head, activeEntry: active, activeEntries: active ? [active] : [],
-      counter: { id: 'counter-r', code: 'R', name: 'Counter R', queueId: queue.id, status: busy ? 'OCCUPIED' : 'AVAILABLE', occupant: active ? { entryId: active.id, displayNumber: active.displayNumber, status: active.status } : null },
-    };
+    const data = dashboardSnapshot([dashboardQueue(queue, active ? [] : [head], active ? [active] : [])]);
     return { ok: true, status: 200, json: async () => ({ data }) };
   });
   vi.stubGlobal('fetch', fetcher); return fetcher;
@@ -24,8 +22,11 @@ test('S2-TEST-10/11: desk displays dedicated counter identity and authoritative 
   mock(); render(<OperatorDesk onUnauthenticated={vi.fn()} />);
   await screen.findByText('Counter R'); await screen.findByText('AVAILABLE');
 });
-test('S2-TEST-10/13: occupied counter disables call even when scalar active entry is stale', async () => {
-  vi.stubGlobal('fetch', vi.fn(async (url: string) => ({ ok: true, status: 200, json: async () => ({ data: url.endsWith('/queues') ? [queue] : { queue, waitingCount: 1, nextWaiting: head, activeEntry: null, counter: { id: 'counter-r', code: 'R', name: 'Counter R', queueId: queue.id, status: 'OCCUPIED', occupant: { entryId: 'other', displayNumber: 'R-0002', status: 'SERVING' } } } }) })));
+test('S2-TEST-10/13: occupied counter disables call even when the active entry is absent', async () => {
+  const snapshot = dashboardSnapshot([dashboardQueue(queue, [head])]);
+  snapshot.counters[0].busy = true;
+  snapshot.counters[0].occupant = { entryId: 'other', queueId: queue.id };
+  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ data: snapshot }) })));
   render(<OperatorDesk onUnauthenticated={vi.fn()} />);
   const call = await screen.findByRole('button', { name: 'Call Next' });
   expect((call as HTMLButtonElement).disabled).toBe(true);
@@ -43,6 +44,6 @@ test('S2-TEST-10/13: conflicting call refreshes authoritative occupancy before r
   fireEvent.click(await screen.findByRole('button', { name: 'Call Next' }));
   await screen.findByText('OCCUPIED');
   expect((screen.getByRole('button', { name: 'Call Next' }) as HTMLButtonElement).disabled).toBe(true);
-  expect(fetcher.mock.calls.filter(([url, options]) => url.endsWith('/desk') && options?.method !== 'POST').length).toBeGreaterThanOrEqual(2);
+  expect(fetcher.mock.calls.filter(([url, options]) => url.endsWith('/dashboard') && options?.method !== 'POST').length).toBeGreaterThanOrEqual(2);
   expect(screen.getByRole('alert').textContent).toContain('Finish the active service before calling next.');
 });

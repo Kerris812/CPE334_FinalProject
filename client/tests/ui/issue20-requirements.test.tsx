@@ -39,11 +39,6 @@ function operatorMock(load: () => Response | Promise<Response> = () => reply(das
   const fetcher = vi.fn(async (url: string, options?: RequestInit) => {
     if (options?.method === 'POST') return post();
     if (url.endsWith('/operator/dashboard')) return load();
-    if (url.endsWith('/operator/queues')) return reply([r, s]);
-    if (url.endsWith('/operator/queues/queue-r/desk')) return reply({
-      asOf, queue: r, waitingCount: 2, nextWaiting: head, activeEntry: null, activeEntries: [],
-      counter: { ...counterR, queueId: r.id, status: 'AVAILABLE' },
-    });
     return new Response(null, { status: 404 });
   });
   vi.stubGlobal('fetch', fetcher);
@@ -77,7 +72,7 @@ test('S2-TEST-10: a stale call refreshes the whole dashboard before presenting t
       return new Response(JSON.stringify({ error: { code: 'QUEUE_HEAD_CHANGED', message: 'Review the new head.' } }), { status: 409 });
     },
   );
-  fireEvent.click(await screen.findByRole('button', { name: /call next/i }));
+  fireEvent.click(await within(await screen.findByRole('region', { name: 'R — Queue R' })).findByRole('button', { name: /call next/i }));
   await screen.findByRole('alert');
   await waitFor(() => expect(fetcher.mock.calls.filter(([url]) => url.endsWith('/operator/dashboard'))).toHaveLength(2));
   await waitFor(() => expect(screen.queryByText(head.displayNumber, { exact: false })).toBeNull());
@@ -129,11 +124,12 @@ test('S2-TEST-10: dashboard refresh keeps actions disabled during conflict recov
   );
   try {
     await waitFor(() => expect(reads).toBe(1));
-    const call = screen.getByRole('button', { name: /call next/i });
+    const panel = within(await screen.findByRole('region', { name: 'R — Queue R' }));
+    const call = panel.getByRole('button', { name: /call next/i });
     fireEvent.click(call);
     await screen.findByRole('alert');
     await waitFor(() => expect(reads).toBe(2));
-    expect((screen.getByRole('button', { name: /call next/i }) as HTMLButtonElement).disabled).toBe(true);
+    expect((panel.getByRole('button', { name: /call next/i }) as HTMLButtonElement).disabled).toBe(true);
     await act(async () => {
       vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
       document.dispatchEvent(new Event('visibilitychange'));
@@ -142,6 +138,9 @@ test('S2-TEST-10: dashboard refresh keeps actions disabled during conflict recov
     await act(async () => { releaseRefresh(reply(dashboard([tail]))); });
     await waitFor(() => expect(screen.queryAllByText(head.displayNumber, { exact: false })).toHaveLength(0));
     expect(fetcher.mock.calls.filter(([, options]) => options?.method === 'POST')).toHaveLength(1);
+    // An idle visibility return must also initiate a fresh read (Phase 6).
+    act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+    await waitFor(() => expect(reads).toBe(3));
   } finally {
     releaseRefresh(reply(dashboard([tail])));
   }

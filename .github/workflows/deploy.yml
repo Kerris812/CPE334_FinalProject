@@ -123,6 +123,7 @@ jobs:
             --project="$PROJECT_ID" \
             --region="$REGION" \
             --image="$API_IMAGE" \
+            --service-account="restaurant-migrate-sprint2@${PROJECT_ID}.iam.gserviceaccount.com" \
             --update-secrets="DATABASE_URL=queue-database-url-sprint2-migrate:1"
 
       - name: Execute database migrations
@@ -138,6 +139,7 @@ jobs:
             --project="$PROJECT_ID" \
             --region="$REGION" \
             --image="$API_IMAGE" \
+            --service-account="restaurant-api-sprint2@${PROJECT_ID}.iam.gserviceaccount.com" \
             --update-secrets="DATABASE_URL=queue-database-url-sprint2:1" \
             --update-labels="commit-sha=${GITHUB_SHA}"
 

@@ -1,0 +1,17 @@
+
+> restaurant-queue-client@0.1.0 test:ui
+> vitest run tests/ui
+
+
+ RUN  v5.1.0 /private/tmp/cpe334-sprint2-verification.3Tpo3A/source/client
+
+
+ Test Files  17 passed (17)
+      Tests  109 passed (109)
+   Start at  09:06:10
+   Duration  3.75s (environment 44%, tests 43%, import 9%, transform 5%)
+
+Environment  jsdom was created 17 times · 9.91s total, 44% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

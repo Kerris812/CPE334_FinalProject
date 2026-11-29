@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { PrismaClient } from '@prisma/client';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { testDatabaseUrl } from '../../src/infrastructure/test-database.js';
@@ -53,7 +53,7 @@ test('S2-TEST-18: populated migration preserves all six states, identities, time
   await seed(db); await seed(db);
   expect(await snapshot()).toEqual(before);
   expect(await db.serviceCounter.findMany({ orderBy: { code: 'asc' } })).toEqual(counters);
-  if (process.env.ISSUE19_MIGRATION_EVIDENCE) writeFileSync(process.env.ISSUE19_MIGRATION_EVIDENCE, JSON.stringify({ preservedCounts: Object.fromEntries(Object.entries(before).map(([table, rows]) => [table, (rows as unknown[]).length])), countersBeforeRepeatedSeed: counters, countersAfterRepeatedSeed: await db.serviceCounter.findMany({ orderBy: { code: 'asc' } }), activeBackfill: await db.$queryRawUnsafe(`SELECT e.status::text,c.code FROM queue_entries e JOIN service_counters c ON c.id=e.counter_id ORDER BY e.sequence`), sequences: await db.$queryRawUnsafe('SELECT code,last_sequence::text FROM queues ORDER BY code') }, null, 2));
+  if (process.env.ISSUE19_MIGRATION_EVIDENCE) writeFileSync(process.env.ISSUE19_MIGRATION_EVIDENCE, JSON.stringify({ beforeDigest: createHash('sha256').update(JSON.stringify(before)).digest('hex'), afterMigrationAndSeedDigest: createHash('sha256').update(JSON.stringify(await snapshot())).digest('hex'), preservedCounts: Object.fromEntries(Object.entries(before).map(([table, rows]) => [table, (rows as unknown[]).length])), countersBeforeRepeatedSeed: counters, countersAfterRepeatedSeed: await db.serviceCounter.findMany({ orderBy: { code: 'asc' } }), activeBackfill: await db.$queryRawUnsafe(`SELECT e.status::text,c.code FROM queue_entries e JOIN service_counters c ON c.id=e.counter_id ORDER BY e.sequence`), sequences: await db.$queryRawUnsafe('SELECT code,last_sequence::text FROM queues ORDER BY code') }, null, 2));
 });
 
 test('S2-TEST-16: PostgreSQL enforces counter identity, active association, queue linkage and both capacities', async () => {

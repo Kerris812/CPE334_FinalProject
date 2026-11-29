@@ -1,0 +1,41 @@
+
+> restaurant-queue-client@0.1.0 test:ui
+> vitest run tests/ui
+
+
+ RUN  v5.1.0 /private/tmp/cpe334-issue21-phase0.qngvyb8m/source/client
+
+ ❯ tests/ui/issue18-termination.test.tsx (4 tests | 1 failed) 485ms
+   × S2-TEST-10/26: premature no-show reports server eligibility, refreshes occupancy, and requires a new confirmation 82ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/ui/issue18-termination.test.tsx > S2-TEST-10/26: premature no-show reports server eligibility, refreshes occupancy, and requires a new confirmation
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/ui/issue18-termination.test.tsx:94:96
+     92|   expect(reads).toBe(2);
+     93|   expect(screen.getByText('OCCUPIED')).toBeTruthy();
+     94|   expect((screen.getByRole('button', { name: 'Mark no-show' }) as HTML…
+       |                                                                                                ^
+     95|   expect(screen.queryByRole('dialog')).toBeNull();
+     96|   expect(fetcher.mock.calls.filter(([, options]) => options?.method ==…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 15 passed (16)
+      Tests  1 failed | 107 passed (108)
+   Start at  08:20:29
+   Duration  3.30s (environment 41%, tests 41%, import 13%, transform 5%)
+
+Environment  jsdom was created 16 times · 8.07s total, 41% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

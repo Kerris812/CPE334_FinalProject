@@ -6,6 +6,8 @@
 
 [API](api-spec.md) · [UI](ui-spec.md) · [STS](tests.md) · [Issue #17](https://github.com/Kerris812/CPE334_FinalProject/issues/17)
 
+**Current acceptance record:** [Issue #21 coverage matrix](acceptance-coverage.md). Phase 1 reconciles contracts against implementation baseline `c26122ffa0a2b2b0e5b21efcbd779a51e3caf46f`; it does not confer acceptance, teammate approval or release readiness. Original feature identifiers are retained: F-02 is authorization/setup, F-03 is joining, and F-04 combines private status and the public board.
+
 ## Part A — Software requirements specification
 
 ### Scope and maintained baseline
@@ -56,7 +58,7 @@ stateDiagram-v2
 | Dashboard | Denied | Assigned queues and eligible counters | Own scope, or empty | Denied |
 | Public board | Public projection | Public projection | Public projection | Public projection |
 
-NFR-01/04/13 preserve identity and least-privilege DTOs, safe error messages and durable auditing. NFR-05/06 require no invariant violations under concurrent writes, restart or migration and rollback on audit failure. NFR-08 requires deterministic ETA for a fixed snapshot and clock. NFR-09/10 require keyboard operation and no horizontal page scroll at 320 CSS px. NFR-14 requires gated deploy and persistence verification. NFR-15 requires a fresh snapshot after writes/conflicts before enabling affected controls. Dependencies include CR-L7-01 provisioning, PostgreSQL row locks and constraints, existing session/origin middleware, and a controlled migration window.
+NFR-01/04/13 preserve identity and least-privilege DTOs, safe error messages and durable auditing. NFR-05/06 require no invariant violations under concurrent writes, restart or migration and rollback on audit failure. Preserve the original **NFR-08 performance target**: p95 API latency at most 800 ms for join/read/call under 20 concurrent simulated users and 1,000 historical entries on a documented reference environment. It remains allocated to Sprint 3 and unmeasured here; ETA determinism is BR-21 / S2-F10-AC-01, not a replacement for NFR-08. NFR-09 retains the 360 px mobile and principal-control minimum 44×44 CSS px obligations; Sprint 2 additionally requires no horizontal page scroll at 320 CSS px. NFR-10 retains contrast thresholds (4.5:1 normal text, 3:1 large text and essential graphical controls), keyboard operation, visible focus and associated errors. NFR-14 requires gated deploy and persistence verification. NFR-15 requires a fresh snapshot after writes/conflicts before enabling affected controls. Dependencies include CR-L7-01 provisioning, PostgreSQL row locks and constraints, existing session/origin middleware, and a controlled migration window. Full NFR coverage and unexecuted manual measurements are tracked in the [coverage matrix](acceptance-coverage.md).
 
 ### Numbered acceptance criteria
 
@@ -84,15 +86,15 @@ NFR-01/04/13 preserve identity and least-privilege DTOs, safe error messages and
 | F-03 Join and numbering | FR-05/06 | F-01/02 | Maintained, terminal cancellations/no-shows allow rejoin |
 | F-04 Private status and public board | FR-07/08 | F-01–03 | Maintained privacy, F-10 adds private fields, F-09 orders the public scalar deterministically and adds an active-entry list |
 | F-05 Service lifecycle | FR-09–12 | F-01–04 | Lab 7 handoff maintained, capacity and action projections revised under F-09 |
-| F-06 Cancellation | FR-13 | F-03/05 | Planned, #18 |
-| F-07 Manual no-show | FR-14 | F-05/09 | Planned, #18 |
+| F-06 Cancellation | FR-13 | F-03/05 | Implemented in #18; baseline execution and acceptance limits in [#21](acceptance-coverage.md) |
+| F-07 Manual no-show | FR-14 | F-05/09 | Implemented in #18/#19; baseline execution and acceptance limits in [#21](acceptance-coverage.md) |
 | F-08 Dashboard | FR-15/22 | F-05–07/09 | Implemented and locally verified in [#20](issue-20-verification.md) |
-| F-09 Counters | FR-16/24 | F-02/05 | Selected scope, implementation planned in #19 |
+| F-09 Counters | FR-16/24 | F-02/05 | Implemented in #19 using dedicated R/S counters; [#21 acceptance pending](acceptance-coverage.md) |
 | F-10 Waiting experience | FR-17 | F-04/05/08/09 | Implemented and locally verified in [#20](issue-20-verification.md) |
 
 ## Part C — System-level SDS
 
-Existing flow is React/Vite → Express API (session and role middleware, queue/entry ownership or assignment guards) → queue/operator/public services → Prisma and PostgreSQL. Queue writers lock the queue, join also locks the customer first, and the current PostgreSQL partial queue index enforces one service slot. The desk returns a scalar active entry. The board is a repeatable-read snapshot. See [Sprint 1 Part C](../sprint-1/specification.md) and [Lab 7 system SDS](../lab7/system-sds-revision.md).
+Existing flow is React/Vite → Express API (session and role middleware, queue/entry ownership or assignment guards) → queue/operator/public services → Prisma and PostgreSQL. Queue writers lock the queue, join also locks the customer first, and PostgreSQL partial indexes enforce one service slot per queue and per dedicated counter. The compatible desk retains its scalar active entry and adds the counter and a zero-or-one active-entry list. The unified dashboard and board use repeatable-read snapshots. See [Sprint 1 Part C](../sprint-1/specification.md) and [Lab 7 system SDS](../lab7/system-sds-revision.md).
 
 ```mermaid
 flowchart LR
@@ -125,13 +127,13 @@ erDiagram
 
 **Read isolation.** Dashboard, private entry with ETA, desk and public board each use a repeatable-read snapshot. The dashboard and customer estimator take one server as-of timestamp per snapshot. The dashboard reads current assignments and omits out-of-scope queues and counters. The public count is WAITING-only. Its active list has up to one item in the requested queue with only display number, configured counter label and service state. The UI keeps compatibility with scalar-only board responses.
 
-**Migration and rollout.** Issue #19 introduced and verified the existing dedicated-counter migration. Issue #20 uses the current schema and migrations. The [Issue #19 verification report](issue-19-verification.md) records the migration and compatibility constraints. Issue #21 owns final integration and release.
+**Migration and rollout.** Issue #19 introduced the transactional `0003_service_counters` migration after the unchanged foundation and immutable-number migrations. Backfill active R→R and S→S, preserve users/sessions/assignments/entries/events/sequences and reject invalid active data atomically. Repeat provisioning must preserve compatible IDs and history. Issue #20 adds no migration. Old call writers that omit counter linkage are incompatible after 0003: exclude every old write path and drain in-flight writers before applying it, then validate the compatible application before reopening writes. Cloud Run traffic at 0% alone does not exclude tagged/direct revision URLs or jobs. Do not roll back to an incompatible application or assume traffic rollback reverses schema/data changes. The current migrate-before-backend-update CD workflow is release-blocking until its controlled rollout and recovery procedure is verified. The [coverage matrix](acceptance-coverage.md) records this open gate; [Issue #19 verification](issue-19-verification.md) retains historical evidence. Issue #21 owns final integration and release.
 
 **Unaffected components.** Authentication endpoints, session storage, role model, party routing, queue codes, join endpoint contract, queue numbering trigger, health endpoint and legacy public board fields are reused.
 
 ## Part D — Change and approval record
 
-The rows and impact notes below record the Issue #17 proposal. The linked [Issue #19 decision](issue-19-design-decision.md) superseded its shared-counter configuration.
+The rows and impact notes below record the Issue #17 proposal **at that earlier baseline**, including its then-planned scope and verification status. They are historical, not current executable requirements. The linked [Issue #19 decision](issue-19-design-decision.md) superseded its shared-counter configuration. The current architecture retains the queue service-slot limit and adds dedicated counter occupancy; C1/C2 eligibility, simultaneous service twice within one queue, a counter picker and shared-capacity ETA are obsolete. Current execution and unresolved review/release gates are in [Issue #21 coverage](acceptance-coverage.md).
 
 | Evidence / decision | Finding and status |
 | --- | --- |
@@ -245,9 +247,9 @@ Feature criteria below use the full IDs from Part A. Every S2-TEST ID resolves t
 | F-02/08 | FR-02/03/15 | BR-07/11/12/20/28 | S2-F08-AC-01 | Scoped snapshot and assignment recheck | Dashboard, desk and operator actions | S2-TEST-09 | #20 |
 | F-08 | FR-15/22 | BR-16/18–20/28 | S2-F08-AC-02 | Resource controller and action dispatch | Dashboard and operator mutations | S2-TEST-10, S2-TEST-11 | #20 |
 | F-04/05/09 | FR-08–12/16 | BR-01/02/07/12/17/20 | S2-F09-AC-01 | Reservation, lifecycle, public scalar and active list | Call-next, start-service, complete, board | S2-TEST-12, S2-TEST-24 | #19 |
-| F-05/09 | FR-09/16 | BR-01/02/07/16/17/20 | S2-F09-AC-02 | Locks, preview, constraints and audit rollback | Call-next and picker | S2-TEST-13, S2-TEST-14, S2-TEST-15, S2-TEST-16, S2-TEST-27 | #19 |
+| F-05/09 | FR-09/16 | BR-01/02/07/16/17/20 | S2-F09-AC-02 | Locks, preview, constraints and audit rollback | Call-next with automatic dedicated counter | S2-TEST-13, S2-TEST-14, S2-TEST-15, S2-TEST-16, S2-TEST-27 | #19 |
 | F-09 | FR-11/16/24 | BR-05/07/17/20 | S2-F09-AC-03 | Completion, migration and provisioning | Desk, complete and dashboard | S2-TEST-17, S2-TEST-18, S2-TEST-27 | #19 |
-| F-09 | FR-09/16 | BR-06/07/11/16/20/28 | S2-F09-AC-04 | Eligibility and OPEN guard | Call-next and picker | S2-TEST-19, S2-TEST-20 | #19 |
+| F-09 | FR-09/16 | BR-06/07/11/16/20/28 | S2-F09-AC-04 | Eligibility and OPEN guard | Call-next with automatic dedicated counter | S2-TEST-19, S2-TEST-20 | #19 |
 | F-04/10 | FR-07/17 | BR-01/10/21 | S2-F10-AC-01 | Snapshot estimator | Customer reads and wait panel | S2-TEST-21, S2-TEST-22 | #20 |
 | F-04/08/10 | FR-07/08/15/17/22 | BR-10–12/21 | S2-F10-AC-02 | Scoped projections and refresh | Customer reads, dashboard and board | S2-TEST-23, S2-TEST-24, S2-TEST-26 | #20 |
 
@@ -278,4 +280,4 @@ Affected executable suites include `operator-workflow.test.ts`, `party-routing.t
 | S2-AC-006 | Part F carries forward Sprint 1 and Lab 7 traceability and records revisions. |
 | S2-AC-007 | Contracts finalized for teammate review. Both teammates’ sign-off on Issue #17 is pending. |
 
-Reviewers should check the Part D decisions, walk through same-counter contention, same-head races and dedicated-counter ETA, and check the migration/rollback boundary against real deployment assumptions. Record both teammates’ sign-off on #17 before feature implementation. After review, commit the four documents for integration into `sprint-2`.
+Reviewers should check the historical Part D proposal against its superseding decision, walk through same-counter contention, same-head races and dedicated-counter ETA, and check the migration/rollback boundary against real deployment assumptions. The earlier prerequisite to obtain both teammates’ sign-off before implementation remains an unverified historical process obligation; implementation is now integrated and does not establish that approval. Record actual contract and implementation review in #21 before release. Git operations remain the user's responsibility.

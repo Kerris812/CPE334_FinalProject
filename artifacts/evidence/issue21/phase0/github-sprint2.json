@@ -1,0 +1,108 @@
+{
+  "name": "sprint-2",
+  "commit": {
+    "sha": "c26122ffa0a2b2b0e5b21efcbd779a51e3caf46f",
+    "node_id": "C_kwDOVk-nTNoAKGMyNjEyMmZmYTBhMmIyYjBlNWIyMWVmY2JkNzc5YTUxZTNjYWY0NmY",
+    "commit": {
+      "author": {
+        "name": "Sai Bhone Myint Myat",
+        "email": "saibhone25@gmail.com",
+        "date": "2026-11-29T08:05:02Z"
+      },
+      "committer": {
+        "name": "GitHub",
+        "email": "noreply@github.com",
+        "date": "2026-11-29T08:05:02Z"
+      },
+      "message": "Merge pull request #69 from Kerris812/feature/20-dashboard-waiting-estimation\n\nfeat(#20): Implement Enhanced Operator Dashboard and Waiting Time Estimation (F08, F10)",
+      "tree": {
+        "sha": "5ec7264ffbd534634a8e01cd87febf2af85f736e",
+        "url": "https://api.github.com/repos/Kerris812/CPE334_FinalProject/git/trees/5ec7264ffbd534634a8e01cd87febf2af85f736e"
+      },
+      "url": "https://api.github.com/repos/Kerris812/CPE334_FinalProject/git/commits/c26122ffa0a2b2b0e5b21efcbd779a51e3caf46f",
+      "comment_count": 0,
+      "verification": {
+        "verified": true,
+        "reason": "valid",
+        "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrC9yuCRC1aQ7uu5UhlAAA1aAQAGmEKICLdlM39lDNZMCgiw75\nNE2uim/n/+KpP1wI6oDMJxXs87dXgLbrYYZDKhDTf9tJOCW9sWhVnop5rJFkq5rL\nPfYNfeTFr9i8ewtNVeG8LXhWm/QRymIAXOVHRqTGR2e7yMAe1R97aFfoTzDUL8nk\nP7jVUclhCknkmmZ571SNuUnIiXDE5DTbAgj0pU6kokocEgwOIzlg6+EpFeZjuAIe\nGpOUXqf+VPsHSSw/N2COp0gDISabUJv1KmPhyJiyNGOWEzl6jWirHk5LmAwhR7CQ\nWeQSkcK3VtYOB7jGSt/WCMNZdenn7fEXPSDOhP+KK9/RLLi+ZVIS7Ifn2OnqOJhz\n/sn4Z4faTVYJkcU4xE+nW1UwqXxlpyhhAY2DhgTgNhsWgTdZtUNiks3dXYdKL6aZ\n4Z4kAfbTXS+JI8IwGOTj87US97F3zXj7IDeEDsBaKjg0LW/m7UsfrxjRkE93nUUi\nMqUge781zuZcf1dvkb8UKlGqFW60sgglKen4o+bJpKouzkh7HtXg93EM9o+Savht\nBaOuDdfw453ifTiiVjjDwNC8+SUvODkT82hYofXj9VeJrPsjpVTvuXQlj/jw937d\nffHfW/R0DScVZZCtE60J2ZnrX7gRrTKU2RUsMWCKY/1WqEnP8wVz0MYnFuLW69Vh\nqN9t27NKLIIeneMKHVGL\n=qws5\n-----END PGP SIGNATURE-----\n",
+        "payload": "tree 5ec7264ffbd534634a8e01cd87febf2af85f736e\nparent 03323195eb2bee40285db2e57dc582ced67ce552\nparent f81916ffcbe2f6dfbd02c37db243daf6de381e11\nauthor Sai Bhone Myint Myat <saibhone25@gmail.com> 1795939502 +0700\ncommitter GitHub <noreply@github.com> 1795939502 +0700\n\nMerge pull request #69 from Kerris812/feature/20-dashboard-waiting-estimation\n\nfeat(#20): Implement Enhanced Operator Dashboard and Waiting Time Estimation (F08, F10)",
+        "verified_at": "2026-11-29T08:05:03Z"
+      }
+    },
+    "url": "https://api.github.com/repos/Kerris812/CPE334_FinalProject/commits/c26122ffa0a2b2b0e5b21efcbd779a51e3caf46f",
+    "html_url": "https://github.com/Kerris812/CPE334_FinalProject/commit/c26122ffa0a2b2b0e5b21efcbd779a51e3caf46f",
+    "comments_url": "https://api.github.com/repos/Kerris812/CPE334_FinalProject/commits/c26122ffa0a2b2b0e5b21efcbd779a51e3caf46f/comments",
+    "author": {
+      "login": "Kerris812",
+      "id": 186395867,
+      "node_id": "U_kgDOCxws2w",
+      "avatar_url": "https://avatars.githubusercontent.com/u/186395867?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/Kerris812",
+      "html_url": "https://github.com/Kerris812",
+      "followers_url": "https://api.github.com/users/Kerris812/followers",
+      "following_url": "https://api.github.com/users/Kerris812/following{/other_user}",
+      "gists_url": "https://api.github.com/users/Kerris812/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/Kerris812/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/Kerris812/subscriptions",
+      "organizations_url": "https://api.github.com/users/Kerris812/orgs",
+      "repos_url": "https://api.github.com/users/Kerris812/repos",
+      "events_url": "https://api.github.com/users/Kerris812/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/Kerris812/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "committer": {
+      "login": "web-flow",
+      "id": 19864447,
+      "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/web-flow",
+      "html_url": "https://github.com/web-flow",
+      "followers_url": "https://api.github.com/users/web-flow/followers",
+      "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+      "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+      "organizations_url": "https://api.github.com/users/web-flow/orgs",
+      "repos_url": "https://api.github.com/users/web-flow/repos",
+      "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/web-flow/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "parents": [
+      {
+        "sha": "03323195eb2bee40285db2e57dc582ced67ce552",
+        "url": "https://api.github.com/repos/Kerris812/CPE334_FinalProject/commits/03323195eb2bee40285db2e57dc582ced67ce552",
+        "html_url": "https://github.com/Kerris812/CPE334_FinalProject/commit/03323195eb2bee40285db2e57dc582ced67ce552"
+      },
+      {
+        "sha": "f81916ffcbe2f6dfbd02c37db243daf6de381e11",
+        "url": "https://api.github.com/repos/Kerris812/CPE334_FinalProject/commits/f81916ffcbe2f6dfbd02c37db243daf6de381e11",
+        "html_url": "https://github.com/Kerris812/CPE334_FinalProject/commit/f81916ffcbe2f6dfbd02c37db243daf6de381e11"
+      }
+    ]
+  },
+  "_links": {
+    "self": "https://api.github.com/repos/Kerris812/CPE334_FinalProject/branches/sprint-2",
+    "html": "https://github.com/Kerris812/CPE334_FinalProject/tree/sprint-2"
+  },
+  "protected": false,
+  "protection": {
+    "enabled": false,
+    "required_status_checks": {
+      "enforcement_level": "off",
+      "contexts": [
+
+      ],
+      "checks": [
+
+      ]
+    }
+  },
+  "protection_url": "https://api.github.com/repos/Kerris812/CPE334_FinalProject/branches/sprint-2/protection"
+}

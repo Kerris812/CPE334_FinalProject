@@ -1,0 +1,28 @@
+Issue #21 Phase 1 actual commands and inspection
+
+Read-only Git:
+git status --short
+git rev-parse HEAD
+git diff --stat
+git diff -- docs/sprint-2/specification.md
+git diff --check
+
+Inspected pasted Phase1 instructions, all four Sprint2 contracts, approved Issue19 decision and baseline evidence; Sprint1 specification/coverage plus Lab7 SRS/STS matrices. Read concrete test declarations/assertions for cancellation/no-show/counter races, unit estimator/routing, auth, dashboard and refresh. rg searches resolved actual TEST-050/051 to auth API and TEST-052 to routing unit cases.
+
+Edits:
+apply_patch updated only docs/sprint-2/{specification,api-spec,ui-spec,tests}.md.
+Python copied23 existing Phase0 artifacts byte-for-byte, wrote SHA256 manifest and generated docs/sprint-2/acceptance-coverage.md; subsequent targeted corrections verified actual source links and identifiers and contiguous Markdown table rows.
+Created the documentation-only verifier and ran:
+python3 artifacts/evidence/issue21/phase1/verify-docs.py > artifacts/evidence/issue21/phase1/documentation-checks.json
+
+The verifier checked ID completeness, local link targets, table columns, immutable Phase0 evidence bytes and actual counts, preserved ETA oracle, original latency target and no tracked product/test/schema/workflow changes. It also ran read-only git show HEAD:docs/sprint-2/specification.md and git diff --name-only HEAD -- server client .github Dockerfile, then git diff --check.
+
+No npm, Prisma, PostgreSQL, Docker, product test, Git write or deployment command ran in Phase1.
+
+Exact independent Bash commands from repository root:
+python3 artifacts/evidence/issue21/phase1/verify-docs.py
+git diff --check
+git diff -- docs/sprint-2/specification.md docs/sprint-2/api-spec.md docs/sprint-2/ui-spec.md docs/sprint-2/tests.md
+git diff --no-index -- /dev/null docs/sprint-2/acceptance-coverage.md
+
+The last command intentionally exits1 when displaying the new matrix; that is normal diff behavior, not a validation failure. Inspect phase1/changed-files.txt and git status --short for the complete new evidence tree. No commit is created automatically.

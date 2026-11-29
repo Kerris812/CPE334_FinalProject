@@ -1,8 +1,8 @@
-# CPE334 Restaurant Queue and Service Management System
+# Nai Cha Restaurant Queue
 
 ## File Structure
 
-Key Sprint 1 paths:
+Key application paths (current Sprint2 contracts and release evidence are under `docs/sprint-2/` and `artifacts/evidence/issue21/`):
 
 ```text
 docs/
@@ -49,19 +49,23 @@ artifacts/evidence/
 
 ## Project Overview
 
-The CPE334 Restaurant Queue and Service Management System manages customer waiting queues and restaurant service. Sprint 1 integrates F01–F05: authenticated Customer and Operator accounts, assignment-based authorization, customer queue joining, private queue status, anonymous public displays and the FIFO operator workflow. PostgreSQL retains queue entries, numbers, sessions and audit history.
+The CPE334 Restaurant Queue and Service Management System manages customer waiting queues and restaurant service. The integrated Sprint2 branch implements F01–F10, including cancellation/manual no-show, dedicated counters, a unified assigned-queue dashboard and private position/ETA. Maintained F01–F05 include: authenticated Customer and Operator accounts, assignment-based authorization, customer queue joining, private queue status, anonymous public displays and the FIFO operator workflow. PostgreSQL retains queue entries, numbers, sessions and audit history.
 
 ## Features
 
 - **Authentication:** Email/password login with Argon2id verification, opaque cookie sessions, restored current identity, eight-hour absolute expiry and logout revocation. Passwords and session tokens are not exposed in JSON or logs.
 - **Customer:** Join the matching open queue with a validated party size; view the owned latest entry and historical completed status; refresh and reload persisted information. One active entry per customer applies across both queues.
 - **Party-size routing:** Queue R accepts 1–4 guests; Queue S accepts 5–8. Independent counters allocate immutable sequential numbers such as `R-0001` and `S-0001`, including sequences beyond 9999.
-- **Operator:** Operator A manages R only; Operator B manages S only. Assigned operators call the FIFO head, start service and complete service. Each queue has one CALLED/SERVING slot, with transactional concurrency protection and atomic audit records.
-- **Public display:** Anonymous boards for both queues or an individual queue. Only queue code, called number, service state and aggregate waiting count are displayed, with visibility-aware polling and safe retry states.
+- **Operator:** Operators A and B each have persisted assignments to both R and S and may hand off any valid stage to one another. Counter R serves only R and Counter S only S. Assigned operators call the FIFO head, start service and complete service. Each queue has one CALLED/SERVING slot, with transactional concurrency protection and atomic audit records.
+- **Public display:** Anonymous boards for both queues or an individual queue. The four legacy scalar fields plus an allowlisted activeEntries list (number, counter label, state) are displayed, with visibility-aware polling and safe retry states.
 - **Interface:** Responsive shared cards, controls and status badges using the restaurant burgundy, cream and gold visual system. Existing typography and accessible labels are preserved.
 - **Foundation:** Non-destructive migrations and idempotent synthetic seed data, a health endpoint, database constraints, authorization guards and real PostgreSQL regression tests.
 
-Registration, cancellation, no-shows, notifications, multiple counters per queue and administration remain outside Sprint 1 functionality.
+Owners may cancel their own WAITING entry; assigned staff may cancel WAITING with a validated reason. Manual no-show is available only for CALLED at or after300000ms, releases that counter and retains historical linkage. The dashboard lists all assigned FIFO waiters and occupancy; private WAITING views show server position/approximate ETA using at most20 valid completions, minimum5 samples or10-minute fallback, and one dedicated counter. Estimates never free occupancy.
+
+Registration, automatic no-show, extra service slots, priority, administration, analytics and notifications remain outside this implemented increment. [Current acceptance and limitations](docs/sprint-2/acceptance-coverage.md) distinguish automation from human approval.
+
+**Release safety:** migration0003 is incompatible with old call writers. Follow the [controlled writer-exclusion runbook](docs/sprint-2/deployment-runbook.md); never apply it with old writers live or roll traffic back to an incompatible backend. Production CD is reviewed manual dispatch, not an automatic main-push deployment.
 
 ## Technology
 
@@ -94,7 +98,9 @@ Create a local database login and two **different** databases using a PostgreSQL
 CREATE ROLE queue_local LOGIN;
 \password queue_local
 CREATE DATABASE restaurant_queue OWNER queue_local;
-CREATE DATABASE restaurant_queue_test OWNER queue_local;
+CREATE ROLE queue_test_runner LOGIN CREATEDB;
+\password queue_test_runner
+CREATE DATABASE restaurant_queue_test OWNER queue_test_runner;
 ```
 
 Edit ignored `server/.env`:
@@ -137,10 +143,10 @@ Migrations use `prisma migrate deploy`, without resetting data. Seed is transact
 | --- | --- | --- | --- |
 | Customer A | `customer.a@example.test` | `DEMO_CUSTOMER_PASSWORD` in local `server/.env` | Customer routes |
 | Customer B | `customer.b@example.test` | Same customer password | Customer routes |
-| Operator A | `operator.a@example.test` | `DEMO_OPERATOR_PASSWORD` | R only |
-| Operator B | `operator.b@example.test` | Same operator password | S only |
+| Operator A | `operator.a@example.test` | `DEMO_OPERATOR_PASSWORD` | R and S |
+| Operator B | `operator.b@example.test` | Same operator password | R and S |
 
-Queue R accepts parties 1–4; S accepts 5–8. Both start OPEN with counter zero and no entries. Each has an independent FIFO counter and one CALLED/SERVING slot; one active entry per customer applies across both queues. Existing historical parties retain their original numbers and may finish service. Seed does not renumber or reroute history.
+Queue R accepts parties 1–4; S accepts 5–8. Both start OPEN with counter zero and no entries. Each has an independent sequence and a dedicated service counter with one combined CALLED/SERVING slot; one active entry per customer applies across both queues. Existing historical parties retain their original numbers and may finish service. Seed does not renumber or reroute history.
 
 ### Starting the Server and Client
 
@@ -212,11 +218,15 @@ for (const task of ['db:migrate', 'db:seed']) {
 JS
 npm --prefix server run test:unit -- --reporter=verbose
 npm --prefix server run test:api -- --reporter=verbose
+npm --prefix server run test:database
+npm --prefix server run typecheck
 npm --prefix client run test:ui -- --reporter=verbose
 E2E_API_PORT=3100 E2E_WEB_PORT=5273 npm --prefix client run test:e2e
 npm --prefix server run build
 npm --prefix client run build
 ```
+
+Migration tests require `psql` on PATH and a disposable test role with CREATEDB (not a production/runtime role); they create/drop only uniquely named test databases. Prefer separate fresh API and browser databases.
 
 The preparation snippet uses Node's TypeScript support (Node 22.18+ or Node 24). The database guard refuses missing URLs, names without `_test`, and matching development/test database names. API tests deploy migrations and use real PostgreSQL fixtures. Run API and E2E suites **sequentially** because they share the test database. Reserve ports 3302/3310 for restart tests and 3100/5273 for the example E2E servers. Stop other servers on configured ports; Playwright does not reuse an existing server.
 
@@ -237,3 +247,14 @@ The release journey requires a clean seeded fixture: both counters zero and no q
 Each verification report describes its own executed commands and tested revision; earlier counts are historical, not a fresh test run for this README edit. The recorded server dependency audit identified four high-severity affected packages in the Prisma chain; dependency/security review remains an unresolved release item. Passing local checks do not establish teammate approval, branch integration, production deployment or a published release.
 
 Environment files, dependencies, caches, build outputs and runner output directories are ignored. Curated synthetic evidence is intentionally retained under `artifacts/evidence`; credentials must remain in ignored local configuration.
+
+## Current Sprint 2 release record
+
+- [Contracts and acceptance matrix](docs/sprint-2/acceptance-coverage.md)
+- [Executed release verification](docs/sprint-2/release-verification.md)
+- [Readiness and merge-candidate checks](docs/sprint-2/release-readiness.md)
+- [Controlled deployment and recovery](docs/sprint-2/deployment-runbook.md)
+- [Draft v0.2.0 notes](docs/releases/v0.2.0.md)
+- [Deliverable2 evidence map and proposed Sprint3 backlog](docs/sprint-2/deliverable-2-preparation.md)
+
+No v0.2.0 tag, push, final main merge, teammate acceptance or production deployment is claimed. Earlier Sprint1 documentation remains historical.

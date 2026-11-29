@@ -111,10 +111,10 @@ export function NoShowControl({ entry, serverTime, ...props }: Omit<React.Compon
   entry: { id: string; displayNumber: string; calledAt?: string | null };
   serverTime: () => number;
 }) {
-  const [clock, setClock] = useState(serverTime);
+  const [, setTick] = useState(0);
+  const clock = serverTime();
   useEffect(() => {
-    const tick = () => setClock(serverTime());
-    tick();
+    const tick = () => setTick(value => value + 1);
     const timer = window.setInterval(tick, 1000);
     return () => window.clearInterval(timer);
   }, [serverTime]);

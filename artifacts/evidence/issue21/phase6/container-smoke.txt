@@ -1,0 +1,5 @@
+068f66e5b849a7ed4b1b190a53025407e2a5f6fc7eb3a4aa8ef2b992d6209b2c
+0886129d7eb3a0ab82ab132c59cfca01451c8816209e82b891af8beeffc3c8e1
+214c01fcd5a166d863b967114fcfd6e04fff0e4b821760c051f9a77bf9156ee7
+{"status":"ok","service":"restaurant-queue-api"}{"data":{"queueCode":"R","calledNumber":null,"serviceState":null,"waitingCount":0,"activeEntries":[]}}
+health, public proxy, migration and generated Prisma client checks passed

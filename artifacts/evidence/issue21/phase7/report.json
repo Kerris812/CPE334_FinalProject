@@ -1,0 +1,48 @@
+{
+  "phase": 7,
+  "status": "local verification complete; release and human acceptance pending",
+  "tested_sha": "2483285ae20a3c922b76900a20251c4fca4bccd9",
+  "counts": {
+    "unit": {
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0
+    },
+    "api": {
+      "passed": 192,
+      "failed": 0,
+      "skipped": 0
+    },
+    "database": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "ui": {
+      "passed": 109,
+      "failed": 0,
+      "skipped": 0
+    },
+    "e2e": {
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "total_distinct_tests": 380,
+  "commands": [
+    "bash scripts/verify-sprint2.sh \"$PWD\"",
+    "python3 artifacts/evidence/issue21/phase1/verify-docs.py",
+    "git diff --check"
+  ],
+  "results": "All14 suite/preparation/static/build/package command exit codes0; PostgreSQL cluster stopped automatically. Original phase0/4 RED failures preserved.",
+  "traceability": "All mapped automated F01\u2013F10/Sprint1/Lab7 cases in the complete suites; matrix retains manual/planned checks and historical outcomes. G1/G2 coverage added, B1 RED/GREEN fixed.",
+  "files": "README, acceptance matrix, release-verification/readiness/runbook, proposed v0.2.0 notes, Deliverable2/Sprint3 preparation, reproducible script and phase7 evidence. See git commits/diffs and digest manifest for exact artifacts.",
+  "environment": "Node24.14/npm11.9/PG17/Chromium/Docker29.9.3; fresh loopback55492 API/browser databases; synthetic random credentials never copied. CI Node22/PG16 remote execution remains unverified.",
+  "independent_verification": "VERIFY_SHA=2483285ae20a3c922b76900a20251c4fca4bccd9 bash scripts/verify-sprint2.sh \"$PWD\"",
+  "capture": "Complete logs/exit ledger, tested SHA, migration digests, genuine screenshot/layout/conflict JSON, documentation checks. No database exports, passwords, session cookies or tokens.",
+  "limitations": "No exact main merge commit tested, new remote CI/reviews/protection/production safety or deployment. No human screen-reader acceptance, submitted PDF, Sprint3 implementation or invented contributions. Proposed version/backlog only.",
+  "recommended_commit": "docs(#21): finalize sprint 2 release documentation",
+  "commit_ready": true,
+  "release_ready": false
+}

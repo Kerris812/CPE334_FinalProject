@@ -1,0 +1,46 @@
+{
+  "layout": [
+    {
+      "width": 320,
+      "scrollWidth": 320,
+      "customerScrollWidth": 320,
+      "panels": "stacked"
+    },
+    {
+      "width": 360,
+      "scrollWidth": 360,
+      "customerScrollWidth": 360,
+      "panels": "stacked"
+    },
+    {
+      "width": 768,
+      "scrollWidth": 768,
+      "customerScrollWidth": 768,
+      "panels": "stacked"
+    },
+    {
+      "width": 1024,
+      "scrollWidth": 1024,
+      "customerScrollWidth": 1024,
+      "panels": "adjacent"
+    },
+    {
+      "width": 1280,
+      "scrollWidth": 1280,
+      "customerScrollWidth": 1280,
+      "panels": "adjacent"
+    },
+    {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "customerScrollWidth": 1440,
+      "panels": "adjacent"
+    }
+  ],
+  "reducedMotion": true,
+  "visibleKeyboardFocus": true,
+  "dialogKeepsFocus": true,
+  "escapeRestoresTrigger": true,
+  "reasonPreservedAfterConflict": true,
+  "removedControlFocusesHeading": true
+}

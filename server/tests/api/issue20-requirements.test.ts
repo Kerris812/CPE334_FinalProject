@@ -216,3 +216,45 @@ test('S2-TEST-23: fresh owner reads reflect predecessor cancellation, call, and 
   expect((await post(`/operator/entries/${next.id}/no-show`, {})).status).toBe(200);
   await estimate(target, 1, 0);
 });
+
+test('S2-TEST-09/23: dashboard and owner agree on the waiting head ETA before and after service completion', async () => {
+  const operator = await f.actor('OPERATOR');
+  await assign(operator, f.queue);
+  const reference = new Date();
+  const snapshotApp = createApp({ db, webOrigin: origin, now: () => reference });
+  const active = await f.entry('SERVING', await f.actor(), f.queue, 1n);
+  await db.queueEntry.update({ where: { id: active.id }, data: {
+    joinedAt: new Date(reference.getTime() - 6 * minute),
+    calledAt: new Date(reference.getTime() - 5 * minute),
+    servingAt: new Date(reference.getTime() - 4 * minute),
+  } });
+  const head = await f.entry('WAITING', f.customer, f.queue, 2n);
+  const dashboard = () => request(snapshotApp).get('/api/v1/operator/dashboard').set('Cookie', operator.cookie);
+  const detail = () => request(snapshotApp).get(`/api/v1/customer/entries/${head.id}`).set('Cookie', f.customer.cookie);
+
+  const initial = await dashboard();
+  expect(initial.status).toBe(200);
+  expect(initial.body.data).toMatchObject({
+    asOf: reference.toISOString(),
+    queues: [{ nextWaitingEstimatedWaitMinutes: 6, activeEntries: [{ id: active.id }] }],
+    counters: [{ busy: true, occupant: { queueId: f.queue.id, entryId: active.id } }],
+  });
+  const initialDetail = await detail();
+  expect(initialDetail.status).toBe(200);
+  expect(initialDetail.body.data).toMatchObject({ position: 1, estimatedWaitMinutes: 6 });
+
+  const completed = await request(snapshotApp).post(`/api/v1/operator/entries/${active.id}/complete`)
+    .set('Cookie', operator.cookie).set('Origin', origin).send({});
+  expect(completed.status).toBe(200);
+  expect(completed.body.data).toMatchObject({ status: 'COMPLETED', counterId: f.counterId });
+
+  const refreshed = await dashboard();
+  expect(refreshed.status).toBe(200);
+  expect(refreshed.body.data).toMatchObject({
+    queues: [{ nextWaitingEstimatedWaitMinutes: 0, activeEntries: [] }],
+    counters: [{ busy: false, occupant: null }],
+  });
+  const refreshedDetail = await detail();
+  expect(refreshedDetail.status).toBe(200);
+  expect(refreshedDetail.body.data).toMatchObject({ position: 1, estimatedWaitMinutes: 0 });
+});

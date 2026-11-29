@@ -37,7 +37,7 @@ const minuteMs = 60_000;
 const fallbackDurationMs = 600_000;
 const noShowIntervalMs = 300_000;
 const minimumSamples = 5;
-const maximumSamples = 20;
+export const maximumServiceSamples = 20;
 
 function averageServiceDuration(history: readonly ServiceHistoryEntry[], queueId: string, asOfMs: number): number {
   const samples: { id: string; completedMs: number; durationMs: number }[] = [];
@@ -50,7 +50,7 @@ function averageServiceDuration(history: readonly ServiceHistoryEntry[], queueId
   if (samples.length < minimumSamples) return fallbackDurationMs;
   // Use a locale-independent ID comparison for ties at the sample cutoff.
   samples.sort((a, b) => b.completedMs - a.completedMs || Number(a.id > b.id) - Number(a.id < b.id));
-  const recent = samples.slice(0, maximumSamples);
+  const recent = samples.slice(0, maximumServiceSamples);
   return recent.reduce((total, sample) => total + sample.durationMs, 0) / recent.length;
 }
 

@@ -5,6 +5,7 @@ import { database } from './infrastructure/database.js';
 import { authentication } from './auth/auth.js';
 import { requireRole, requireQueueAssignment, requireEntryAssignment, currentUser } from './authorization/guards.js';
 import { queueRoutes, customerEntryRoutes, publicBoardRoutes } from './queues/routes.js';
+import { readDashboard } from './operator/dashboard.js';
 import { operate, readDesk } from './operator/service.js';
 import { cancelEntry, markNoShow } from './lifecycle/termination.js';
 import { ApiError, sendError } from './http/errors.js';
@@ -44,6 +45,7 @@ export function createApp(options: AppOptions = {}) {
   app.use('/api/v1/queues', queueRoutes(db));
   app.use('/api/v1/customer/entries', customerEntryRoutes(db, now));
   app.use('/api/v1/public/queues', publicBoardRoutes(db));
+  app.get('/api/v1/operator/dashboard', async (_req, res) => { res.json({ data: await readDashboard(db, currentUser(res).id, now) }); });
   app.get('/api/v1/operator/queues', async (_req, res) => {
     const queues = await db.queue.findMany({
       where: { assignments: { some: { operatorId: currentUser(res).id } } },

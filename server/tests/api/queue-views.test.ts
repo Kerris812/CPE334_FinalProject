@@ -11,7 +11,7 @@ const board = () => request(app).get(`/api/v1/public/queues/${f.queue.id}/board`
 const detail = (id: string, cookie = f.customer.cookie) => request(app).get(`/api/v1/customer/entries/${id}`).set('Cookie', cookie);
 function privateShape(response: request.Response, number: string) {
   expect(response.status).toBe(200); expect(response.body.data.displayNumber).toBe(number);
-  expect(Object.keys(response.body.data).sort()).toEqual(['id', 'queueCode', 'displayNumber', 'partySize', 'status', 'joinedAt', 'calledAt', 'servingAt', 'completedAt'].sort());
+  expect(Object.keys(response.body.data).sort()).toEqual(['id', 'queueCode', 'displayNumber', 'partySize', 'status', 'joinedAt', 'calledAt', 'servingAt', 'completedAt', 'cancelledAt', 'noShowAt', 'position', 'estimatedWaitMinutes'].sort());
 }
 test('TEST-025 latest and own detail expose only persisted private DTO including COMPLETED', async () => {
   expect((await latest()).body).toEqual({ data: null });

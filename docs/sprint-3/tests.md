@@ -1,5 +1,7 @@
 # Sprint 3 software test specification
 
+> Current Phase 3 package: [acceptance coverage](acceptance-coverage.md), [requirements traceability](requirements-traceability.md), [remaining work and documentation review](remaining-work.md). Earlier phase statements below are historical records; all new product implementation and verification remain pending.
+
 **Draft v0.2 — Phase 2 — 29 November 2026. Pending teammate review. Test designs only; no executable Sprint 3 test file is created.**
 
 [Engineering specification](specification.md) · [API](api-spec.md) · [UI](ui-spec.md) · [Sprint 2 STS](../sprint-2/tests.md) · [Plan](sprint-plan.md)

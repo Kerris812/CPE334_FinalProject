@@ -1,5 +1,7 @@
 # Sprint 3 UI specification
 
+> Current Phase 3 package: [acceptance coverage](acceptance-coverage.md), [requirements traceability](requirements-traceability.md), [remaining work and documentation review](remaining-work.md). Earlier phase statements below are historical records; all new product implementation and verification remain pending.
+
 **Draft v0.2 — Phase 2 — 29 November 2026. Pending teammate review. All new UI work PLANNED; no component or executable UI test is implemented here.**
 
 [Engineering specification](specification.md) · [API](api-spec.md) · [STS](tests.md) · [Sprint 2 UI](../sprint-2/ui-spec.md) · [Current visual system](../ui-spec.md)

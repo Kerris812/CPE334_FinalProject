@@ -1,5 +1,7 @@
 # Sprint 3 engineering contracts and completion plan
 
+> Current Phase 3 package: [acceptance coverage](acceptance-coverage.md), [requirements traceability](requirements-traceability.md), [remaining work and documentation review](remaining-work.md). Earlier phase statements below are historical records; all new product implementation and verification remain pending.
+
 **Draft v0.1 — Phase 1 planning only — 29 November 2026, Asia/Bangkok. Pending teammate review and approval.**
 
 Project: Nai Cha Restaurant Queue, CPE334 Software Engineering, Theme 9. Planning issue: [#22](https://github.com/Kerris812/CPE334_FinalProject/issues/22). Current branch: `docs/sprint-3-contracts`; intended integration branch: `sprint-3`. Final completion target: **13 December 2026**. Examination period: **1–11 December**.

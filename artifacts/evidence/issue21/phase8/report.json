@@ -1,0 +1,45 @@
+{
+  "phase": 8,
+  "status": "manual release support prepared; actual release BLOCKED pending human/external evidence",
+  "files": [
+    "docs/sprint-2/manual-release-support.md",
+    "artifacts/evidence/issue21/phase8/commit-ledger.txt",
+    "artifacts/evidence/issue21/phase8/checks.json",
+    "artifacts/evidence/issue21/phase8/report.json"
+  ],
+  "work": "Verification/release PR titles/descriptions, reviewer checklist, isolated merge-candidate commands, required CI checks, NO-GO criteria, safe deployment and postrelease smoke/evidence/update procedures. No PR sent or cloud/GitHub action performed.",
+  "commands": [
+    "git diff --check",
+    "python3 artifacts/evidence/issue21/phase1/verify-docs.py",
+    "git diff 2483285 -- server client .github scripts",
+    "git log --oneline c26122f..HEAD",
+    "git status --short"
+  ],
+  "product_tests_this_phase": {
+    "passed": 0,
+    "failed": 0,
+    "skipped": 0
+  },
+  "latest_full_product_results": {
+    "passed": 380,
+    "failed": 0,
+    "skipped": 0,
+    "tested_sha": "2483285ae20a3c922b76900a20251c4fca4bccd9"
+  },
+  "traceability": "All mandatory acceptance and NFR14 release gates; Phase8 support requirements1\u201312; original release restrictions retained except user-authorized local commits.",
+  "unresolved_blockers": [
+    "Actual teammate/manual acceptance including screen-reader review",
+    "Updated remote CI and branch/environment protection at exact candidate SHA",
+    "Actual main candidate merge/test/review",
+    "Verified production migration/revision/digests, recoverable backup/restore and database-enforced all-old-writer exclusion",
+    "Separately authorized production deployment and authenticated smoke/persistence/recovery",
+    "Deliverable2 PDF/tested Sprint3 progress/contributions/selected PR review evidence"
+  ],
+  "independent_verification": "Run commands above; use manual-release-support.md for human-only release procedures and scripts/verify-sprint2.sh for exact committed source. Uncommitted staged merges are not included by git archive.",
+  "capture": "Actual signed criterion review, candidate parents/SHA/tree/CI, environment protection/deployment evidence when performed; no passwords/tokens.",
+  "recommended_commit": "docs(#21): prepare manual review and release support",
+  "commit_ready": true,
+  "release_ready": false,
+  "push_performed": false,
+  "production_deployment_performed": false
+}

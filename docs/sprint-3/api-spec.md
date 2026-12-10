@@ -1,6 +1,6 @@
 # Sprint 3 API specification
 
-**Revision 0.3 — 10 December 2026, Asia/Bangkok. Issues #23 and #24 are implemented and locally verified. Independent acceptance and production verification are pending. Issues #25, #77 and #78 remain planned.**
+**Revision 0.3 — 10 December 2026, Asia/Bangkok. Issues #23, #24 and #25 are implemented and locally verified. Independent acceptance and production verification are pending. Issues #77 and #78 remain planned.**
 
 [Specification](specification.md) · [API](api-spec.md) · [UI](ui-spec.md) · [Test specification](tests.md) · [Acceptance coverage](acceptance-coverage.md) · [Traceability](requirements-traceability.md) · [Plan](sprint-plan.md) · [Remaining work](remaining-work.md)
 
@@ -117,4 +117,4 @@ Origin: <configured web origin>
 
 ## Privacy and compatibility checks
 
-Profile/history always derive the user from session. Manager filters never bypass role gates. No private account DTO is reused in public-board projection. The existing `/auth/me` identity fields remain exact, with MANAGER added only as a permitted role value. No existing login password minimum is imposed. Every new route, error, date/cursor boundary and credential/session race is mapped in the [test specification](tests.md). Registration API execution and remaining review findings are recorded in [Issue #23 verification](issue-23-verification.md). The profile and password endpoints are covered by [Issue #24 verification](issue-24-verification.md). Customer history, Manager administration and activity endpoints remain planned.
+Profile/history always derive the user from session. Manager filters never bypass role gates. No private account DTO is reused in public-board projection. The existing `/auth/me` identity fields remain exact, with MANAGER added only as a permitted role value. No existing login password minimum is imposed. Every new route, error, date/cursor boundary and credential/session race is mapped in the [test specification](tests.md). Registration API execution and remaining review findings are recorded in [Issue #23 verification](issue-23-verification.md). The profile and password endpoints are covered by [Issue #24 verification](issue-24-verification.md). The customer history endpoint passed local verification. Manager administration and activity endpoints remain planned. [Issue #25 verification](issue-25-verification.md)

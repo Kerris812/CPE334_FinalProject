@@ -232,6 +232,23 @@ test('S3-ACC-TEST-07 a newly registered Customer completes R service and cancels
     await page.reload();
     await expect(page.getByText('COMPLETED', { exact: true })).toBeVisible();
     await save(page, '08-r-completed');
+    await page.getByRole('button', { name: /^Account:/ }).click();
+    await page.getByRole('link', { name: 'My History' }).click();
+    const history = page.getByRole('list', { name: 'History entries' });
+    await expect(history.getByRole('heading', { name: r.number })).toBeVisible();
+    await expect(history.getByText('Completed', { exact: true })).toBeVisible();
+    await page.getByLabel('Status').selectOption('CANCELLED');
+    await page.getByRole('button', { name: 'Apply filters' }).click();
+    await expect(page.getByText('No visits match these filters')).toBeVisible();
+    await page.getByRole('button', { name: 'Clear filters' }).click();
+    await expect(history.getByRole('heading', { name: r.number })).toBeVisible();
+    const refreshed = page.waitForResponse(reply => new URL(reply.url()).pathname === '/api/v1/customer/history' && reply.status() === 200);
+    await page.getByRole('button', { name: 'Refresh latest' }).click();
+    await refreshed;
+    await expect(history.getByRole('listitem')).toHaveCount(1);
+    await page.getByRole('link', { name: 'Back to My Queue' }).click();
+    await expect(page.getByText(r.number, { exact: true })).toBeVisible();
+    await expect(page.getByText('COMPLETED', { exact: true })).toBeVisible();
     const publicResult = await rBoard.request.get('/api/v1/public/queues/R/board');
     expect(publicResult.status()).toBe(200);
     const publicBody = await publicResult.json();
@@ -239,6 +256,7 @@ test('S3-ACC-TEST-07 a newly registered Customer completes R service and cancels
     expect(publicBody.data).toEqual({ queueCode: 'R', calledNumber: null, serviceState: null, waitingCount: 0, activeEntries: [] });
 
     await page.getByRole('link', { name: 'Join a queue' }).click();
+    await expect(page).toHaveURL(/\/queues$/);
     const s = await join(queueS, 5, queueS.lastSequence + 1n);
     await save(page, '09-s-waiting');
     const other = await otherContext.newPage();

@@ -1,6 +1,6 @@
 # Sprint 3 engineering specification
 
-**Revision 0.3 — 10 December 2026, Asia/Bangkok. Issues #23 and #24 are implemented and locally verified. Independent acceptance and production verification are pending. Issues #25, #77 and #78 remain planned.**
+**Revision 0.3 — 10 December 2026, Asia/Bangkok. Issues #23, #24 and #25 are implemented and locally verified. Independent acceptance and production verification are pending. Issues #77 and #78 remain planned.**
 
 [Specification](specification.md) · [API](api-spec.md) · [UI](ui-spec.md) · [Test specification](tests.md) · [Acceptance coverage](acceptance-coverage.md) · [Traceability](requirements-traceability.md) · [Plan](sprint-plan.md) · [Remaining work](remaining-work.md)
 
@@ -200,4 +200,4 @@ sequenceDiagram
 
 ## 11. Acceptance and completion boundary
 
-The normative criterion register and test mappings are in [acceptance coverage](acceptance-coverage.md). Implementation must satisfy the [STS](tests.md), migration preservation, all existing regression suites, security/privacy, UI style comparison, performance and independent review. The [Issue #23 verification report](issue-23-verification.md) records local results for S3-F15-AC-01–06. Independent acceptance and production verification remain pending, and the other feature criteria remain planned.
+The normative criterion register and test mappings are in [acceptance coverage](acceptance-coverage.md). Implementation must satisfy the [STS](tests.md), migration preservation, all existing regression suites, security/privacy, UI style comparison, performance and independent review. The [Issue #23 verification report](issue-23-verification.md) records local results for S3-F15-AC-01–06. Local Issue #24 and #25 results are available. Independent acceptance and production verification remain pending. F18 and F19 remain planned. [Issue #24 verification](issue-24-verification.md) · [Issue #25 verification](issue-25-verification.md)

@@ -1,0 +1,1706 @@
+Command: npm --prefix client run test:ui -- sprint3-history
+
+
+> restaurant-queue-client@0.1.0 test:ui
+> vitest run tests/ui sprint3-history
+
+
+ RUN  v5.1.0 /Users/chanya/Desktop/CPE334_FinalProject/client
+
+ ❯ tests/ui/sprint3-history.test.tsx (4 tests | 4 failed) 4048ms
+   × TEST-22 denies direct access and hides history navigation for OPERATOR 1028ms
+   × TEST-22 denies direct access and hides history navigation for MANAGER 1005ms
+   × TEST-22 shows Bangkok dates and missing outcome time, with keyboard-accessible navigation and server pages 1007ms
+   × TEST-22 rejects stale results, validates dates and retries an error deliberately 1006ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/ui/sprint3-history.test.tsx > TEST-22 denies direct access and hides history navigation for OPERATOR
+TestingLibraryElementError: Unable to find role="heading" and name "Access denied"
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app-shell app-shell--operator "
+    >
+      <header
+        class="app-header"
+      >
+        <div
+          class="app-header-inner"
+        >
+          <a
+            class="app-brand"
+            href="/operator/desk"
+          >
+            <svg
+              aria-hidden="true"
+              class="app-logo"
+              fill="none"
+              height="48"
+              stroke="currentColor"
+              stroke-width="1.5"
+              viewBox="0 0 48 48"
+              width="48"
+            >
+              <path
+                d="m24 2 19 11v22L24 46 5 35V13Z"
+              />
+              <path
+                d="M15 13v9c0 5 8 5 8 0v-9m-4 0v23m14-23c-5 5-7 10-7 15h7m0-15v23"
+              />
+            </svg>
+            <h1
+              class="app-wordmark"
+            >
+              Nai Cha Restaurant Queue
+            </h1>
+          </a>
+          <div
+            class="header-account account-identity"
+          >
+            <button
+              aria-controls="_r_0_"
+              aria-expanded="false"
+              aria-label="Account: Fixture, Operator"
+              class="account-trigger"
+              type="button"
+            >
+              <span
+                aria-hidden="true"
+                class="account-avatar"
+              >
+                F
+              </span>
+              <span
+                class="customer-user-details"
+              >
+                <strong>
+                  Fixture
+                </strong>
+                <span
+                  class="customer-user-role"
+                >
+                  Operator
+                </span>
+              </span>
+              <span
+                class="account-chevron"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="m6 9 6 6 6-6"
+                  />
+                </svg>
+              </span>
+            </button>
+            <div
+              class="account-dropdown"
+              hidden=""
+              id="_r_0_"
+            >
+              <a
+                href="/operator/desk"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"
+                  />
+                </svg>
+                Home
+              </a>
+              <a
+                href="/account/profile"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <circle
+                    cx="12"
+                    cy="8"
+                    r="3"
+                  />
+                  <path
+                    d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"
+                  />
+                </svg>
+                My Profile
+              </a>
+              <button
+                aria-busy="false"
+                type="button"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="M10 3H5v18h5m-1-9h12m-4-4 4 4-4 4"
+                  />
+                </svg>
+                Log out
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+      <main
+        class="app-content "
+      >
+        <nav
+          aria-label="Public display"
+        >
+          <a
+            class="board-link"
+            href="/board"
+          >
+            View public board
+          </a>
+        </nav>
+        <section
+          class="ui-card "
+        >
+          <header
+            class="ui-card-header "
+          >
+            <h2
+              class="ui-card-title"
+            >
+              Page not found
+            </h2>
+          </header>
+          <div
+            class="ui-card-body"
+          >
+            <a
+              class="ui-ghost-link"
+              href="/operator/desk"
+            >
+              Back to your account
+            </a>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app-shell app-shell--operator "
+    >
+      <header
+        class="app-header"
+      >
+        <div
+          class="app-header-inner"
+        >
+          <a
+            class="app-brand"
+            href="/operator/desk"
+          >
+            <svg
+              aria-hidden="true"
+              class="app-logo"
+              fill="none"
+              height="48"
+              stroke="currentColor"
+              stroke-width="1.5"
+              viewBox="0 0 48 48"
+              width="48"
+            >
+              <path
+                d="m24 2 19 11v22L24 46 5 35V13Z"
+              />
+              <path
+                d="M15 13v9c0 5 8 5 8 0v-9m-4 0v23m14-23c-5 5-7 10-7 15h7m0-15v23"
+              />
+            </svg>
+            <h1
+              class="app-wordmark"
+            >
+              Nai Cha Restaurant Queue
+            </h1>
+          </a>
+          <div
+            class="header-account account-identity"
+          >
+            <button
+              aria-controls="_r_0_"
+              aria-expanded="false"
+              aria-label="Account: Fixture, Operator"
+              class="account-trigger"
+              type="button"
+            >
+              <span
+                aria-hidden="true"
+                class="account-avatar"
+              >
+                F
+              </span>
+              <span
+                class="customer-user-details"
+              >
+                <strong>
+                  Fixture
+                </strong>
+                <span
+                  class="customer-user-role"
+                >
+                  Operator
+                </span>
+              </span>
+              <span
+                class="account-chevron"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="m6 9 6 6 6-6"
+                  />
+                </svg>
+              </span>
+            </button>
+            <div
+              class="account-dropdown"
+              hidden=""
+              id="_r_0_"
+            >
+              <a
+                href="/operator/desk"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"
+                  />
+                </svg>
+                Home
+              </a>
+              <a
+                href="/account/profile"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <circle
+                    cx="12"
+                    cy="8"
+                    r="3"
+                  />
+                  <path
+                    d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"
+                  />
+                </svg>
+                My Profile
+              </a>
+              <button
+                aria-busy="false"
+                type="button"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="M10 3H5v18h5m-1-9h12m-4-4 4 4-4 4"
+                  />
+                </svg>
+                Log out
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+      <main
+        class="app-content "
+      >
+        <nav
+          aria-label="Public display"
+        >
+          <a
+            class="board-link"
+            href="/board"
+          >
+            View public board
+          </a>
+        </nav>
+        <section
+          class="ui-card "
+        >
+          <header
+            class="ui-card-header "
+          >
+            <h2
+              class="ui-card-title"
+            >
+              Page not found
+            </h2>
+          </header>
+          <div
+            class="ui-card-body"
+          >
+            <a
+              class="ui-ghost-link"
+              href="/operator/desk"
+            >
+              Back to your account
+            </a>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ tests/ui/sprint3-history.test.tsx:21:16
+     19| test.each(['OPERATOR', 'MANAGER'])('TEST-22 denies direct access and h…
+     20|   const fetchMock = open(role);
+     21|   await screen.findByRole('heading', { name: 'Access denied' });
+       |                ^
+     22|   fireEvent.click(screen.getByRole('button', { name: /^Account:/ }));
+     23|   expect(screen.queryByRole('link', { name: 'My History' })).toBeNull(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/ui/sprint3-history.test.tsx > TEST-22 denies direct access and hides history navigation for MANAGER
+TestingLibraryElementError: Unable to find role="heading" and name "Access denied"
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app-shell app-shell--default "
+    >
+      <header
+        class="app-header"
+      >
+        <div
+          class="app-header-inner"
+        >
+          <a
+            class="app-brand"
+            href="/account/profile"
+          >
+            <svg
+              aria-hidden="true"
+              class="app-logo"
+              fill="none"
+              height="48"
+              stroke="currentColor"
+              stroke-width="1.5"
+              viewBox="0 0 48 48"
+              width="48"
+            >
+              <path
+                d="m24 2 19 11v22L24 46 5 35V13Z"
+              />
+              <path
+                d="M15 13v9c0 5 8 5 8 0v-9m-4 0v23m14-23c-5 5-7 10-7 15h7m0-15v23"
+              />
+            </svg>
+            <h1
+              class="app-wordmark"
+            >
+              Nai Cha Restaurant Queue
+            </h1>
+          </a>
+          <div
+            class="header-account account-identity"
+          >
+            <button
+              aria-controls="_r_1_"
+              aria-expanded="false"
+              aria-label="Account: Fixture, Manager"
+              class="account-trigger"
+              type="button"
+            >
+              <span
+                aria-hidden="true"
+                class="account-avatar"
+              >
+                F
+              </span>
+              <span
+                class="customer-user-details"
+              >
+                <strong>
+                  Fixture
+                </strong>
+                <span
+                  class="customer-user-role"
+                >
+                  Manager
+                </span>
+              </span>
+              <span
+                class="account-chevron"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="m6 9 6 6 6-6"
+                  />
+                </svg>
+              </span>
+            </button>
+            <div
+              class="account-dropdown"
+              hidden=""
+              id="_r_1_"
+            >
+              <a
+                href="/account/profile"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"
+                  />
+                </svg>
+                Home
+              </a>
+              <a
+                href="/account/profile"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <circle
+                    cx="12"
+                    cy="8"
+                    r="3"
+                  />
+                  <path
+                    d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"
+                  />
+                </svg>
+                My Profile
+              </a>
+              <button
+                aria-busy="false"
+                type="button"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="M10 3H5v18h5m-1-9h12m-4-4 4 4-4 4"
+                  />
+                </svg>
+                Log out
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+      <main
+        class="app-content "
+      >
+        <nav
+          aria-label="Public display"
+        >
+          <a
+            class="board-link"
+            href="/board"
+          >
+            View public board
+          </a>
+        </nav>
+        <section
+          class="ui-card "
+        >
+          <header
+            class="ui-card-header "
+          >
+            <h2
+              class="ui-card-title"
+            >
+              Page not found
+            </h2>
+          </header>
+          <div
+            class="ui-card-body"
+          >
+            <a
+              class="ui-ghost-link"
+              href="/account/profile"
+            >
+              Back to your account
+            </a>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app-shell app-shell--default "
+    >
+      <header
+        class="app-header"
+      >
+        <div
+          class="app-header-inner"
+        >
+          <a
+            class="app-brand"
+            href="/account/profile"
+          >
+            <svg
+              aria-hidden="true"
+              class="app-logo"
+              fill="none"
+              height="48"
+              stroke="currentColor"
+              stroke-width="1.5"
+              viewBox="0 0 48 48"
+              width="48"
+            >
+              <path
+                d="m24 2 19 11v22L24 46 5 35V13Z"
+              />
+              <path
+                d="M15 13v9c0 5 8 5 8 0v-9m-4 0v23m14-23c-5 5-7 10-7 15h7m0-15v23"
+              />
+            </svg>
+            <h1
+              class="app-wordmark"
+            >
+              Nai Cha Restaurant Queue
+            </h1>
+          </a>
+          <div
+            class="header-account account-identity"
+          >
+            <button
+              aria-controls="_r_1_"
+              aria-expanded="false"
+              aria-label="Account: Fixture, Manager"
+              class="account-trigger"
+              type="button"
+            >
+              <span
+                aria-hidden="true"
+                class="account-avatar"
+              >
+                F
+              </span>
+              <span
+                class="customer-user-details"
+              >
+                <strong>
+                  Fixture
+                </strong>
+                <span
+                  class="customer-user-role"
+                >
+                  Manager
+                </span>
+              </span>
+              <span
+                class="account-chevron"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="m6 9 6 6 6-6"
+                  />
+                </svg>
+              </span>
+            </button>
+            <div
+              class="account-dropdown"
+              hidden=""
+              id="_r_1_"
+            >
+              <a
+                href="/account/profile"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"
+                  />
+                </svg>
+                Home
+              </a>
+              <a
+                href="/account/profile"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <circle
+                    cx="12"
+                    cy="8"
+                    r="3"
+                  />
+                  <path
+                    d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"
+                  />
+                </svg>
+                My Profile
+              </a>
+              <button
+                aria-busy="false"
+                type="button"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="M10 3H5v18h5m-1-9h12m-4-4 4 4-4 4"
+                  />
+                </svg>
+                Log out
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+      <main
+        class="app-content "
+      >
+        <nav
+          aria-label="Public display"
+        >
+          <a
+            class="board-link"
+            href="/board"
+          >
+            View public board
+          </a>
+        </nav>
+        <section
+          class="ui-card "
+        >
+          <header
+            class="ui-card-header "
+          >
+            <h2
+              class="ui-card-title"
+            >
+              Page not found
+            </h2>
+          </header>
+          <div
+            class="ui-card-body"
+          >
+            <a
+              class="ui-ghost-link"
+              href="/account/profile"
+            >
+              Back to your account
+            </a>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ tests/ui/sprint3-history.test.tsx:21:16
+     19| test.each(['OPERATOR', 'MANAGER'])('TEST-22 denies direct access and h…
+     20|   const fetchMock = open(role);
+     21|   await screen.findByRole('heading', { name: 'Access denied' });
+       |                ^
+     22|   fireEvent.click(screen.getByRole('button', { name: /^Account:/ }));
+     23|   expect(screen.queryByRole('link', { name: 'My History' })).toBeNull(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/ui/sprint3-history.test.tsx > TEST-22 shows Bangkok dates and missing outcome time, with keyboard-accessible navigation and server pages
+TestingLibraryElementError: Unable to find an element with the text: R-0007. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app-shell app-shell--customer "
+    >
+      <header
+        class="app-header"
+      >
+        <div
+          class="app-header-inner"
+        >
+          <a
+            class="app-brand"
+            href="/queues"
+          >
+            <svg
+              aria-hidden="true"
+              class="app-logo"
+              fill="none"
+              height="48"
+              stroke="currentColor"
+              stroke-width="1.5"
+              viewBox="0 0 48 48"
+              width="48"
+            >
+              <path
+                d="m24 2 19 11v22L24 46 5 35V13Z"
+              />
+              <path
+                d="M15 13v9c0 5 8 5 8 0v-9m-4 0v23m14-23c-5 5-7 10-7 15h7m0-15v23"
+              />
+            </svg>
+            <h1
+              class="app-wordmark"
+            >
+              Nai Cha Restaurant Queue
+            </h1>
+          </a>
+          <div
+            class="header-account account-identity"
+          >
+            <button
+              aria-controls="_r_2_"
+              aria-expanded="false"
+              aria-label="Account: Fixture, Customer"
+              class="account-trigger"
+              type="button"
+            >
+              <span
+                aria-hidden="true"
+                class="account-avatar"
+              >
+                F
+              </span>
+              <span
+                class="customer-user-details"
+              >
+                <strong>
+                  Fixture
+                </strong>
+                <span
+                  class="customer-user-role"
+                >
+                  Customer
+                </span>
+              </span>
+              <span
+                class="account-chevron"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="m6 9 6 6 6-6"
+                  />
+                </svg>
+              </span>
+            </button>
+            <div
+              class="account-dropdown"
+              hidden=""
+              id="_r_2_"
+            >
+              <a
+                href="/queues"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"
+                  />
+                </svg>
+                Home
+              </a>
+              <a
+                href="/account/profile"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <circle
+                    cx="12"
+                    cy="8"
+                    r="3"
+                  />
+                  <path
+                    d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"
+                  />
+                </svg>
+                My Profile
+              </a>
+              <button
+                aria-busy="false"
+                type="button"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="M10 3H5v18h5m-1-9h12m-4-4 4 4-4 4"
+                  />
+                </svg>
+                Log out
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+      <main
+        class="app-content "
+      >
+        <nav
+          aria-label="Public display"
+        >
+          <a
+            class="board-link"
+            href="/board"
+          >
+            View public board
+          </a>
+        </nav>
+        <section
+          class="ui-card "
+        >
+          <header
+            class="ui-card-header "
+          >
+            <h2
+              class="ui-card-title"
+            >
+              Page not found
+            </h2>
+          </header>
+          <div
+            class="ui-card-body"
+          >
+            <a
+              class="ui-ghost-link"
+              href="/queues"
+            >
+              Back to your account
+            </a>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app-shell app-shell--customer "
+    >
+      <header
+        class="app-header"
+      >
+        <div
+          class="app-header-inner"
+        >
+          <a
+            class="app-brand"
+            href="/queues"
+          >
+            <svg
+              aria-hidden="true"
+              class="app-logo"
+              fill="none"
+              height="48"
+              stroke="currentColor"
+              stroke-width="1.5"
+              viewBox="0 0 48 48"
+              width="48"
+            >
+              <path
+                d="m24 2 19 11v22L24 46 5 35V13Z"
+              />
+              <path
+                d="M15 13v9c0 5 8 5 8 0v-9m-4 0v23m14-23c-5 5-7 10-7 15h7m0-15v23"
+              />
+            </svg>
+            <h1
+              class="app-wordmark"
+            >
+              Nai Cha Restaurant Queue
+            </h1>
+          </a>
+          <div
+            class="header-account account-identity"
+          >
+            <button
+              aria-controls="_r_2_"
+              aria-expanded="false"
+              aria-label="Account: Fixture, Customer"
+              class="account-trigger"
+              type="button"
+            >
+              <span
+                aria-hidden="true"
+                class="account-avatar"
+              >
+                F
+              </span>
+              <span
+                class="customer-user-details"
+              >
+                <strong>
+                  Fixture
+                </strong>
+                <span
+                  class="customer-user-role"
+                >
+                  Customer
+                </span>
+              </span>
+              <span
+                class="account-chevron"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="m6 9 6 6 6-6"
+                  />
+                </svg>
+              </span>
+            </button>
+            <div
+              class="account-dropdown"
+              hidden=""
+              id="_r_2_"
+            >
+              <a
+                href="/queues"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"
+                  />
+                </svg>
+                Home
+              </a>
+              <a
+                href="/account/profile"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <circle
+                    cx="12"
+                    cy="8"
+                    r="3"
+                  />
+                  <path
+                    d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"
+                  />
+                </svg>
+                My Profile
+              </a>
+              <button
+                aria-busy="false"
+                type="button"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="M10 3H5v18h5m-1-9h12m-4-4 4 4-4 4"
+                  />
+                </svg>
+                Log out
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+      <main
+        class="app-content "
+      >
+        <nav
+          aria-label="Public display"
+        >
+          <a
+            class="board-link"
+            href="/board"
+          >
+            View public board
+          </a>
+        </nav>
+        <section
+          class="ui-card "
+        >
+          <header
+            class="ui-card-header "
+          >
+            <h2
+              class="ui-card-title"
+            >
+              Page not found
+            </h2>
+          </header>
+          <div
+            class="ui-card-body"
+          >
+            <a
+              class="ui-ghost-link"
+              href="/queues"
+            >
+              Back to your account
+            </a>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ tests/ui/sprint3-history.test.tsx:29:16
+     27| test('TEST-22 shows Bangkok dates and missing outcome time, with keybo…
+     28|   const fetchMock = open('CUSTOMER', async path => path.includes('curs…
+     29|   await screen.findByText('R-0007');
+       |                ^
+     30|   expect(screen.getByText('Not recorded')).toBeTruthy();
+     31|   expect(screen.getByText(/2 Jan 2025.*06:00/)).toBeTruthy();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/ui/sprint3-history.test.tsx > TEST-22 rejects stale results, validates dates and retries an error deliberately
+TestingLibraryElementError: Unable to find an element with the text: Loading your history…. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app-shell app-shell--customer "
+    >
+      <header
+        class="app-header"
+      >
+        <div
+          class="app-header-inner"
+        >
+          <a
+            class="app-brand"
+            href="/queues"
+          >
+            <svg
+              aria-hidden="true"
+              class="app-logo"
+              fill="none"
+              height="48"
+              stroke="currentColor"
+              stroke-width="1.5"
+              viewBox="0 0 48 48"
+              width="48"
+            >
+              <path
+                d="m24 2 19 11v22L24 46 5 35V13Z"
+              />
+              <path
+                d="M15 13v9c0 5 8 5 8 0v-9m-4 0v23m14-23c-5 5-7 10-7 15h7m0-15v23"
+              />
+            </svg>
+            <h1
+              class="app-wordmark"
+            >
+              Nai Cha Restaurant Queue
+            </h1>
+          </a>
+          <div
+            class="header-account account-identity"
+          >
+            <button
+              aria-controls="_r_3_"
+              aria-expanded="false"
+              aria-label="Account: Fixture, Customer"
+              class="account-trigger"
+              type="button"
+            >
+              <span
+                aria-hidden="true"
+                class="account-avatar"
+              >
+                F
+              </span>
+              <span
+                class="customer-user-details"
+              >
+                <strong>
+                  Fixture
+                </strong>
+                <span
+                  class="customer-user-role"
+                >
+                  Customer
+                </span>
+              </span>
+              <span
+                class="account-chevron"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="m6 9 6 6 6-6"
+                  />
+                </svg>
+              </span>
+            </button>
+            <div
+              class="account-dropdown"
+              hidden=""
+              id="_r_3_"
+            >
+              <a
+                href="/queues"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"
+                  />
+                </svg>
+                Home
+              </a>
+              <a
+                href="/account/profile"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <circle
+                    cx="12"
+                    cy="8"
+                    r="3"
+                  />
+                  <path
+                    d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"
+                  />
+                </svg>
+                My Profile
+              </a>
+              <button
+                aria-busy="false"
+                type="button"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="M10 3H5v18h5m-1-9h12m-4-4 4 4-4 4"
+                  />
+                </svg>
+                Log out
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+      <main
+        class="app-content "
+      >
+        <nav
+          aria-label="Public display"
+        >
+          <a
+            class="board-link"
+            href="/board"
+          >
+            View public board
+          </a>
+        </nav>
+        <section
+          class="ui-card "
+        >
+          <header
+            class="ui-card-header "
+          >
+            <h2
+              class="ui-card-title"
+            >
+              Page not found
+            </h2>
+          </header>
+          <div
+            class="ui-card-body"
+          >
+            <a
+              class="ui-ghost-link"
+              href="/queues"
+            >
+              Back to your account
+            </a>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app-shell app-shell--customer "
+    >
+      <header
+        class="app-header"
+      >
+        <div
+          class="app-header-inner"
+        >
+          <a
+            class="app-brand"
+            href="/queues"
+          >
+            <svg
+              aria-hidden="true"
+              class="app-logo"
+              fill="none"
+              height="48"
+              stroke="currentColor"
+              stroke-width="1.5"
+              viewBox="0 0 48 48"
+              width="48"
+            >
+              <path
+                d="m24 2 19 11v22L24 46 5 35V13Z"
+              />
+              <path
+                d="M15 13v9c0 5 8 5 8 0v-9m-4 0v23m14-23c-5 5-7 10-7 15h7m0-15v23"
+              />
+            </svg>
+            <h1
+              class="app-wordmark"
+            >
+              Nai Cha Restaurant Queue
+            </h1>
+          </a>
+          <div
+            class="header-account account-identity"
+          >
+            <button
+              aria-controls="_r_3_"
+              aria-expanded="false"
+              aria-label="Account: Fixture, Customer"
+              class="account-trigger"
+              type="button"
+            >
+              <span
+                aria-hidden="true"
+                class="account-avatar"
+              >
+                F
+              </span>
+              <span
+                class="customer-user-details"
+              >
+                <strong>
+                  Fixture
+                </strong>
+                <span
+                  class="customer-user-role"
+                >
+                  Customer
+                </span>
+              </span>
+              <span
+                class="account-chevron"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="m6 9 6 6 6-6"
+                  />
+                </svg>
+              </span>
+            </button>
+            <div
+              class="account-dropdown"
+              hidden=""
+              id="_r_3_"
+            >
+              <a
+                href="/queues"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"
+                  />
+                </svg>
+                Home
+              </a>
+              <a
+                href="/account/profile"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <circle
+                    cx="12"
+                    cy="8"
+                    r="3"
+                  />
+                  <path
+                    d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"
+                  />
+                </svg>
+                My Profile
+              </a>
+              <button
+                aria-busy="false"
+                type="button"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="M10 3H5v18h5m-1-9h12m-4-4 4 4-4 4"
+                  />
+                </svg>
+                Log out
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+      <main
+        class="app-content "
+      >
+        <nav
+          aria-label="Public display"
+        >
+          <a
+            class="board-link"
+            href="/board"
+          >
+            View public board
+          </a>
+        </nav>
+        <section
+          class="ui-card "
+        >
+          <header
+            class="ui-card-header "
+          >
+            <h2
+              class="ui-card-title"
+            >
+              Page not found
+            </h2>
+          </header>
+          <div
+            class="ui-card-body"
+          >
+            <a
+              class="ui-ghost-link"
+              href="/queues"
+            >
+              Back to your account
+            </a>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ tests/ui/sprint3-history.test.tsx:49:16
+     47|     return Promise.resolve(listing([]));
+     48|   });
+     49|   await screen.findByText('Loading your history…');
+       |                ^
+     50|   fireEvent.change(screen.getByLabelText('From date'), { target: { val…
+     51|   fireEvent.click(button('Apply filters'));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed | 19 passed (20)
+      Tests  4 failed | 135 passed (139)
+   Start at  22:40:43
+   Duration  5.91s (tests 60%, environment 29%, import 8%, transform 2%)
+
+Environment  jsdom was created 20 times · 6.71s total, 29% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments

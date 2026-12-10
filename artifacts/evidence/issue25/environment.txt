@@ -1,0 +1,8 @@
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+arm64
+v24.14.0
+11.9.0
+PostgreSQL 16.15 (Homebrew)
+Version 1.65.0

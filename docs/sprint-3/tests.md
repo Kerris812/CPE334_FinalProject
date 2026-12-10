@@ -1,12 +1,12 @@
 # Sprint 3 software test specification
 
-**Revision 0.3 — 10 December 2026, Asia/Bangkok. Issues #23 and #24 are implemented and locally verified. Independent acceptance and production verification are pending. Issues #25, #77 and #78 remain planned.**
+**Revision 0.3 — 10 December 2026, Asia/Bangkok. Issues #23, #24 and #25 are implemented and locally verified. Independent acceptance and production verification are pending. Issues #77 and #78 remain planned.**
 
 [Specification](specification.md) · [API](api-spec.md) · [UI](ui-spec.md) · [Test specification](tests.md) · [Acceptance coverage](acceptance-coverage.md) · [Traceability](requirements-traceability.md) · [Plan](sprint-plan.md) · [Remaining work](remaining-work.md)
 
 ## Scope, fixtures and execution rules
 
-46 planned designs cover F-15–F-19 and unchanged F-01–F-10. IDs use `S3-ACC-TEST-*` to avoid reusing deferred `S3-TEST-01–55`. S3-ACC-TEST-01–07 passed locally for Issue #23. Shared designs 41–46 have scoped Issue #23 local evidence with integrated and release work still pending. Cases 08–15 have Issue #24 evidence. TEST-10 and TEST-13 retain pending checks that require Manager commands from #77. Cases 16–40 remain planned. Actual signup paths and results appear below, and the [verification report](issue-23-verification.md) identifies the tested working tree.
+46 planned designs cover F-15–F-19 and unchanged F-01–F-10. IDs use `S3-ACC-TEST-*` to avoid reusing deferred `S3-TEST-01–55`. S3-ACC-TEST-01–07 passed locally for Issue #23. Shared designs 41–46 have scoped Issue #23 local evidence with integrated and release work still pending. Cases 08–15 have Issue #24 evidence. TEST-10 and TEST-13 retain pending checks that require Manager commands from #77. Cases 16–22 have local Issue #25 evidence. Cases 23–40 remain planned. [Issue #25 verification](issue-25-verification.md) Actual signup paths and results appear below, and the [verification report](issue-23-verification.md) identifies the tested working tree.
 
 Use the existing Vitest/Supertest/PostgreSQL/Testing Library/Playwright stack. Concurrency, uniqueness, revocation, audit rollback and migration checks require real PostgreSQL, barrier-controlled interleavings and injected failures; mock-only tests cannot establish these properties. Use fresh disposable `_test` databases and synthetic credentials, never production records. Reset clock/limiter fixtures between cases; run distributed checks with two app instances sharing the database.
 
@@ -190,7 +190,8 @@ Where useful, capture meaningful RED from missing behavior on the actual prechan
 - **Actions:** GET history with each cookie; forge customerId/entryId and reuse another owner cursor.
 - **Expected result:** Only own records; anonymous401, Operator/Manager403; unknown owner fields 422; mismatched cursor422; no staff reasons/foreign IDs.
 - **Proposed test location:** `server/tests/api/sprint3-history.test.ts`.
-- **Execution:** NOT RUN; actual test/evidence NOT AVAILABLE.
+- **Execution:** Passed locally. PostgreSQL API and browser verified role gates and owner-only reads. API tests rejected owner override and cross-customer cursors. [Issue #25 evidence](issue-25-verification.md#acceptance-traceability)
+- **Corrective execution:** Corrective assertions cover the obsolete-account request header and overflow identity selectors. Same-browser tabs verify session changes with history open. [Corrective compliance matrix](issue-25-verification.md#corrective-compliance-matrix)
 
 <a id="s3-acc-test-17"></a>
 ### S3-ACC-TEST-17 — Terminal history projection and legacy nulls
@@ -201,7 +202,8 @@ Where useful, capture meaningful RED from missing behavior on the actual prechan
 - **Actions:** Read unfiltered then each terminal status; compare serialized keys and terminalAt against stored per-status field.
 - **Expected result:** Only three terminal states; correct safe fields; null retained unfiltered and shown as Not recorded; no fabricated timestamp, active rows or staff details.
 - **Proposed test location:** `server/tests/api/sprint3-history.test.ts`.
-- **Execution:** NOT RUN; actual test/evidence NOT AVAILABLE.
+- **Execution:** Passed locally. PostgreSQL API checked the exact DTO, terminal timestamps and legacy nulls. UI verified “Not recorded”. [Issue #25 evidence](issue-25-verification.md#acceptance-traceability)
+- **Corrective execution:** Corrective assertions compare the complete JSON envelope and item allowlist, all three status timestamps, a legacy null, all active statuses and stored staff events. [Corrective compliance matrix](issue-25-verification.md#corrective-compliance-matrix)
 
 <a id="s3-acc-test-18"></a>
 ### S3-ACC-TEST-18 — Bangkok date boundary inclusion
@@ -212,7 +214,8 @@ Where useful, capture meaningful RED from missing behavior on the actual prechan
 - **Actions:** Query an inclusive Bangkok date range with each status.
 - **Expected result:** Only terminalAt in half-open UTC interval included; sort still joinedAt/id; null terminalAt excluded with dates; no joinedAt/updatedAt date substitution.
 - **Proposed test location:** `server/tests/api/sprint3-history.test.ts`.
-- **Execution:** NOT RUN; actual test/evidence NOT AVAILABLE.
+- **Execution:** Passed locally. PostgreSQL API verified both Bangkok midnight edges at microsecond precision, including year rollover and outcome-date rather than join-date filtering. [Issue #25 evidence](issue-25-verification.md#acceptance-traceability)
+- **Corrective execution:** Corrective cases repeat the exact Bangkok midnight and microsecond boundaries separately for Completed, Cancelled and No-show. [Corrective compliance matrix](issue-25-verification.md#corrective-compliance-matrix)
 
 <a id="s3-acc-test-19"></a>
 ### S3-ACC-TEST-19 — History invalid filter matrix
@@ -223,7 +226,8 @@ Where useful, capture meaningful RED from missing behavior on the actual prechan
 - **Actions:** Submit one-sided, invalid leap day, future/reversed/>366-day dates; active/lowercase/repeated status, unknown/repeated query, invalid limit/cursor.
 - **Expected result:** 422 per field; exact 366-day and valid leap boundaries accepted; omitted dates mean all history; no silent broadening or default-today filtering.
 - **Proposed test location:** `server/tests/api/sprint3-history.test.ts`.
-- **Execution:** NOT RUN; actual test/evidence NOT AVAILABLE.
+- **Execution:** Passed locally. PostgreSQL API and UI exercised invalid inputs. API coverage includes a leap day, the exact 366-day limit and UTC/Bangkok today crossover. [Issue #25 evidence](issue-25-verification.md#acceptance-traceability)
+- **Corrective execution:** Corrective assertions compare exact validation fields, both one-sided dates and repeated date, limit and cursor parameters, including parser-overflow cases. [Corrective compliance matrix](issue-25-verification.md#corrective-compliance-matrix)
 
 <a id="s3-acc-test-20"></a>
 ### S3-ACC-TEST-20 — History precise keyset pages
@@ -234,7 +238,8 @@ Where useful, capture meaningful RED from missing behavior on the actual prechan
 - **Actions:** Traverse limits1/25/100, malformed/cross-kind/foreign/filter-changed cursors; complete active entry between pages and refresh first page.
 - **Expected result:** No tie-induced duplicate/omission in stable cohort; scoped bounded pages, hasMore/nextCursor correct; exact DB precision retained; live newly eligible rows follow documented refresh semantics.
 - **Proposed test location:** `server/tests/api/sprint3-history.test.ts`.
-- **Execution:** NOT RUN; actual test/evidence NOT AVAILABLE.
+- **Execution:** Passed locally. PostgreSQL API verified UUID ties, microsecond precision, invalid cursor scopes and live refresh semantics. Browser verified tied paging. Load verification traversed stable history at limits 1, 25 and 100. [Issue #25 evidence](issue-25-verification.md#acceptance-traceability)
+- **Corrective execution:** Corrective assertions compare each page against the precise order for 103 visits at limits 1, 25 and 100, exact metadata, invalid decoded cursors and changed date scope. [Corrective compliance matrix](issue-25-verification.md#corrective-compliance-matrix)
 
 <a id="s3-acc-test-21"></a>
 ### S3-ACC-TEST-21 — Read-only persistent history
@@ -245,7 +250,8 @@ Where useful, capture meaningful RED from missing behavior on the actual prechan
 - **Actions:** GET/filter/page history, logout/login, restart API using same DB, read again.
 - **Expected result:** History persists; GET causes zero operational changes; current/latest entry and terminal immutability/ETA untouched.
 - **Proposed test location:** `server/tests/api/sprint3-history.test.ts`.
-- **Execution:** NOT RUN; actual test/evidence NOT AVAILABLE.
+- **Execution:** Passed locally. API compared persisted entries across reads. Browser verified page refresh, My Queue and fresh login. The built API and disposable PostgreSQL restarted with the same history projection and unchanged queue and audit records. [Issue #25 evidence](issue-25-verification.md#acceptance-traceability)
+- **Corrective execution:** Corrective snapshots compare fixed-clock latest and current entries, ETA, queue sequences, counters and full audit rows. The corrected build also has a separate restart evidence record. [Corrective compliance matrix](issue-25-verification.md#corrective-compliance-matrix)
 
 <a id="s3-acc-test-22"></a>
 ### S3-ACC-TEST-22 — History UI states and stale replies
@@ -256,7 +262,8 @@ Where useful, capture meaningful RED from missing behavior on the actual prechan
 - **Actions:** Apply/reset filters, Next/first page, simulate errors and out-of-order old-owner/filter responses; navigate to My Queue.
 - **Expected result:** Accurate loading/empty/error/labels; no fake totals or polling claim; old responses discarded; keyboard/mobile work; current entry unchanged.
 - **Proposed test location:** `client/tests/e2e/sprint3-history.spec.ts`.
-- **Execution:** NOT RUN; actual test/evidence NOT AVAILABLE.
+- **Execution:** Passed locally. UI and browser verified private navigation, errors, deliberate retry, stale responses, Bangkok time, keyboard, responsive widths and real visits. [Issue #25 evidence](issue-25-verification.md#acceptance-traceability)
+- **Corrective execution:** Corrective UI and browser assertions cover stale refresh recovery, authorization loss, no automatic polling, two-tab session changes, 44×44 controls, keyboard focus, error descriptions, six-width contrast and signup-to-history-to-rejoin. [Corrective compliance matrix](issue-25-verification.md#corrective-compliance-matrix)
 
 <a id="s3-acc-test-23"></a>
 ### S3-ACC-TEST-23 — Controlled Manager bootstrap
@@ -520,7 +527,7 @@ Where useful, capture meaningful RED from missing behavior on the actual prechan
 - **Actions:** Measure p95 join/read/call with new account/history queries active; inspect bounded query plans/rate bucket cleanup; run configured builds/suites/CI and prepare release record.
 - **Expected result:** Original NFR-08 p95≤800 ms without correctness violations; report new-route latency separately; required checks have real counts/SHA; independent review and separately authorized deployment/recovery evidence or explicit NO-GO.
 - **Proposed test location:** `Proposed scripts/verify-sprint3.sh and retained configured checks`.
-- **Execution:** All configured local checks and the local signup load workload passed. Hosted CI, hosted and integrated history-query performance, and release verification remain pending. [Scoped evidence](../../artifacts/evidence/issue23/phase4/verification.md#shared-gates-and-outstanding-review)
+- **Execution:** All configured local checks and the local signup load workload passed. Issue #25 also passed the local integrated history workload. Hosted CI, hosted performance and release verification remain pending. [Issue #25 performance](issue-25-verification.md#local-performance) [Scoped evidence](../../artifacts/evidence/issue23/phase4/verification.md#shared-gates-and-outstanding-review)
 
 ## Retained regression sources and real commands
 

@@ -23,6 +23,12 @@ export function requireAuthentication(db: PrismaClient, now: () => Date = () => 
     if (!session || session.revokedAt || session.expiresAt <= now() || !activeAccount(session.user)) {
       throw new ApiError(401, 'UNAUTHENTICATED', 'Please sign in to continue.');
     }
+    // Browser callers may bind a request to the account whose private view is open.
+    // This only denies a mismatch. The cookie is the sole authority for identity.
+    const expectedAccount = req.get('X-Expected-Account');
+    if (expectedAccount !== undefined && expectedAccount !== session.userId) {
+      throw new ApiError(401, 'UNAUTHENTICATED', 'Please sign in to continue.');
+    }
     res.locals.session = session;
     res.locals.user = { id: session.user.id, displayName: session.user.displayName, role: session.user.role };
     next();

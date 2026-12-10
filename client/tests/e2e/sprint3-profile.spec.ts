@@ -47,6 +47,8 @@ test('S3-ACC-TEST-09/12 updates the header and revokes both real browser session
     await expect(profileLink).toBeFocused();
     await expect(profileLink).not.toHaveAttribute('aria-current', 'page');
     await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('link', { name: 'My History' })).toBeFocused();
+    await page.keyboard.press('ArrowDown');
     await expect(page.getByRole('button', { name: 'Log out' })).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(trigger).toBeFocused();

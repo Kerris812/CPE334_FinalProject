@@ -1,0 +1,53 @@
+Command: npm --prefix server run test:api -- -t beyond the Express|obsolete identity
+
+> restaurant-queue-server@0.1.0 test:api
+> tsx scripts/test-api.ts -t beyond the Express|obsolete identity
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "issue25_api_g4lw7m_test", schema "public" at "127.0.0.1:55451"
+
+5 migrations found in prisma/migrations
+
+Applying migration `0001_foundation`
+Applying migration `0002_immutable_queue_sequence`
+Applying migration `0003_service_counters`
+Applying migration `0004_customer_signup_foundation`
+Applying migration `0005_profile_manager_role`
+
+┌─────────────────────────────────────────────────────────┐
+│  Update available 6.19.0 -> 8.0.0-rc.42                 │
+│                                                         │
+│  This is a major update - please follow the guide at    │
+│  https://pris.ly/d/major-version-upgrade                │
+│                                                         │
+│  Run the following to update                            │
+│    npm i --save-dev prisma@latest                       │
+│    npm i @prisma/client@latest                          │
+└─────────────────────────────────────────────────────────┘
+The following migration(s) have been applied:
+
+migrations/
+  └─ 0001_foundation/
+    └─ migration.sql
+  └─ 0002_immutable_queue_sequence/
+    └─ migration.sql
+  └─ 0003_service_counters/
+    └─ migration.sql
+  └─ 0004_customer_signup_foundation/
+    └─ migration.sql
+  └─ 0005_profile_manager_role/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+
+ RUN  v5.1.0 /private/tmp/issue25-corrective-green/candidate.g4lW7M/server
+
+
+ Test Files  1 passed | 25 skipped (26)
+      Tests  2 passed | 252 skipped (254)
+   Start at  23:19:33
+   Duration  3.20s (import 79%, transform 17%, worker 2%, tests 2%)
+
+    Isolate  26 workers spawned · ~47ms startup each (spawn + environment, per file)
+             at least ~1.17s faster with isolate: false — reuses workers across files instead of one per file

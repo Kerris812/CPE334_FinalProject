@@ -1,0 +1,48 @@
+Command: npm --prefix client run test:e2e -- tests/e2e/sprint3-history.spec.ts
+
+> restaurant-queue-client@0.1.0 test:e2e
+> playwright test tests/e2e/sprint3-history.spec.ts
+
+[WebServer] (node:43821) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:43822) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:43845) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:43847) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/e2e/sprint3-history.spec.ts:11:1 › TEST-16/21/22 authenticated visits, privacy, filters, paging, fresh login and responsive history (5.8s)
+
+
+  1) tests/e2e/sprint3-history.spec.ts:11:1 › TEST-16/21/22 authenticated visits, privacy, filters, paging, fresh login and responsive history
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Access denied' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Access denied' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Access denied' })
+
+
+      57 |     const active = await join();
+      58 |     await host.goto('/customer/history');
+    > 59 |     await expect(host.getByRole('heading', { name: 'Access denied' })).toBeVisible();
+         |                                                                        ^
+      60 |     const trigger = page.getByRole('button', { name: /^Account:/ });
+      61 |     await page.bringToFront();
+      62 |     await trigger.focus();
+        at /private/tmp/issue25-browser-red/candidate.02WpsG/client/tests/e2e/sprint3-history.spec.ts:59:72
+
+    Error Context: test-results/sprint3-history-TEST-16-21-25f7d-ogin-and-responsive-history/error-context.md
+
+    Error Context: test-results/sprint3-history-TEST-16-21-25f7d-ogin-and-responsive-history/error-context.md
+
+  1 failed
+    tests/e2e/sprint3-history.spec.ts:11:1 › TEST-16/21/22 authenticated visits, privacy, filters, paging, fresh login and responsive history

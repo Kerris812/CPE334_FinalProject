@@ -1,0 +1,13 @@
+Command: npm --prefix server run test:database
+
+> restaurant-queue-server@0.1.0 test:database
+> vitest run tests/database --maxWorkers=1 --no-file-parallelism
+
+
+ RUN  v5.1.0 /private/tmp/issue25-corrected-candidate/candidate.jcnI3S/server
+
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  23:24:59
+   Duration  3.58s (tests 93%, import 5%, transform 2%)

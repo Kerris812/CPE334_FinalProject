@@ -15,6 +15,7 @@ function AccountDropdown({ user, loggingOut, onLogout, statusPage, path }: {
   const trigger = useRef<HTMLButtonElement>(null);
   const homeLink = useRef<HTMLAnchorElement>(null);
   const profile = useRef<HTMLAnchorElement>(null);
+  const history = useRef<HTMLAnchorElement>(null);
   const logout = useRef<HTMLButtonElement>(null);
   const panelId = useId();
 
@@ -36,7 +37,7 @@ function AccountDropdown({ user, loggingOut, onLogout, statusPage, path }: {
     }
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
-    const actions = [homeLink.current, profile.current, logout.current?.disabled ? null : logout.current]
+    const actions = [homeLink.current, profile.current, history.current, logout.current?.disabled ? null : logout.current]
       .filter((action): action is HTMLAnchorElement | HTMLButtonElement => action !== null);
     const index = actions.findIndex(action => action === document.activeElement);
     const last = actions.length - 1;
@@ -60,6 +61,8 @@ function AccountDropdown({ user, loggingOut, onLogout, statusPage, path }: {
       <a ref={homeLink} href={home(user)} aria-current={path === home(user) && path !== '/account/profile' ? 'page' : undefined}
         onClick={() => setOpen(false)}><AccountIcon name="home" />Home</a>
       <a ref={profile} href="/account/profile" aria-current={path === '/account/profile' ? 'page' : undefined} onClick={() => setOpen(false)}><AccountIcon name="profile" />My Profile</a>
+      {user.role === 'CUSTOMER' && <a ref={history} href="/customer/history" aria-current={path === '/customer/history' ? 'page' : undefined}
+        onClick={() => setOpen(false)}><AccountIcon name="history" />My History</a>}
       <button ref={logout} type="button" onClick={onLogout} disabled={loggingOut} aria-busy={loggingOut}>
         <AccountIcon name="logout" />{loggingOut ? 'Logging out…' : 'Log out'}
       </button>

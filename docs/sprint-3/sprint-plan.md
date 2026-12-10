@@ -1,6 +1,6 @@
 # Sprint 3 revised scope and implementation plan
 
-**Revision 0.3 — 10 December 2026, Asia/Bangkok. Issues #23 and #24 are implemented and locally verified. Independent acceptance and production verification are pending. Issues #25, #77 and #78 remain planned.**
+**Revision 0.3 — 10 December 2026, Asia/Bangkok. Issues #23, #24 and #25 are implemented and locally verified. Independent acceptance and production verification are pending. Issues #77 and #78 remain planned.**
 
 [Specification](specification.md) · [API](api-spec.md) · [UI](ui-spec.md) · [Test specification](tests.md) · [Acceptance coverage](acceptance-coverage.md) · [Traceability](requirements-traceability.md) · [Plan](sprint-plan.md) · [Remaining work](remaining-work.md)
 
@@ -70,4 +70,4 @@ Later implementation must exclude incompatible old writers at cutover: an old bi
 
 ## Completion definition
 
-The revised sprint is complete only when the five issue scopes, retained foundation, 40 acceptance criteria, 46 test-design obligations, independent review and required release/submission evidence are actually satisfied or explicitly dispositioned with reviewer approval. Deferred F-11–F-14 are not counted as delivered. Issues #23 and #24 are locally verified and await independent acceptance. Issues #25, #77 and #78 remain planned, and integrated and hosted release gates remain pending.
+The revised sprint is complete only when the five issue scopes, retained foundation, 40 acceptance criteria, 46 test-design obligations, independent review and required release/submission evidence are actually satisfied or explicitly dispositioned with reviewer approval. Deferred F-11–F-14 are not counted as delivered. Issues #23, #24 and #25 are locally verified and await independent acceptance. Issues #77 and #78 remain planned. Integrated and hosted release gates remain pending.

@@ -1,0 +1,20 @@
+Command: npm --prefix client run test:e2e -- tests/e2e/sprint3-history.spec.ts
+
+> restaurant-queue-client@0.1.0 test:e2e
+> playwright test tests/e2e/sprint3-history.spec.ts
+
+[WebServer] (node:49399) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:49400) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:49423) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:49426) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/sprint3-history.spec.ts:11:1 › TEST-16/21/22 authenticated visits, privacy, filters, paging, fresh login and responsive history (2.6s)
+  ✓  2 tests/e2e/sprint3-history.spec.ts:178:1 › an open History tab discards delayed data across account switches, logout and password revocation (1.2s)
+
+  2 passed (4.9s)

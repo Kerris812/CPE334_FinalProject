@@ -1,0 +1,3 @@
+issue25_api_r7v1ta_test|/tmp/issue24-verification/pg
+issue25_migration_r7v1ta_test|/tmp/issue24-verification/pg
+issue25_browser_r7v1ta_test|/tmp/issue24-verification/pg

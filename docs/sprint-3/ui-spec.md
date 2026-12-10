@@ -1,6 +1,6 @@
 # Sprint 3 UI specification
 
-**Revision 0.3 — 10 December 2026, Asia/Bangkok. Issues #23 and #24 are implemented and locally verified. Independent acceptance and production verification are pending. Issues #25, #77 and #78 remain planned.**
+**Revision 0.3 — 10 December 2026, Asia/Bangkok. Issues #23, #24 and #25 are implemented and locally verified. Independent acceptance and production verification are pending. Issues #77 and #78 remain planned.**
 
 [Specification](specification.md) · [API](api-spec.md) · [UI](ui-spec.md) · [Test specification](tests.md) · [Acceptance coverage](acceptance-coverage.md) · [Traceability](requirements-traceability.md) · [Plan](sprint-plan.md) · [Remaining work](remaining-work.md)
 
@@ -79,4 +79,4 @@ Filters: Manager (All Managers / My actions; optional exact Manager UUID advance
 
 Single-flight reads and generation keys include actor, applied filters and cursor; discard old responses after navigation/filter change/auth loss. Account/history/log resources are separate from queue state. Manual history/account/log refresh must not reuse FooterMeta's misleading “refreshes every 10 s” label; render truthful manual-updated metadata using existing styling. Retain existing automatic queue refresh behavior, focus/scroll stability, reduced motion, no-show clock and authoritative join/rejoin identity synchronization.
 
-The [STS](tests.md) records the signup UI and browser results and the planned scenarios for later features. The [Issue #23 verification report](issue-23-verification.md) records six-width, contrast, keyboard and style evidence. Independent UAT remains pending.
+The [STS](tests.md) records local UI and browser results for signup, profile and customer history. [Issue #25 screenshots and results](issue-25-verification.md#browser-and-accessibility) The [Issue #23 verification report](issue-23-verification.md) records six-width, contrast, keyboard and style evidence. Independent UAT remains pending.

@@ -12,7 +12,7 @@ export function AppShell({ children, header, variant, className = '' }: { childr
 export function PageHeader({ children, action, as: Tag = 'h2', id, className = '' }: { children: ReactNode; action?: ReactNode; as?: 'h1' | 'h2'; id?: string; className?: string }) {
   return <div className={`ui-page-header ${className}`}><Tag id={id} className={className}>{children}</Tag>{action}</div>;
 }
-export function Card({ title, badge, titleId, titleAs: Tag = 'h2', children, footer, className = '', headerClassName = '', badgeClassName = '', ...props }: Omit<HTMLAttributes<HTMLElement>, 'title'> & { title?: ReactNode; badge?: ReactNode; titleId?: string; titleAs?: 'h1' | 'h2' | 'h3'; footer?: ReactNode; headerClassName?: string; badgeClassName?: string }) {
+export function Card({ title, badge, titleId, titleAs: Tag = 'h2', children, footer, className = '', headerClassName = '', badgeClassName = '', ...props }: Omit<HTMLAttributes<HTMLElement>, 'title'> & { title?: ReactNode; badge?: ReactNode; titleId?: string; titleAs?: 'h1' | 'h2' | 'h3' | 'h4'; footer?: ReactNode; headerClassName?: string; badgeClassName?: string }) {
   return <section {...props} className={`ui-card ${className}`}>{title && <header className={`ui-card-header ${headerClassName}`}>{badge && <span className={`ui-card-badge ${badgeClassName}`} aria-hidden="true">{badge}</span>}<Tag className="ui-card-title" id={titleId}>{title}</Tag></header>}<div className="ui-card-body">{children}</div>{footer && <div className="ui-card-footer">{footer}</div>}</section>;
 }
 export function Divider() { return <div className="ui-divider" aria-hidden="true"><span>✦</span></div>; }

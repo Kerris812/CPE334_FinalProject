@@ -9,6 +9,8 @@ import { queueRoutes, customerEntryRoutes, publicBoardRoutes } from './queues/ro
 import { readDashboard } from './operator/dashboard.js';
 import { operate, readDesk } from './operator/service.js';
 import { cancelEntry, markNoShow } from './lifecycle/termination.js';
+import { completeQuery } from './http/query.js';
+import { readHistory } from './history/read.js';
 import { ApiError, sendError } from './http/errors.js';
 
 interface AppOptions {
@@ -47,6 +49,9 @@ export function createApp(options: AppOptions = {}) {
   app.use('/api/v1/account', accountRoutes(db, now, auth.clearSession));
   app.use('/api/v1/queues', queueRoutes(db));
   app.use('/api/v1/customer/entries', customerEntryRoutes(db, now));
+  app.get('/api/v1/customer/history', async (req, res) => {
+    res.json({ data: await readHistory(db, currentUser(res).id, completeQuery(req.originalUrl), now()) });
+  });
   app.use('/api/v1/public/queues', publicBoardRoutes(db));
   app.get('/api/v1/operator/dashboard', async (_req, res) => { res.json({ data: await readDashboard(db, currentUser(res).id, now) }); });
   app.get('/api/v1/operator/queues', async (_req, res) => {

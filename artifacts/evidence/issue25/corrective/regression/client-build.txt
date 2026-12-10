@@ -1,0 +1,14 @@
+Command: env -u NODE_ENV npm --prefix client run build
+
+> restaurant-queue-client@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.7 building client environment for production...
+transforming...
+✓ 48 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.37 kB │ gzip:  0.27 kB
+dist/assets/index-CaK9sxq8.css   24.79 kB │ gzip:  5.16 kB
+dist/assets/index-CFrmT9ax.js   285.35 kB │ gzip: 88.33 kB
+✓ built in 568ms

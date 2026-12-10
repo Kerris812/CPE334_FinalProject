@@ -1,0 +1,3 @@
+issue24_api_dmjlfx_test|/tmp/issue24-verification/pg
+issue24_migration_dmjlfx_test|/tmp/issue24-verification/pg
+issue24_browser_dmjlfx_test|/tmp/issue24-verification/pg

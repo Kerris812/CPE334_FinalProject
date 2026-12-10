@@ -1,0 +1,97 @@
+Command: npm --prefix server run test:api -- -t beyond the Express|obsolete identity
+
+> restaurant-queue-server@0.1.0 test:api
+> tsx scripts/test-api.ts -t beyond the Express|obsolete identity
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "issue25_api_cbtfoj_test", schema "public" at "127.0.0.1:55451"
+
+5 migrations found in prisma/migrations
+
+Applying migration `0001_foundation`
+Applying migration `0002_immutable_queue_sequence`
+Applying migration `0003_service_counters`
+Applying migration `0004_customer_signup_foundation`
+Applying migration `0005_profile_manager_role`
+
+┌─────────────────────────────────────────────────────────┐
+│  Update available 6.19.0 -> 8.0.0-rc.42                 │
+│                                                         │
+│  This is a major update - please follow the guide at    │
+│  https://pris.ly/d/major-version-upgrade                │
+│                                                         │
+│  Run the following to update                            │
+│    npm i --save-dev prisma@latest                       │
+│    npm i @prisma/client@latest                          │
+└─────────────────────────────────────────────────────────┘
+The following migration(s) have been applied:
+
+migrations/
+  └─ 0001_foundation/
+    └─ migration.sql
+  └─ 0002_immutable_queue_sequence/
+    └─ migration.sql
+  └─ 0003_service_counters/
+    └─ migration.sql
+  └─ 0004_customer_signup_foundation/
+    └─ migration.sql
+  └─ 0005_profile_manager_role/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+
+ RUN  v5.1.0 /private/tmp/issue25-corrective-red/candidate.CbTFoJ/server
+
+ ❯ tests/api/sprint3-history.test.ts (6 tests | 2 failed | 4 skipped) 33ms
+   × history rejects unknown and repeated parameters beyond the Express parser limit 18ms
+   × a read tied to an obsolete identity cannot return records for the replacement session 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/api/sprint3-history.test.ts > history rejects unknown and repeated parameters beyond the Express parser limit
+AssertionError: customerId: expected 200 to be 422 // Object.is equality
+
+- Expected
++ Received
+
+- 422
++ 200
+
+ ❯ tests/api/sprint3-history.test.ts:131:36
+    129|   ]) {
+    130|     const response = await api().get(`${url}?${query}`).set('Cookie', …
+    131|     expect(response.status, field).toBe(422);
+       |                                    ^
+    132|     expect(response.body.error).toMatchObject({ code: 'VALIDATION_ERRO…
+    133|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/api/sprint3-history.test.ts > a read tied to an obsolete identity cannot return records for the replacement session
+AssertionError: expected 200 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 200
+
+ ❯ tests/api/sprint3-history.test.ts:141:24
+    139|   await visit(replacement.id, 'COMPLETED', '2024-12-30T00:00:00Z');
+    140|   const bound = await api().get(url).set('Cookie', replacement.cookie)…
+    141|   expect(bound.status).toBe(401);
+       |                        ^
+    142|   expect(bound.body).not.toHaveProperty('data');
+    143|   const own = await api().get(url).set('Cookie', replacement.cookie).s…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 25 skipped (26)
+      Tests  2 failed | 252 skipped (254)
+   Start at  23:14:29
+   Duration  3.06s (import 84%, transform 12%, worker 2%, tests 2%)
+
+    Isolate  26 workers spawned · ~47ms startup each (spawn + environment, per file)
+             at least ~1.18s faster with isolate: false — reuses workers across files instead of one per file

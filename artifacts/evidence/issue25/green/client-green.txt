@@ -1,0 +1,16 @@
+
+> restaurant-queue-client@0.1.0 test:ui
+> vitest run tests/ui sprint3-history
+
+
+ RUN  v5.1.0 /Users/chanya/Desktop/CPE334_FinalProject/client
+
+
+ Test Files  20 passed (20)
+      Tests  139 passed (139)
+   Start at  22:41:49
+   Duration  2.65s (tests 55%, environment 32%, import 9%, transform 3%)
+
+Environment  jsdom was created 20 times · 6.22s total, 32% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments

@@ -30,7 +30,7 @@ export const isUnauthenticated = (error: unknown) => error instanceof AuthError 
 export const isPublicBoard = (path: string) => /^\/board(?:\/[^/]+)?\/?$/.test(path);
 export function routeAccess(user: User, path: string): 'allowed' | 'forbidden' | 'missing' {
   if (isPublicBoard(path) || path === '/account/profile') return 'allowed';
-  if (path === '/queues' || path === '/my-queue') return user.role === 'CUSTOMER' ? 'allowed' : 'forbidden';
+  if (path === '/queues' || path === '/my-queue' || path === '/customer/history') return user.role === 'CUSTOMER' ? 'allowed' : 'forbidden';
   if (path === '/operator' || path.startsWith('/operator/')) return user.role === 'OPERATOR' ? 'allowed' : 'forbidden';
   return 'missing';
 }

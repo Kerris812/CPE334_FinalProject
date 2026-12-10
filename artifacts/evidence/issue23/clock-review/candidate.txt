@@ -1,0 +1,5 @@
+Branch: feature/23-customer-signup
+Base HEAD: 3a004f43ed83bbca5146f56934a6e8df1826e27b
+Working-tree regression-input manifest SHA-256: 96c4bc60516da6f0de342cb4fc670dbfbb9bb5a67916b535eef4989cbff89efa
+Files in manifest: 790
+Manifest includes tracked and nonignored untracked inputs except Sprint 3 review prose and generated clock-review evidence. Every listed input matched the isolated copy.

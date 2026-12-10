@@ -1,0 +1,34 @@
+{
+  "migration": "0004_customer_signup_foundation",
+  "preservedCounts": {
+    "users": 8,
+    "sessions": 1,
+    "queues": 2,
+    "operator_queue_assignments": 4,
+    "queue_entries": 6,
+    "queue_events": 6,
+    "service_counters": 2
+  },
+  "preservedEntryStates": [
+    "CALLED",
+    "CANCELLED",
+    "COMPLETED",
+    "NO_SHOW",
+    "SERVING",
+    "WAITING"
+  ],
+  "addedDefaults": {
+    "accountVersion": 0,
+    "deletedAt": null
+  },
+  "repeatedSeedPreservedData": true,
+  "constraintsVerified": [
+    "lowercase and reserved email",
+    "immutable queue number",
+    "party size",
+    "one active entry per customer",
+    "nonnegative account version",
+    "deleted account inactive",
+    "unique rate bucket and nonnegative count"
+  ]
+}

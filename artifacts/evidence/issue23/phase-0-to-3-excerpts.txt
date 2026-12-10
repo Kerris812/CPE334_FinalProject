@@ -1,0 +1,94 @@
+Issue #23, sanitized excerpts from preserved Phase 0–3 local runner output.
+This extract retains pass/fail totals and representative failure assertions. It omits raw DOM, stack context, environment output and fixtures.
+Phase 4 full regression and first journey logs are in phase4/.
+
+Phase 0 API baseline
+Command: npm --prefix server run test:api
+Test Files  22 passed (22)
+Tests  192 passed (192)
+
+Phase 0 migration baseline
+Command: npm --prefix server run test:database
+Test Files  1 passed (1)
+Tests  6 passed (6)
+
+Phase 0 browser baseline
+Command: npm --prefix client run test:e2e
+38 passed (30.9s)
+
+Phase 1 API RED
+Command: npm --prefix server run test:api -- sprint3-registration.test.ts
+AssertionError: expected 404 to be 201 // Object.is equality
+AssertionError: expected 404 to be 422 // Object.is equality
+AssertionError: expected [ 404, 404 ] to deeply equal [ 201, 409 ]
+AssertionError: expected 404 to be 403 // Object.is equality
+Test Files  1 failed | 22 passed (23)
+Tests  26 failed | 194 passed (220)
+
+Phase 1 migration RED
+Command: npm --prefix server run test:database -- -t S3-ACC-TEST-44
+AssertionError: additive signup migration is present: expected false to be true // Object.is equality
+Test Files  1 failed (1)
+Tests  1 failed | 6 skipped (7)
+
+Phase 1 focused migration GREEN
+Command: npm --prefix server run test:database -- -t S3-ACC-TEST-44
+Test Files  1 passed (1)
+Tests  1 passed | 6 skipped (7)
+
+Phase 1 full API GREEN
+Command: npm --prefix server run test:api
+Test Files  23 passed (23)
+Tests  220 passed (220)
+
+Phase 1 full migration GREEN
+Command: npm --prefix server run test:database
+Test Files  1 passed (1)
+Tests  7 passed (7)
+
+Phase 2 limiter RED
+Command: npm --prefix server exec -- vitest run server/tests/api/sprint3-registration-rate-limit.test.ts --maxWorkers=1 --no-file-parallelism
+AssertionError: expected 201 to be 429 // Object.is equality
+AssertionError: expected 422 to be 429 // Object.is equality
+AssertionError: expected [ 201, 201, 201, 201, 201, 201, …(6) ] to have a length of 5 but got 12
+AssertionError: expected 201 to be 503 // Object.is equality
+AssertionError: expected 101 to be 1 // Object.is equality
+AssertionError: expected 409 to be 429 // Object.is equality
+Test Files  1 failed (1)
+Tests  11 failed (11)
+
+Phase 2 limiter GREEN
+Command: npm --prefix server exec -- vitest run server/tests/api/sprint3-registration-rate-limit.test.ts --maxWorkers=1 --no-file-parallelism
+Test Files  1 passed (1)
+Tests  11 passed (11)
+
+Phase 2 API regression
+Command: npm --prefix server run test:api
+Test Files  24 passed (24)
+Tests  231 passed (231)
+
+Phase 3 UI RED
+Command: npm --prefix client run test:ui -- sprint3-registration.test.tsx
+AssertionError: expected '/register' to be '/queues' // Object.is equality
+AssertionError: expected '/register' to be '/operator/desk' // Object.is equality
+Test Files  1 failed | 17 passed (18)
+Tests  12 failed | 109 passed (121)
+
+Phase 3 browser RED
+Command: npm --prefix client run test:e2e -- sprint3-registration.spec.ts --timeout=7000
+Error: expect(locator).toBeVisible() failed
+Error: locator.click: Test timeout of 7000ms exceeded.
+2 failed
+
+Phase 3 full UI GREEN
+Command: npm --prefix client run test:ui
+Test Files  18 passed (18)
+Tests  121 passed (121)
+
+Phase 3 focused browser GREEN
+Command: npm --prefix client run test:e2e -- sprint3-registration.spec.ts --timeout=7000
+2 passed (3.3s)
+
+Phase 3 full browser GREEN
+Command: npm --prefix client run test:e2e
+40 passed (30.4s)

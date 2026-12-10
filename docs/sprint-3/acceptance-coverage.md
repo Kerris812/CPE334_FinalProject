@@ -1,12 +1,12 @@
 # Sprint 3 acceptance coverage
 
-**Revision 0.3 — 10 December 2026, Asia/Bangkok. Requested scope revision; pending teammate review. Product implementation PLANNED; executable tests NOT CREATED / NOT RUN; acceptance NOT ACCEPTED.**
+**Revision 0.3 — 10 December 2026, Asia/Bangkok. Issue #23 implemented and verified locally. Independent acceptance and production verification are pending. Issues #24, #25, #77 and #78 remain planned.**
 
 [Specification](specification.md) · [API](api-spec.md) · [UI](ui-spec.md) · [Test specification](tests.md) · [Acceptance coverage](acceptance-coverage.md) · [Traceability](requirements-traceability.md) · [Plan](sprint-plan.md) · [Remaining work](remaining-work.md)
 
 ## Register and evidence status
 
-This register is normative for the revised scope: **34 feature criteria + 6 foundation/release criteria = 40 criteria**, mapped to **46 planned S3-ACC-TEST cases**. All rows: implementation **NOT IMPLEMENTED**, executable test **NOT CREATED**, execution **NOT RUN**, result/evidence **NOT AVAILABLE**, tested version **NOT APPLICABLE**, acceptance **NOT ACCEPTED**. Existing foundation code is implemented, but current regression is not executed here. No percentage of passing coverage is claimed.
+This register is normative for the revised scope. It maps **34 feature criteria and six foundation/release criteria** to **46 S3-ACC-TEST designs**. S3-F15-AC-01–06 are implemented and their mapped tests passed locally on the Issue #23 candidate. Independent acceptance and production verification are pending. The other feature criteria remain planned. Shared gates have Issue #23 local evidence where applicable and still require integrated and release verification. [Issue #23 evidence and traceability](issue-23-verification.md#f-15-acceptance-traceability)
 
 Former F-11–F-14 criteria and S3-TEST-01–55 are deferred/superseded for this sprint; historical definitions remain in Git, never remapped to these account features. Actual issue numbers are #23/#24/#25/#77/#78, not the title-label numbers14–18.
 

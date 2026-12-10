@@ -1,0 +1,17 @@
+Command: npm --prefix client run test:ui
+
+> restaurant-queue-client@0.1.0 test:ui
+> vitest run tests/ui
+
+
+ RUN  v5.1.0 /private/tmp/issue23-clock.SfAcdY/checkout/client
+
+
+ Test Files  18 passed (18)
+      Tests  121 passed (121)
+   Start at  17:18:31
+   Duration  4.81s (tests 48%, environment 39%, import 9%, transform 4%)
+
+Environment  jsdom was created 18 times · 15.00s total, 39% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments

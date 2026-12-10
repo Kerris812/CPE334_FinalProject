@@ -1,0 +1,6 @@
+Command: npm --prefix server run db:seed
+
+> restaurant-queue-server@0.1.0 db:seed
+> tsx scripts/seed.ts
+
+Synthetic seed complete.

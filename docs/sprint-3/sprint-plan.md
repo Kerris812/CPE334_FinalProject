@@ -1,12 +1,12 @@
 # Sprint 3 revised scope and implementation plan
 
-**Revision 0.3 — 10 December 2026, Asia/Bangkok. Requested scope revision; pending teammate review. Product implementation PLANNED; executable tests NOT CREATED / NOT RUN; acceptance NOT ACCEPTED.**
+**Revision 0.3 — 10 December 2026, Asia/Bangkok. Issue #23 implemented and verified locally. Independent acceptance and production verification are pending. Issues #24, #25, #77 and #78 remain planned.**
 
 [Specification](specification.md) · [API](api-spec.md) · [UI](ui-spec.md) · [Test specification](tests.md) · [Acceptance coverage](acceptance-coverage.md) · [Traceability](requirements-traceability.md) · [Plan](sprint-plan.md) · [Remaining work](remaining-work.md)
 
 ## Objective and scope change
 
-Deliver Customer signup, own profile/password, private Customer history, Manager account management and a transactional Manager activity log as additive extensions to the implemented Sprint 1/2 application. Preserve the existing queue workflow, API foundation and visual system. This is a contract revision only; no production code/migration/test execution is authorized or claimed by this document change.
+Deliver Customer signup, own profile/password, private Customer history, Manager account management and a transactional Manager activity log as additive extensions to the implemented Sprint 1/2 application. Preserve the existing queue workflow, API foundation and visual system. This plan records verification and outstanding work. Production release requires separate approval.
 
 The user's 10 December request is the scope authority for this revision. [Source reconciliation](specification.md#1-change-authority-and-source-reconciliation) distinguishes title labels Issue 14–18 from actual GitHub #23/#24/#25/#77/#78. Former F-11–F-14 and their prior scheduling/acceptance/test register are deferred for this sprint; recover the old package from Git when considering that future work. Do not combine their old estimates with this plan or silently assume #25 remains the release issue: its current body is Customer history.
 
@@ -19,7 +19,7 @@ GitHub #22 still requests advanced queue features. The team must record the scop
 - Keep F-01–F-10, two dedicated counters, original lock protocols and public exact allowlists. Account code uses existing user-row lock compatibility without adding queue locks or altering FIFO/ETA/lifecycle algorithms.
 - Login/session integration may add deleted-user checks and atomic session insertion; current login DTO/cookie/expiry and valid seeded credentials remain. Avoid claiming no shared authentication change will ever be needed.
 - UI uses existing tokens/components/typography and narrow scoped layouts. No redesign or new CSS framework.
-- This revision changes only `docs/sprint-3/*.md`; no source, migrations, Sprint 1/2 contracts, workflows or styles are edited. Tests/evidence of new features remain NOT RUN/NOT AVAILABLE.
+- Issue #23 is implemented and verified locally. The [candidate report](issue-23-verification.md) records its test evidence and pending acceptance and release work.
 
 ## Feature packages and sequencing
 
@@ -36,6 +36,12 @@ GitHub #22 still requests advanced queue features. The team must record the scop
 Planning total **35–52 person-hours**, plus **4–6 hours contingency**. This is an estimate, not measured work or a completion promise. Signup/profile/history can be developed as separate slices after their common data contracts; coordinate shared schema/auth/routing edits with one integration owner. No ownership, assignee or teammate availability is invented here.
 
 Recommended integration sequence: contracts → shared migration/security/audit foundation → tested signup/profile/history slices → Manager commands with audit together → Manager list/activity UI → full candidate verification. #77's “Issue 5” dependency is #78. No production Manager account mutation may ship without transactional activity coverage.
+
+### Issue #23 migration sequencing
+
+The original package order put the broader #77/#78 foundation first. The approved signup implementation applied the minimum signup foundation in migration 0004 before that package. It adds accountVersion default zero, nullable deletedAt with account-state checks, and database rate buckets with a composite key and expiry index. Existing lowercase unique email and migrations 0001–0003 are preserved. Fresh and populated migration, repeat seed, local restart and local artifact replacement passed. [Migration](../../server/prisma/migrations/0004_customer_signup_foundation/migration.sql) · [Verification](issue-23-verification.md#implementation-and-migration-sequence)
+
+The remaining #77/#78 schema, audit and security work stays in the respective packages. Coordinate follow-on migrations and release sequencing with the team, including compatibility of writers at cutover and backup/recovery. Teammate review, independent UAT, #22 scope reconciliation and any required course/TA approval remain pending.
 
 ## Dates and capacity gate
 
@@ -60,4 +66,4 @@ Later implementation must exclude incompatible old writers at cutover: an old bi
 
 ## Completion definition
 
-The revised sprint is complete only when the five issue scopes, retained foundation, 40 acceptance criteria, 46 test-design obligations, independent review and required release/submission evidence are actually satisfied or explicitly dispositioned with reviewer approval. Deferred F-11–F-14 are not counted as delivered. All product work remains PLANNED / NOT RUN / NOT ACCEPTED after this document revision.
+The revised sprint is complete only when the five issue scopes, retained foundation, 40 acceptance criteria, 46 test-design obligations, independent review and required release/submission evidence are actually satisfied or explicitly dispositioned with reviewer approval. Deferred F-11–F-14 are not counted as delivered. Issue #23 is locally verified and awaits independent acceptance. The other four issue scopes remain planned, and integrated and hosted release gates remain pending.

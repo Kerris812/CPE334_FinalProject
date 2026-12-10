@@ -14,7 +14,13 @@ export async function authRequest(path: string, body?: { email: string; password
   catch (error) { if (error instanceof HttpError) throw new AuthError(error.status, error.fields); throw error; }
 }
 
-export const home = (user: User) => user.role === 'CUSTOMER' ? '/queues' : '/operator/desk';
+export function home(user: User) {
+  switch (user.role) {
+    case 'CUSTOMER': return '/queues';
+    case 'OPERATOR': return '/operator/desk';
+    default: return '/login';
+  }
+}
 
 export const isUnauthenticated = (error: unknown) => error instanceof AuthError && error.status === 401;
 

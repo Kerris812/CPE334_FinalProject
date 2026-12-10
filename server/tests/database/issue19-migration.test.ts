@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash, randomUUID } from 'node:crypto';
 import { PrismaClient } from '@prisma/client';
 import { afterEach, beforeEach, expect, test } from 'vitest';
@@ -97,4 +97,49 @@ test.each(['called_at', 'serving_at'])('S2-TEST-18: invalid legacy %s aborts the
   expect(() => sql(readFileSync(migration, 'utf8'))).toThrow();
   expect(await snapshot()).toEqual(before);
   expect(await db.$queryRawUnsafe(`SELECT to_regclass('service_counters')::text AS table_name`)).toEqual([{ table_name: null }]);
+});
+
+test('S3-ACC-TEST-44: signup migration preserves populated Sprint 2 data and adds account constraints', async () => {
+  sql(readFileSync(migration, 'utf8'));
+  const before = await snapshot();
+  const counters = await db.$queryRaw`SELECT * FROM service_counters ORDER BY code`;
+  const ddl = 'prisma/migrations/0004_customer_signup_foundation/migration.sql';
+  expect(existsSync(ddl), 'additive signup migration is present').toBe(true);
+  sql(readFileSync(ddl, 'utf8'));
+  const expected = {
+    ...before,
+    users: (before.users as { row: Record<string, unknown> }[]).map(({ row }) => ({
+      row: { ...row, account_version: 0, deleted_at: null },
+    })),
+  };
+  const migrated = await snapshot();
+  expect(migrated).toEqual(expected);
+  expect(await db.$queryRaw`SELECT * FROM service_counters ORDER BY code`).toEqual(counters);
+  await seed(db);
+  await seed(db);
+  expect(await snapshot()).toEqual(expected);
+  expect(await db.$queryRaw`SELECT * FROM service_counters ORDER BY code`).toEqual(counters);
+  await expect(db.$executeRaw`UPDATE users SET email = upper(email)`).rejects.toMatchObject({ meta: { code: '23514' } });
+  await expect(db.$executeRaw`UPDATE queue_entries SET sequence = sequence + 1000`).rejects.toMatchObject({ meta: { code: '23514' } });
+  await expect(db.$executeRaw`UPDATE queue_entries SET party_size = 9`).rejects.toMatchObject({ meta: { code: '23514' } });
+  await expect(db.$executeRaw`UPDATE queue_entries SET customer_id = md5('user1')::uuid WHERE status = 'CALLED'`).rejects.toMatchObject({ meta: { code: '23505' } });
+  await expect(db.$executeRaw`UPDATE users SET account_version = -1`).rejects.toMatchObject({ meta: { code: '23514' } });
+  await expect(db.$executeRaw`UPDATE users SET deleted_at = now()`).rejects.toMatchObject({ meta: { code: '23514' } });
+  await db.$executeRaw`UPDATE users SET is_active = false, deleted_at = now() WHERE email = 'customer.a@example.test'`;
+  await expect(db.$executeRaw`UPDATE users SET email = 'customer.a@example.test' WHERE email = 'customer.b@example.test'`).rejects.toMatchObject({ meta: { code: '23505' } });
+  const key = '0'.repeat(64);
+  const window = new Date('2026-12-10T00:00:00Z');
+  await db.$executeRaw`INSERT INTO account_rate_buckets (key_hash, window_start, count) VALUES (${key}, ${window}, 1)`;
+  await expect(db.$executeRaw`INSERT INTO account_rate_buckets (key_hash, window_start, count) VALUES (${key}, ${window}, 2)`).rejects.toMatchObject({ meta: { code: '23505' } });
+  await expect(db.$executeRaw`UPDATE account_rate_buckets SET count = -1`).rejects.toMatchObject({ meta: { code: '23514' } });
+  if (process.env.ISSUE23_MIGRATION_EVIDENCE) {
+    writeFileSync(process.env.ISSUE23_MIGRATION_EVIDENCE, JSON.stringify({
+      migration: '0004_customer_signup_foundation',
+      preservedCounts: { ...Object.fromEntries(Object.entries(before).map(([table, rows]) => [table, (rows as unknown[]).length])), service_counters: 2 },
+      preservedEntryStates: (before.queue_entries as { row: { status: string } }[]).map(({ row }) => row.status).sort(),
+      addedDefaults: { accountVersion: 0, deletedAt: null },
+      repeatedSeedPreservedData: true,
+      constraintsVerified: ['lowercase and reserved email', 'immutable queue number', 'party size', 'one active entry per customer', 'nonnegative account version', 'deleted account inactive', 'unique rate bucket and nonnegative count'],
+    }, null, 2) + '\n');
+  }
 });

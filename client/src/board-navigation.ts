@@ -13,7 +13,8 @@ export function boardBackPath(user: User | null): string {
       if (url.origin !== window.location.origin || url.pathname === window.location.pathname) continue;
       const path = url.pathname;
       if (path === '/' || path === '/login') return fallback;
-      if (isPublicBoard(path)
+      if ((!user && path === '/register')
+        || isPublicBoard(path)
         || (user?.role === 'CUSTOMER' && ['/queues', '/my-queue'].includes(path))
         || (user?.role === 'OPERATOR' && path === '/operator/desk')) return path;
     } catch { /* Invalid URLs have no safe navigation target. */ }

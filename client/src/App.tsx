@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, MouseEvent } from 'react';
 import { AuthError, authRequest, home, isUnauthenticated, isPublicBoard, routeAccess } from './auth-api';
 import { OperatorDesk } from './OperatorDesk';
+import { Register } from './Register';
 import { AppHeader } from './AppHeader';
 import { CustomerQueues } from './CustomerQueues';
 import { PublicQueueDisplay } from './PublicQueueBoard';
@@ -11,7 +12,16 @@ import { AppShell, BackLink, Button, Card, ErrorState, FormField, InlineNotice }
 
 function navigate(path: string) { window.history.replaceState({}, '', path); }
 
-function Login({ onLogin }: { onLogin: (user: User) => void }) {
+function isGuestPage(path: string) { return path === '/login' || path === '/register' || isPublicBoard(path); }
+function plainLinkClick(event: MouseEvent<HTMLAnchorElement>) {
+  return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+}
+
+function Login({ onLogin, onRegister, registered }: {
+  onLogin: (user: User) => void;
+  onRegister: (event: MouseEvent<HTMLAnchorElement>) => void;
+  registered: boolean;
+}) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -19,6 +29,8 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
   const [message, setMessage] = useState('');
   const [pending, setPending] = useState(false);
   const submitting = useRef(false);
+  const confirmation = useRef<HTMLParagraphElement>(null);
+  useEffect(() => { if (registered) confirmation.current?.focus(); }, [registered]);
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (submitting.current) return;
@@ -43,6 +55,7 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
   }
   return <Card className="card login-card" aria-labelledby="login-title" title="Sign in" titleId="login-title" badge="R">
     <p className="ui-card-description">Use your restaurant account to continue.</p>
+    {registered && <p className="ui-notice registration-success" role="status" tabIndex={-1} ref={confirmation}>Account created. Please sign in.</p>}
     <form onSubmit={submit} noValidate aria-busy={pending}>
       <FormField id="email" label="Email" error={fields.email}>
       <input id="email" name="email" type="email" placeholder="customer@example.com" autoComplete="username" required maxLength={254} value={email}
@@ -58,6 +71,7 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
       <Button type="submit" disabled={pending} pending={pending}>{pending ? 'Signing in…' : 'Sign in'}</Button>
       <span role="status">{pending ? 'Signing in. Please wait.' : ''}</span>
     </form>
+    <a className="ui-ghost-link" href="/register" onClick={onRegister}>Create account</a>
   </Card>;
 }
 
@@ -70,6 +84,8 @@ export function App() {
   const [logoutError, setLogoutError] = useState('');
   const logoutPending = useRef(false);
   const [path, setPath] = useState(window.location.pathname);
+  const [registered, setRegistered] = useState(false);
+  const [registrationRetryAt, setRegistrationRetryAt] = useState(0);
   function signedIn(value: User) {
     navigate(home(value)); setPath(home(value)); setUser(value);
   }
@@ -83,19 +99,19 @@ export function App() {
       if (!active) return;
       if (value) {
         setUser(value);
-        if (['/', '/login'].includes(window.location.pathname)) { navigate(home(value)); setPath(home(value)); }
-      } else if (!isPublicBoard(window.location.pathname)) signedOut();
+        if (['/', '/login', '/register'].includes(window.location.pathname)) { navigate(home(value)); setPath(home(value)); }
+      } else if (!isGuestPage(window.location.pathname)) signedOut();
     }).catch(error => {
       if (!active) return;
       if (isUnauthenticated(error)) {
         setUser(null);
-        if (!isPublicBoard(window.location.pathname)) signedOut();
+        if (!isGuestPage(window.location.pathname)) signedOut();
       } else setRestoreError(true);
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [attempt]);
   useEffect(() => {
-    const updatePath = () => setPath(window.location.pathname);
+    const updatePath = () => { setRegistered(false); setPath(window.location.pathname); };
     window.addEventListener('popstate', updatePath);
     return () => window.removeEventListener('popstate', updatePath);
   }, []);
@@ -111,10 +127,26 @@ export function App() {
   const publicBoard = isPublicBoard(path);
   const access = user ? routeAccess(user, path) : null;
   useEffect(() => {
-    if (!loading && !restoreError && !user && !isPublicBoard(path) && path !== '/login') signedOut();
+    if (path !== '/login') setRegistered(false);
+    if (loading || restoreError) return;
+    if (!user && !isGuestPage(path)) signedOut();
+    if (user && path === '/register') {
+      const destination = home(user);
+      navigate(destination); setPath(destination);
+    }
   }, [path, user, loading, restoreError]);
+  function openGuestPage(event: MouseEvent<HTMLAnchorElement>, destination: '/login' | '/register') {
+    if (!plainLinkClick(event)) return;
+    event.preventDefault();
+    setRegistered(false);
+    window.history.pushState({}, '', destination);
+    setPath(destination);
+  }
+  function registrationComplete() {
+    navigate('/login'); setPath('/login'); setRegistered(true);
+  }
   function openBoard(event: MouseEvent<HTMLAnchorElement>) {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!plainLinkClick(event)) return;
     event.preventDefault();
     window.history.pushState({ publicBoardPrevious: window.location.pathname }, '', '/board');
     setPath('/board');
@@ -135,7 +167,10 @@ export function App() {
     {publicBoard ? <PublicQueueDisplay key={path} queueId={path.split('/')[2] || undefined} backButton={backButton} /> : loading ? <Card><p role="status">Restoring your session…</p></Card> : restoreError ? <ErrorState title="Unable to restore your session. Please try again." onRetry={() => setAttempt(value => value + 1)} /> : user ? <>
       {logoutError && <InlineNotice>{logoutError}</InlineNotice>}
       {loggingOut && <p role="status">Logging out…</p>}
-      {access === 'forbidden' ? <Card title="Access denied"><p>You do not have permission to view this page.</p><a className="ui-ghost-link" href={home(user)}>Back to your account</a></Card> : access === 'missing' ? <Card title="Page not found"><a className="ui-ghost-link" href={home(user)}>Back to your account</a></Card> : user.role === 'CUSTOMER' ? <CustomerQueues key={path} myQueue={path === '/my-queue'} onUnauthenticated={signedOut} /> : <OperatorDesk onUnauthenticated={signedOut} />}
-    </> : <Login onLogin={signedIn} />}
+      {access === 'forbidden' ? <Card title="Access denied"><p>You do not have permission to view this page.</p><a className="ui-ghost-link" href={home(user)}>Back to your account</a></Card> : access === 'missing' ? <Card title="Page not found"><a className="ui-ghost-link" href={home(user)}>Back to your account</a></Card> : user.role === 'CUSTOMER' ? <CustomerQueues key={path} myQueue={path === '/my-queue'} onUnauthenticated={signedOut} /> : user.role === 'OPERATOR' ? <OperatorDesk onUnauthenticated={signedOut} /> : null}
+    </> : path === '/register'
+      ? <Register onRegistered={registrationComplete} onSignIn={event => openGuestPage(event, '/login')}
+        retryAt={registrationRetryAt} onRateLimit={setRegistrationRetryAt} />
+      : <Login onLogin={signedIn} registered={registered} onRegister={event => openGuestPage(event, '/register')} />}
   </AppShell>;
 }

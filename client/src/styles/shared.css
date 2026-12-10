@@ -106,6 +106,11 @@ form { display: grid; gap: var(--space-3); }
 .login-card .ui-card-description { margin: 0 0 var(--space-6); color: var(--taupe-text); }
 .login-card form button[type=submit] { width: 100%; }
 .password-toggle { justify-self: end; }
+.registration-card { max-width: 420px; }
+.registration-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.registration-password-help, .registration-retry { margin: 0; color: var(--taupe-text); }
+.registration-sign-in { margin: var(--space-2) 0 0; }
+.registration-success { color: var(--success); background: var(--success-bg); }
 .queue-loading { color: var(--taupe-text); }
 .queue-skeleton { display: grid; gap: var(--space-4); padding-bottom: var(--space-6); }
 .queue-skeleton span { display: block; height: 16px; border: 1px solid var(--burgundy-100); border-radius: var(--radius-control); background: var(--burgundy-50); }

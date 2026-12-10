@@ -95,6 +95,16 @@ Open **http://127.0.0.1:5173**. Customer pages are `/queues` and `/my-queue`; op
 
 The API defaults to port **3000**. Vite proxies `/api/v1` and `/health`; keep `WEB_ORIGIN` consistent with the browser hostname. Build with `npm --prefix server run build` and `npm --prefix client run build`.
 
+### Registration rate limiter configuration
+
+Use one randomly generated 32-byte secret encoded as 64 hex digits for `ACCOUNT_RATE_SECRET`. Store it in the ignored local server environment or the deployment's protected secret store. Every API replica must use the same secret and PostgreSQL database. Changing the secret starts new budgets, so coordinate rotation across replicas.
+
+Set `ACCOUNT_RATE_IP_MODE=direct` only when clients connect directly to the API. This mode uses the socket peer and ignores forwarding headers. A local browser reaching the API through Vite shares the proxy's loopback budget in direct mode.
+
+For a verified proxy path, set `ACCOUNT_RATE_IP_MODE=proxy` and list the exact trusted peer IP addresses in `ACCOUNT_RATE_TRUSTED_PROXIES` as comma-separated IPv4 or IPv6 literals. The immediate peer must be trusted. Each trusted proxy must append or replace forwarding data with the address it observed. The API walks `X-Forwarded-For` from right to left, stops at the first untrusted address, and ignores earlier entries. Missing or unusable source information gives a safe 503. Restrict access to the verified ingress and avoid broad peer allowlists or paths with unverified intermediaries.
+
+The repository's Nginx templates append forwarding data. The Cloud Run deployment workflow updates images on existing services and does not establish their live ingress settings or trusted peer chain. Verify those settings, including direct backend access and forwarded-header handling, before enabling registration on Cloud Run. Missing or invalid limiter configuration gives a safe 503 and leaves existing application routes available.
+
 ## Running Tests
 
 Quick checks:

@@ -1,0 +1,4 @@
+Command: npm --prefix server exec -- vitest run server/tests/api/sprint3-registration-rate-limit.test.ts -t 'PostgreSQL selects one budget' --maxWorkers=1 --no-file-parallelism
+AssertionError: expected 422 to be 429 // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 skipped (12)

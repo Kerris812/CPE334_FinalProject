@@ -1,6 +1,6 @@
 # Sprint 3 engineering specification
 
-**Revision 0.3 — 10 December 2026, Asia/Bangkok. Requested scope revision; pending teammate review. Product implementation PLANNED; executable tests NOT CREATED / NOT RUN; acceptance NOT ACCEPTED.**
+**Revision 0.3 — 10 December 2026, Asia/Bangkok. Issue #23 implemented and verified locally. Independent acceptance and production verification are pending. Issues #24, #25, #77 and #78 remain planned.**
 
 [Specification](specification.md) · [API](api-spec.md) · [UI](ui-spec.md) · [Test specification](tests.md) · [Acceptance coverage](acceptance-coverage.md) · [Traceability](requirements-traceability.md) · [Plan](sprint-plan.md) · [Remaining work](remaining-work.md)
 
@@ -24,6 +24,8 @@ This revision replaces the active four-feature Sprint 3 plan. F-11 priority, F-1
 
 ## 2. Actual implementation baseline
 
+The following inventory records the historical pre-signup baseline. For the current signup candidate, see [Issue #23 verification](issue-23-verification.md).
+
 Restored on local branch `docs/sprint-3-contracts` from the previously inspected baseline, HEAD `22e19cd70b648b646aab809cdeaa7f89f63d2a2a`, initially clean. `git diff 5216fa1 HEAD --stat` contains only the eight Sprint 3 documents: application code is the integrated Sprint 2 baseline at `5216fa157ff9f23265d05ea65697765b46890f56`. This is local source evidence, not a claim about the deployed revision or newest remote main.
 
 | Existing source | Observed behavior / consequence |
@@ -36,7 +38,7 @@ Restored on local branch `docs/sprint-3-contracts` from the previously inspected
 | [Shared UI](../../client/src/components/ui.tsx), [header](../../client/src/AppHeader.tsx), [visual specification](../ui-spec.md) | Reuse shells, cards, buttons, fields, notices, typography, tokens and existing route layouts. No visual redesign. |
 | [Seed](../../server/prisma/seed.ts) | Preserves existing users, flags, credentials, queue state and history. Do not make ordinary seed reactivate deleted accounts or overwrite Manager credentials. |
 
-No application test was run for this documentation task; no new implementation or deployment is claimed. Historical test evidence remains at its original tested SHA in [Sprint 2 verification](../sprint-2/release-verification.md), not transferred to this revision.
+Historical test evidence remains at its original tested SHA in [Sprint 2 verification](../sprint-2/release-verification.md). The separate [Issue #23 report](issue-23-verification.md) records local implementation and execution evidence.
 
 ## 3. Preserved foundation and explicit exclusions
 
@@ -196,4 +198,4 @@ sequenceDiagram
 
 ## 11. Acceptance and completion boundary
 
-The normative criterion register and test mappings are in [acceptance coverage](acceptance-coverage.md). Every new criterion remains PLANNED / NOT RUN / NOT ACCEPTED. Implementation must satisfy the [STS](tests.md), migration preservation, all existing regression suites, security/privacy, UI style comparison, performance and independent review. This documentation revision supplies no migration, executable test, feature code, acceptance result or release authorization.
+The normative criterion register and test mappings are in [acceptance coverage](acceptance-coverage.md). Implementation must satisfy the [STS](tests.md), migration preservation, all existing regression suites, security/privacy, UI style comparison, performance and independent review. The [Issue #23 verification report](issue-23-verification.md) records local results for S3-F15-AC-01–06. Independent acceptance and production verification remain pending, and the other feature criteria remain planned.

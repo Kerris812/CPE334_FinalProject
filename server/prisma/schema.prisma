@@ -30,12 +30,22 @@ model User {
   passwordHash String @map("password_hash")
   role Role
   isActive Boolean @default(true) @map("is_active")
+  accountVersion Int @default(0) @map("account_version")
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   sessions Session[]
   entries QueueEntry[]
   events QueueEvent[]
   assignments OperatorQueueAssignment[]
   @@map("users")
+}
+model AccountRateBucket {
+  keyHash String @map("key_hash") @db.Char(64)
+  windowStart DateTime @map("window_start") @db.Timestamptz(6)
+  count Int
+  @@id([keyHash, windowStart])
+  @@index([windowStart])
+  @@map("account_rate_buckets")
 }
 model Session {
   id String @id @default(uuid()) @db.Uuid

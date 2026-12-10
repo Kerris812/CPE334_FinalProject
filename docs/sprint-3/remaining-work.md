@@ -1,14 +1,14 @@
 # Sprint 3 remaining work and review record
 
-**Revision 0.3 — 10 December 2026, Asia/Bangkok. Requested scope revision; pending teammate review. Product implementation PLANNED; executable tests NOT CREATED / NOT RUN; acceptance NOT ACCEPTED.**
+**Revision 0.3 — 10 December 2026, Asia/Bangkok. Issue #23 implemented and verified locally. Independent acceptance and production verification are pending. Issues #24, #25, #77 and #78 remain planned.**
 
 [Specification](specification.md) · [API](api-spec.md) · [UI](ui-spec.md) · [Test specification](tests.md) · [Acceptance coverage](acceptance-coverage.md) · [Traceability](requirements-traceability.md) · [Plan](sprint-plan.md) · [Remaining work](remaining-work.md)
 
 ## Current status
 
-This is a documentation-only scope revision requested on 10 December 2026. Local HEAD `22e19cd70b648b646aab809cdeaa7f89f63d2a2a` contains the implemented Sprint 2 application plus old Sprint 3 contracts. All five new issues are OPEN; none of their features is implemented at that inspected source. After this revision, product implementation remains PLANNED, executable tests NOT CREATED, execution NOT RUN, evidence NOT AVAILABLE and acceptance NOT ACCEPTED.
+Issue #23 Customer signup is implemented. Its seven test designs and all eight configured regression checks passed locally on the Phase 4 working-tree candidate. User-confirmed manual UAT results are recorded in the verification report. Independent acceptance and production verification remain pending. Issues #24, #25, #77 and #78 remain planned. [Issue #23 verification](issue-23-verification.md)
 
-Only the eight existing `docs/sprint-3/*.md` files are revised. Sprint 1/2 documents, application code, migration history, test source, UI tokens/styles, README, workflows and remote GitHub issues are not changed. Documentation consistency checks do not constitute passing product tests or teammate/course approval.
+The original scope revision inspected `22e19cd70b648b646aab809cdeaa7f89f63d2a2a`. Signup was subsequently developed on base `3a004f43ed83bbca5146f56934a6e8df1826e27b`. Its local evidence identifies the tested working tree by manifest digest. [Candidate record](../../artifacts/evidence/issue23/phase4/candidate.txt)
 
 ## Source and issue corrections
 
@@ -26,8 +26,8 @@ The former links assigning priority/availability to #23, reports/notifications t
 
 | Package | Required concrete work | Planned tests | Exit evidence still needed |
 | --- | --- | --- | --- |
-| Shared data/security | Add MANAGER/deletedAt/accountVersion/AccountActivity/rate buckets with additive migrations; input/cursor/date helpers; active/deleted checks; atomic login issuance; safe Manager bootstrap | S3-ACC-TEST-05/10/13/23/27/31/44 | Fresh+populated DB migration, no resets, real races/rollback, unchanged original sessions/assignments |
-| F-15/#23 | Public/register route survives session restore; strict signup/customer-only API; distributed throttling; existing-styled form and success-to-login | S3-ACC-TEST-01–07 | API/UI/E2E, concurrent email uniqueness, rate limiter failure and new Customer journey |
+| Shared data/security | Migration 0004 supplied accountVersion, nullable deletedAt and rate buckets for signup. MANAGER, AccountActivity, wider validation/cursor/date helpers, active/deleted checks, atomic login issuance and safe Manager bootstrap remain planned. | S3-ACC-TEST-05/10/13/23/27/31/44 | Signup fresh/populated DB and local restart passed. Future races, rollback, and integrated migration/cutover remain pending. |
+| F-15/#23 | Implemented public registration, strict Customer-only API, distributed throttling, and success-to-login. | S3-ACC-TEST-01–07 | Passed locally. Approve and resolve the password compatibility finding. User-confirmed manual UAT is recorded. Independent acceptance and production verification remain pending. [Evidence](issue-23-verification.md) |
 | F-16/#24 | Own profile, optimistic name edits/header refresh, current-password verification, Argon2id update/all-session revoke, separate limiter | S3-ACC-TEST-08–15 | Role/ownership, password/session/login races, no operational record changes, accessible secret-clearing forms |
 | F-17/#25 | Terminal owner query/exact DTO, legacy nulls, Bangkok filters, precise cursor pages, independent history UI | S3-ACC-TEST-16–22 | Private/read-only/date/tie/microsecond/cursor/restart and delayed-response UI results |
 | F-18/#77 | Manager setup/routes/role matrix, create/edit/status/delete, Customer active-entry lock guard, assignments on creation, search/filter/paging UI | S3-ACC-TEST-23–34 | Backend authorization, no Manager inheritance/targeting, session revoke, history preservation, concurrent join and Operator handoff |
@@ -58,7 +58,7 @@ These are concrete implementation contracts proposed for teammate review, not ev
 4. Configure trusted proxy/IP handling and protected limiter-key secret; verify multi-instance throttling. Do not use arbitrary client-forwarded headers or per-process counters as distributed proof.
 5. Capture real populated-DB races, stable timestamp precision, rollback, UI comparisons, manual UAT, original NFR-08 load and final CI/deployment evidence. No historical result can substitute for these runs.
 
-## Documentation verification record
+## Original scope-document verification record
 
 Review covers actual GitHub issue number/title/body mapping, inspected local version, replacement/deferred scope, explicit three-role routing, private endpoint gates, account/session/audit transaction rules, no queue algorithm/schema changes, UI style reuse, additive migrations, 40 criteria/46 test designs and full baseline FR/BR/NFR/XR inventory traceability.
 
@@ -66,4 +66,4 @@ Local documentation checks passed: 314 relative links/anchors, 40 unique criteri
 
 ## Next implementation entry point
 
-Obtain substantive teammate review of these concrete contracts, reconcile course scope, then implement shared data/security/audit helpers and tested vertical slices in the order in [sprint plan](sprint-plan.md). #77 and #78 must ship together for Manager writes. Completion requires observable acceptance results and preserved foundation/style on the final integrated candidate.
+For #23, disposition the review findings, obtain independent teammate review and UAT, and verify hosted ingress, shared secret configuration, performance and release cutover. Reconcile course scope with #22. Continue the remaining vertical slices in the [sprint plan](sprint-plan.md), using the [recorded signup migration sequence](sprint-plan.md#issue-23-migration-sequencing). #77 and #78 must ship together for Manager writes.

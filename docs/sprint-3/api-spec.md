@@ -1,6 +1,6 @@
 # Sprint 3 API specification
 
-**Revision 0.3 — 10 December 2026, Asia/Bangkok. Requested scope revision; pending teammate review. Product implementation PLANNED; executable tests NOT CREATED / NOT RUN; acceptance NOT ACCEPTED.**
+**Revision 0.3 — 10 December 2026, Asia/Bangkok. Issue #23 implemented and verified locally. Independent acceptance and production verification are pending. Issues #24, #25, #77 and #78 remain planned.**
 
 [Specification](specification.md) · [API](api-spec.md) · [UI](ui-spec.md) · [Test specification](tests.md) · [Acceptance coverage](acceptance-coverage.md) · [Traceability](requirements-traceability.md) · [Plan](sprint-plan.md) · [Remaining work](remaining-work.md)
 
@@ -117,4 +117,4 @@ Origin: <configured web origin>
 
 ## Privacy and compatibility checks
 
-Profile/history always derive the user from session. Manager filters never bypass role gates. No private account DTO is reused in public-board projection. The existing `/auth/me` identity fields remain exact, with MANAGER added only as a permitted role value. No existing login password minimum is imposed. Every new route, error, date/cursor boundary and credential/session race is mapped in [test specification](tests.md); all are planned, not passing evidence.
+Profile/history always derive the user from session. Manager filters never bypass role gates. No private account DTO is reused in public-board projection. The existing `/auth/me` identity fields remain exact, with MANAGER added only as a permitted role value. No existing login password minimum is imposed. Every new route, error, date/cursor boundary and credential/session race is mapped in the [test specification](tests.md). Registration API execution and remaining review findings are recorded in [Issue #23 verification](issue-23-verification.md). The other new endpoints remain planned.

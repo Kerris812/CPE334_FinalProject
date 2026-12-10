@@ -1,0 +1,18 @@
+
+> restaurant-queue-client@0.1.0 test:e2e
+> playwright test sprint3-registration.spec.ts --grep S3-ACC-TEST-07
+
+[WebServer] (node:16308) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:16309) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:16332) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:16334) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/sprint3-registration.spec.ts:124:1 › S3-ACC-TEST-07 a newly registered Customer completes R service and cancels and rejoins S (2.5s)
+
+  1 passed (3.7s)

@@ -2,7 +2,7 @@ import { isIP, SocketAddress } from 'node:net';
 import type { PrismaClient } from '@prisma/client';
 import type { Request, RequestHandler } from 'express';
 import { ApiError } from '../http/errors.js';
-import { createAccountRateLimiter } from './account-rate-limiter.js';
+import { configuredAccountRateLimiter } from './account-rate-limiter.js';
 
 function normalizeAddress(value: string): string | undefined {
   if (value.includes('%')) return undefined;
@@ -43,10 +43,7 @@ function unavailable() {
 
 export function registrationRateLimit(db: PrismaClient, env: NodeJS.ProcessEnv = process.env): RequestHandler {
   const source = sourceResolver(env);
-  const secret = env.ACCOUNT_RATE_SECRET ?? '';
-  const consume = /^[0-9a-f]{64}$/i.test(secret)
-    ? createAccountRateLimiter(db, Buffer.from(secret, 'hex'))
-    : undefined;
+  const consume = configuredAccountRateLimiter(db, env);
 
   return async (req, res, next) => {
     const address = source?.(req);

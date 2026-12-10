@@ -1,5 +1,9 @@
 # Issue #23 verification and release review
 
+## Follow-up in Issue #24
+
+The approved CR/LF compatibility fix now rejects CR and LF in newly registered and newly changed passwords. Existing login and current-password API verification remain compatible with legacy values. The verification below remains the historical Issue #23 record. [Resolution and RED/GREEN evidence](issue-24-verification.md#issue-23-password-compatibility)
+
 ## Status and tested candidate
 
 F-15 (S3-FR-01) Customer self-signup is **implemented and verified by local automated tests**. Manual UAT results for the user-confirmed scenarios are recorded below. Independent teammate acceptance and production verification are still pending. Issues #24, #25, #77 and #78 remain planned. [Issue #23](https://github.com/Kerris812/CPE334_FinalProject/issues/23) · [Requirements](specification.md#6-f-15--customer-self-signup-s3-fr-01-23)

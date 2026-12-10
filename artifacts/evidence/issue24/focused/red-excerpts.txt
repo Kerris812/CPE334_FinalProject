@@ -1,0 +1,29 @@
+Safe excerpts from first local executions before the corresponding implementation. Raw DOM and stack contexts omitted.
+
+api-red
+Command: npm --prefix server exec -- vitest run server/tests/api/sprint3-profile.test.ts --maxWorkers=1 --no-file-parallelism
+AssertionError: expected 404 to be 200 // Object.is equality
+AssertionError: expected [ 'CUSTOMER', 'OPERATOR' ] to include 'MANAGER'
+AssertionError: expected 404 to be 401 // Object.is equality
+AssertionError: expected 404 to be 422 // Object.is equality
+AssertionError: expected 201 to be 422 // Object.is equality
+AssertionError: expected 404 to be 204 // Object.is equality
+AssertionError: expected 404 to be 500 // Object.is equality
+AssertionError: expected 404 to be 403 // Object.is equality
+Test Files  1 failed (1)
+Tests  14 failed (14)
+
+ui-red
+Command: npm --prefix client exec -- vitest run client/tests/ui/sprint3-profile.test.tsx --environment jsdom
+TestingLibraryElementError: Unable to find role="heading" and name "My Profile"
+AssertionError: expected true to be false // Object.is equality
+Test Files  1 failed (1)
+Tests  12 failed (12)
+
+browser-red
+Command: npm --prefix client run test:e2e -- sprint3-profile.spec.ts --timeout=10000
+Error: locator.click: Test timeout of 10000ms exceeded.
+- waiting for getByRole('link', { name: 'My Profile', exact: true })
+Expected pattern: /\/account\/profile$/
+Received string:  "http://127.0.0.1:5527/login"
+2 failed

@@ -1,12 +1,12 @@
 # Sprint 3 software test specification
 
-**Revision 0.3 — 10 December 2026, Asia/Bangkok. Issue #23 implemented and verified locally. Independent acceptance and production verification are pending. Issues #24, #25, #77 and #78 remain planned.**
+**Revision 0.3 — 10 December 2026, Asia/Bangkok. Issues #23 and #24 are implemented and locally verified. Independent acceptance and production verification are pending. Issues #25, #77 and #78 remain planned.**
 
 [Specification](specification.md) · [API](api-spec.md) · [UI](ui-spec.md) · [Test specification](tests.md) · [Acceptance coverage](acceptance-coverage.md) · [Traceability](requirements-traceability.md) · [Plan](sprint-plan.md) · [Remaining work](remaining-work.md)
 
 ## Scope, fixtures and execution rules
 
-46 planned designs cover F-15–F-19 and unchanged F-01–F-10. IDs use `S3-ACC-TEST-*` to avoid reusing deferred `S3-TEST-01–55`. S3-ACC-TEST-01–07 passed locally for Issue #23. Shared designs 41–46 have scoped Issue #23 local evidence with integrated and release work still pending. Cases 08–40 remain planned. Actual signup paths and results appear below, and the [verification report](issue-23-verification.md) identifies the tested working tree.
+46 planned designs cover F-15–F-19 and unchanged F-01–F-10. IDs use `S3-ACC-TEST-*` to avoid reusing deferred `S3-TEST-01–55`. S3-ACC-TEST-01–07 passed locally for Issue #23. Shared designs 41–46 have scoped Issue #23 local evidence with integrated and release work still pending. Cases 08–15 have Issue #24 evidence. TEST-10 and TEST-13 retain pending checks that require Manager commands from #77. Cases 16–40 remain planned. Actual signup paths and results appear below, and the [verification report](issue-23-verification.md) identifies the tested working tree.
 
 Use the existing Vitest/Supertest/PostgreSQL/Testing Library/Playwright stack. Concurrency, uniqueness, revocation, audit rollback and migration checks require real PostgreSQL, barrier-controlled interleavings and injected failures; mock-only tests cannot establish these properties. Use fresh disposable `_test` databases and synthetic credentials, never production records. Reset clock/limiter fixtures between cases; run distributed checks with two app instances sharing the database.
 
@@ -101,8 +101,8 @@ Where useful, capture meaningful RED from missing behavior on the actual prechan
 - **Preconditions / data:** Active Customer, Operator, Manager, inactive/deleted users and foreign IDs.
 - **Actions:** GET/PATCH own profile as each role; anonymous/expired/revoked requests; submit email/role/isActive/customerId/userId/unknown properties.
 - **Expected result:** Own safe profile only; 401 invalid session, forbidden field422; no foreign-target endpoint or role/status/identity update.
-- **Proposed test location:** `server/tests/api/sprint3-profile.test.ts`.
-- **Execution:** NOT RUN; actual test/evidence NOT AVAILABLE.
+- **Local test location:** `server/tests/api/sprint3-profile.test.ts`.
+- **Execution:** Passed for all three roles and protected routes. [Issue #24 evidence](issue-24-verification.md)
 
 <a id="s3-acc-test-09"></a>
 ### S3-ACC-TEST-09 — Display-name save and validation
@@ -112,8 +112,8 @@ Where useful, capture meaningful RED from missing behavior on the actual prechan
 - **Preconditions / data:** Loaded own profile version; original header name.
 - **Actions:** Save valid trimmed Unicode name, blanks/controls/overlong input and unchanged name; observe header/me refresh.
 - **Expected result:** Valid save increments version once and updates header; invalid422 leaves state; no-op changed=false no increment; email/role unchanged.
-- **Proposed test location:** `client/tests/ui/sprint3-profile.test.tsx`.
-- **Execution:** NOT RUN; actual test/evidence NOT AVAILABLE.
+- **Local test location:** `client/tests/ui/sprint3-profile.test.tsx` and `client/tests/e2e/sprint3-profile.spec.ts`.
+- **Execution:** Passed for display-name validation, no-op and header refresh. [Issue #24 evidence](issue-24-verification.md)
 
 <a id="s3-acc-test-10"></a>
 ### S3-ACC-TEST-10 — Profile versus Manager edit conflict
@@ -123,8 +123,8 @@ Where useful, capture meaningful RED from missing behavior on the actual prechan
 - **Preconditions / data:** Customer profile and Manager loaded same target version.
 - **Actions:** Barrier-release own-name and Manager name/email edits; also stale no-op and max-version writes.
 - **Expected result:** At most one effective write at loaded version; other409 ACCOUNT_CHANGED; stale no-op conflicts; max effective409 exhausted; max current no-op succeeds; no lost update.
-- **Proposed test location:** `server/tests/api/sprint3-profile.test.ts`.
-- **Execution:** NOT RUN; actual test/evidence NOT AVAILABLE.
+- **Local test location:** `server/tests/api/sprint3-profile.test.ts`.
+- **Execution:** Passed for concurrent own-profile edits, stale/no-op and maximum versions. Profile versus Manager command remains pending #77. [Issue #24 evidence](issue-24-verification.md)
 
 <a id="s3-acc-test-11"></a>
 ### S3-ACC-TEST-11 — Password validation and failure safety
@@ -134,8 +134,8 @@ Where useful, capture meaningful RED from missing behavior on the actual prechan
 - **Preconditions / data:** Legacy short current password; several live sessions.
 - **Actions:** Try wrong current, same new password, minimum/max Unicode boundaries, confirmation mismatch/unknown fields, then valid change.
 - **Expected result:** Wrong current422 CURRENT_PASSWORD_INVALID; invalid new422; rejected attempts preserve hash/version/session data; valid new hash Argon2id.
-- **Proposed test location:** `server/tests/api/sprint3-profile.test.ts`.
-- **Execution:** NOT RUN; actual test/evidence NOT AVAILABLE.
+- **Local test location:** `server/tests/api/sprint3-profile.test.ts`.
+- **Execution:** Passed for wrong current password, reuse, invalid new fields, approved CR/LF rejection and legacy API verification. [Issue #24 evidence](issue-24-verification.md)
 
 <a id="s3-acc-test-12"></a>
 ### S3-ACC-TEST-12 — All-session password revocation
@@ -145,8 +145,8 @@ Where useful, capture meaningful RED from missing behavior on the actual prechan
 - **Preconditions / data:** Two browser/device sessions for one account; unrelated account session.
 - **Actions:** Change password; replay both old cookies and old password; sign in with new password.
 - **Expected result:** 204 clears caller cookie; all prior sessions rejected401; old password invalid, new login works; unrelated sessions unaffected; browser clears private data and shows sign-in notice.
-- **Proposed test location:** `server/tests/api/sprint3-profile.test.ts`.
-- **Execution:** NOT RUN; actual test/evidence NOT AVAILABLE.
+- **Local test location:** `server/tests/api/sprint3-profile.test.ts`.
+- **Execution:** Passed in API and browser scenarios with two real sessions and fresh sign-in. [Issue #24 evidence](issue-24-verification.md)
 
 <a id="s3-acc-test-13"></a>
 ### S3-ACC-TEST-13 — Login and password/security-change races
@@ -156,8 +156,8 @@ Where useful, capture meaningful RED from missing behavior on the actual prechan
 - **Preconditions / data:** Controlled barrier between password verification and session insert; sessions and hash snapshots.
 - **Actions:** Race login against password change, deactivate and Manager email edit; race two password changes; inject hash/session-write failure.
 - **Expected result:** No usable stale-credential session after committed security change; failed transaction restores hash/version/revocations; competing change must recheck locked row/session and cannot use stale credential.
-- **Proposed test location:** `server/tests/api/sprint3-account-concurrency.test.ts`.
-- **Execution:** NOT RUN; actual test/evidence NOT AVAILABLE.
+- **Local test location:** `server/tests/api/sprint3-profile.test.ts`. Manager command coverage remains planned.
+- **Execution:** Passed for stale login versus password change and transactional fixtures for email and deactivation, competing changes and revocation failure. Manager command races remain pending #77. [Issue #24 evidence](issue-24-verification.md)
 
 <a id="s3-acc-test-14"></a>
 ### S3-ACC-TEST-14 — Password form throttling and uncertainty
@@ -167,8 +167,8 @@ Where useful, capture meaningful RED from missing behavior on the actual prechan
 - **Preconditions / data:** Authenticated user with fixed clock and multiple app instances.
 - **Actions:** Exceed five password attempts per 15 min, inject limiter503, lost204 and delayed replies; navigate/unmount.
 - **Expected result:** 429 Retry-After across instances; safe503; secrets clear on completion/failure/unmount; no automatic replay; read401 returns to sign-in neutrally.
-- **Proposed test location:** `client/tests/e2e/sprint3-profile.spec.ts`.
-- **Execution:** NOT RUN; actual test/evidence NOT AVAILABLE.
+- **Local test location:** `server/tests/api/sprint3-profile.test.ts` and `client/tests/ui/sprint3-profile.test.tsx`.
+- **Execution:** Passed in API and UI scenarios for shared per-user budget, 503, secret clearing and uncertain response recovery. [Issue #24 evidence](issue-24-verification.md)
 
 <a id="s3-acc-test-15"></a>
 ### S3-ACC-TEST-15 — Self-service changes preserve operational records
@@ -178,8 +178,8 @@ Where useful, capture meaningful RED from missing behavior on the actual prechan
 - **Preconditions / data:** Each role with stored sessions, assignments, entries, lifecycle audit and account activity baseline.
 - **Actions:** Change own name/password then compare all unrelated rows and counts.
 - **Expected result:** Only own account/version/session effects occur; no Manager-target activity for own edit; queue/history/assignments/counters untouched.
-- **Proposed test location:** `server/tests/api/sprint3-profile.test.ts`.
-- **Execution:** NOT RUN; actual test/evidence NOT AVAILABLE.
+- **Local test location:** `server/tests/api/sprint3-profile.test.ts`.
+- **Execution:** Passed for self-service changes against populated queue, counter, assignment and audit data. [Issue #24 evidence](issue-24-verification.md)
 
 <a id="s3-acc-test-16"></a>
 ### S3-ACC-TEST-16 — History ownership and role matrix

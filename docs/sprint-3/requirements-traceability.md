@@ -1,6 +1,6 @@
 # Sprint 3 requirements traceability
 
-**Revision 0.3 — 10 December 2026, Asia/Bangkok. Issue #23 implemented and verified locally. Independent acceptance and production verification are pending. Issues #24, #25, #77 and #78 remain planned.**
+**Revision 0.3 — 10 December 2026, Asia/Bangkok. Issues #23 and #24 are implemented and locally verified. Independent acceptance and production verification are pending. Issues #25, #77 and #78 remain planned.**
 
 [Specification](specification.md) · [API](api-spec.md) · [UI](ui-spec.md) · [Test specification](tests.md) · [Acceptance coverage](acceptance-coverage.md) · [Traceability](requirements-traceability.md) · [Plan](sprint-plan.md) · [Remaining work](remaining-work.md)
 
@@ -12,7 +12,7 @@ S3-FR-01–05 are local additions, not renumbered baseline FR-01–24. F-15–F-
 
 ## New requirements through acceptance and tests
 
-Criterion wording is in the [acceptance register](acceptance-coverage.md). S3-FR-01 / F-15 is implemented and S3-ACC-TEST-01–07 passed locally. Independent acceptance and production verification are pending. S3-FR-02–05 remain planned, with feature execution pending. The verification report records actual paths, evidence, and candidate identity. [Issue #23 verification](issue-23-verification.md#f-15-acceptance-traceability)
+Criterion wording is in the [acceptance register](acceptance-coverage.md). S3-FR-01 / F-15 is implemented and S3-ACC-TEST-01–07 passed locally. Independent acceptance and production verification are pending. S3-FR-02 / F16 is implemented and locally verified within the Issue #24 scope. Independent acceptance and execution of the future Manager commands remain pending. S3-FR-03–05 remain planned. The verification reports record actual paths, evidence and candidate identity. [Issue #23 verification](issue-23-verification.md#f-15-acceptance-traceability) · [Issue #24 verification](issue-24-verification.md)
 
 | Requirement | Feature / actual issue | Criterion | Planned test designs |
 | --- | --- | --- | --- |

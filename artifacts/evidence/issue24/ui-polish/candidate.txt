@@ -1,0 +1,5 @@
+Branch: feature/24-profile-password
+Base HEAD: a73ac4e928be08fa41e105da9f2127b20a5e7384
+Regression-input manifest SHA-256: 5c658226c26c75983f4ec971ec519a4a9e8df36e4b3f9cabf98c5da376a4cc9d
+Files: 861
+Manifest covers tracked and nonignored untracked inputs, excluding Sprint 3 prose and generated UI polish evidence.

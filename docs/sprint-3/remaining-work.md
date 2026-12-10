@@ -1,12 +1,12 @@
 # Sprint 3 remaining work and review record
 
-**Revision 0.3 — 10 December 2026, Asia/Bangkok. Issue #23 implemented and verified locally. Independent acceptance and production verification are pending. Issues #24, #25, #77 and #78 remain planned.**
+**Revision 0.3 — 10 December 2026, Asia/Bangkok. Issues #23 and #24 are implemented and locally verified. Independent acceptance and production verification are pending. Issues #25, #77 and #78 remain planned.**
 
 [Specification](specification.md) · [API](api-spec.md) · [UI](ui-spec.md) · [Test specification](tests.md) · [Acceptance coverage](acceptance-coverage.md) · [Traceability](requirements-traceability.md) · [Plan](sprint-plan.md) · [Remaining work](remaining-work.md)
 
 ## Current status
 
-Issue #23 Customer signup is implemented. Its seven test designs and all eight configured regression checks passed locally on the Phase 4 working-tree candidate. User-confirmed manual UAT results are recorded in the verification report. Independent acceptance and production verification remain pending. Issues #24, #25, #77 and #78 remain planned. [Issue #23 verification](issue-23-verification.md)
+Issue #23 Customer signup is implemented. Its seven test designs and all eight configured regression checks passed locally on the Phase 4 working-tree candidate. User-confirmed manual UAT results are recorded in the verification report. Independent acceptance and production verification remain pending. Issue #24 self-service is implemented and locally verified. Customer and Operator manual UAT passed for the scenarios confirmed by the user. Issues #25, #77 and #78 remain planned. [Issue #24 verification](issue-24-verification.md) [Issue #23 verification](issue-23-verification.md)
 
 The original scope revision inspected `22e19cd70b648b646aab809cdeaa7f89f63d2a2a`. Signup was subsequently developed on base `3a004f43ed83bbca5146f56934a6e8df1826e27b`. Its local evidence identifies the tested working tree by manifest digest. [Candidate record](../../artifacts/evidence/issue23/phase4/candidate.txt)
 
@@ -26,9 +26,9 @@ The former links assigning priority/availability to #23, reports/notifications t
 
 | Package | Required concrete work | Planned tests | Exit evidence still needed |
 | --- | --- | --- | --- |
-| Shared data/security | Migration 0004 supplied accountVersion, nullable deletedAt and rate buckets for signup. MANAGER, AccountActivity, wider validation/cursor/date helpers, active/deleted checks, atomic login issuance and safe Manager bootstrap remain planned. | S3-ACC-TEST-05/10/13/23/27/31/44 | Signup fresh/populated DB and local restart passed. Future races, rollback, and integrated migration/cutover remain pending. |
-| F-15/#23 | Implemented public registration, strict Customer-only API, distributed throttling, and success-to-login. | S3-ACC-TEST-01–07 | Passed locally. Approve and resolve the password compatibility finding. User-confirmed manual UAT is recorded. Independent acceptance and production verification remain pending. [Evidence](issue-23-verification.md) |
-| F-16/#24 | Own profile, optimistic name edits/header refresh, current-password verification, Argon2id update/all-session revoke, separate limiter | S3-ACC-TEST-08–15 | Role/ownership, password/session/login races, no operational record changes, accessible secret-clearing forms |
+| Shared data/security | Migration 0004 supplied accountVersion, nullable deletedAt and rate buckets for signup. Migration 0005 adds the MANAGER value. F16 adds active/deleted checks and atomic login issuance. AccountActivity, cursor/date helpers and Manager bootstrap remain planned. | S3-ACC-TEST-05/10/13/23/27/31/44 | Signup fresh/populated DB and local restart passed. Future races, rollback, and integrated migration/cutover remain pending. |
+| F-15/#23 | Implemented public registration, strict Customer-only API, distributed throttling, and success-to-login. | S3-ACC-TEST-01–07 | Passed locally. The approved password compatibility fix was implemented and locally verified under #24. User-confirmed manual UAT is recorded. Independent acceptance and production verification remain pending. [Evidence](issue-23-verification.md) |
+| F-16/#24 | Own profile, optimistic name edits/header refresh, current-password verification, Argon2id update/all-session revoke, separate limiter | S3-ACC-TEST-08–15 | Local automated checks passed. Customer and Operator manual UAT results are recorded. Manager and multiple-session scenarios have automated evidence only. Independent acceptance, hosted verification and future Manager command races remain pending. [Manual UAT](issue-24-verification.md#manual-uat) |
 | F-17/#25 | Terminal owner query/exact DTO, legacy nulls, Bangkok filters, precise cursor pages, independent history UI | S3-ACC-TEST-16–22 | Private/read-only/date/tie/microsecond/cursor/restart and delayed-response UI results |
 | F-18/#77 | Manager setup/routes/role matrix, create/edit/status/delete, Customer active-entry lock guard, assignments on creation, search/filter/paging UI | S3-ACC-TEST-23–34 | Backend authorization, no Manager inheritance/targeting, session revoke, history preservation, concurrent join and Operator handoff |
 | F-19/#78 | Atomic Manager-change activity, safe immutable identity snapshots, private filters/pages and read-only UI | S3-ACC-TEST-35–40 | One event per effective change, rollback faults, no secrets, no-op/failed/self-change exclusion, persistence |

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, MouseEvent } from 'react';
 import { HttpError, requestData } from './api-client';
+import { displayNameMessage, hasPasswordLineBreak, newPasswordMessage, passwordHelp, validDisplayName, validNewPassword } from './account-validation';
 import { Button, Card, FormField, InlineNotice } from './components/ui';
 
 const inputs = [
@@ -14,9 +15,9 @@ type Field = typeof inputs[number]['name'];
 type Fields = Partial<Record<Field, string>>;
 
 const fieldMessage = {
-  displayName: 'Enter a single-line display name of 1–100 characters without control characters.',
+  displayName: displayNameMessage,
   email: 'Enter a valid email address (up to 254 characters).',
-  password: 'Enter a password of 15–256 characters within the sign-in length limit.',
+  password: newPasswordMessage,
   confirmPassword: 'Enter the same password again.',
 };
 
@@ -24,15 +25,11 @@ const empty = { displayName: '', email: '', password: '', confirmPassword: '' };
 
 function validate({ displayName, email, password, confirmPassword }: typeof empty): Fields {
   const fields: Fields = {};
-  if (!displayName || [...displayName].length > 100 || /[\p{Cc}\p{Cs}\p{Zl}\p{Zp}]/u.test(displayName)) {
-    fields.displayName = fieldMessage.displayName;
-  }
+  if (!validDisplayName(displayName)) fields.displayName = fieldMessage.displayName;
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || /[\p{Cc}\p{Cs}]/u.test(email)) {
     fields.email = fieldMessage.email;
   }
-  if (password.length > 256 || [...password].length < 15 || /\p{Cs}/u.test(password)) {
-    fields.password = fieldMessage.password;
-  }
+  if (!validNewPassword(password)) fields.password = fieldMessage.password;
   if (!confirmPassword || confirmPassword !== password) fields.confirmPassword = fieldMessage.confirmPassword;
   return fields;
 }
@@ -132,10 +129,21 @@ export function Register({ onRegistered, onSignIn, retryAt, onRateLimit }: {
           <FormField id={id} label={label} error={fields[name]}>
             <input id={id} name={name} type={secret ? (visible[name] ? 'text' : 'password') : name === 'email' ? 'email' : 'text'}
               autoComplete={autoComplete} required value={values[name]} disabled={pending} aria-invalid={Boolean(fields[name])}
-              aria-describedby={description || undefined} onChange={event => setValues({ ...values, [name]: event.target.value })} />
+              aria-describedby={description || undefined}
+              onPaste={event => {
+                if (!secret || !hasPasswordLineBreak(event.clipboardData.getData('text/plain'))) return;
+                event.preventDefault();
+                setFields({ [name]: 'Passwords cannot contain line breaks.' });
+              }}
+              onDrop={event => {
+                if (!secret || !hasPasswordLineBreak(event.dataTransfer.getData('text/plain'))) return;
+                event.preventDefault();
+                setFields({ [name]: 'Passwords cannot contain line breaks.' });
+              }}
+              onChange={event => setValues({ ...values, [name]: event.target.value })} />
           </FormField>
           {name === 'password' && <p className="registration-password-help" id="registration-password-help">
-            Use at least 15 characters. Spaces and Unicode are allowed. Some characters, like emoji, count twice toward the 256-character sign-in limit.
+            {passwordHelp}
           </p>}
           {secret && <Button variant="secondary" className="password-toggle" type="button" disabled={pending}
             aria-controls={id} aria-pressed={visible[name]} onClick={() => setVisible({ ...visible, [name]: !visible[name] })}>

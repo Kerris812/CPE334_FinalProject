@@ -45,3 +45,9 @@ export function createAccountRateLimiter(db: PrismaClient, secret: Buffer) {
     return decision.retryAfter;
   };
 }
+
+export function configuredAccountRateLimiter(db: PrismaClient, env: NodeJS.ProcessEnv = process.env) {
+  const secret = env.ACCOUNT_RATE_SECRET ?? '';
+  if (!/^[0-9a-f]{64}$/i.test(secret)) return undefined;
+  return createAccountRateLimiter(db, Buffer.from(secret, 'hex'));
+}

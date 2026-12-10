@@ -57,6 +57,8 @@ for (const width of [360, 1440]) for (const name of pages) {
         const actual = await currentTypography(page, name);
         const expected = Object.fromEntries(Object.keys(actual).map(key => [key, reference[key]]));
         if (actual.wordmark) expected.wordmark = { family: 'Georgia, \"Times New Roman\", serif', size: width === 360 ? '32px' : '48px', weight: '700' };
+        // The account trigger intentionally uses a smaller role label. Other typography stays at baseline.
+        if (actual.role) expected.role = { ...reference.role, size: '12px', weight: '600' };
         writeFileSync(`${root}/typography-${name}-${width}.json`, JSON.stringify({ reference: expected, actual }, null, 2));
         expect(actual).toEqual(expected);
       }

@@ -45,6 +45,7 @@ test('restores operator identity via me on reload and logs out to login', async 
   await screen.findByText('Customer A');
   expect(window.location.pathname).toBe('/operator/desk');
   fetchMock.mockResolvedValueOnce(response(204));
+  fireEvent.click(screen.getByRole('button', { name: /^Account:/ }));
   fireEvent.click(screen.getByRole('button', { name: 'Log out' }));
   await screen.findByRole('button', { name: 'Sign in' });
   expect(window.location.pathname).toBe('/login');
@@ -73,6 +74,7 @@ test('failed logout keeps identity with retry; unauthenticated logout clears ide
   fetchMock.mockResolvedValueOnce(response(200, { data: { user } }));
   render(<App />); await screen.findByText('Customer A');
   fetchMock.mockRejectedValueOnce(new Error('offline'));
+  fireEvent.click(screen.getByRole('button', { name: /^Account:/ }));
   fireEvent.click(screen.getByRole('button', { name: 'Log out' }));
   await screen.findByRole('alert');
   expect(screen.getByText('Customer A')).toBeTruthy();

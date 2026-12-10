@@ -30,7 +30,7 @@ test('TEST-043 complete seeded R-0001 release journey with five isolated browser
   async function page(width: number) { const context = await browser.newContext({ baseURL, viewport: { width, height: 1000 } }); contexts.push(context); return context.newPage(); }
   async function login(target: Page, email: string, password: string) {
     await target.goto('/login'); await target.getByLabel('Email').fill(email); await target.getByLabel('Password', { exact: true }).fill(password); await target.getByRole('button', { name: 'Sign in', exact: true }).click();
-    await expect(target.getByRole('button', { name: 'Log out' })).toBeVisible();
+    await expect(target.getByRole('button', { name: /^Account:/ })).toBeVisible();
     const token = (await target.context().cookies()).find(row => row.name === 'qs_session')!.value;
     const session = await db.session.findUniqueOrThrow({ where: { tokenHash: createHash('sha256').update(token).digest('hex') } }); sessions.push(session.id);
   }
@@ -64,7 +64,7 @@ test('TEST-043 complete seeded R-0001 release journey with five isolated browser
     await customer.getByRole('button', { name: 'Refresh status', exact: true }).click(); await expect(customer.getByText('COMPLETED', { exact: true })).toBeVisible(); await customer.reload(); await expect(customer.getByText('COMPLETED', { exact: true })).toBeVisible(); await fits(customer);
     await customer.screenshot({ path: `${evidence}/customer-completed-mobile.png`, fullPage: true });
     const boardResponse = await board.request.get('/api/v1/public/queues/R/board'); expect(boardResponse.status()).toBe(200); const publicBody = await boardResponse.json(); publicShape(publicBody); expect(publicBody.data).toEqual({ queueCode: 'R', calledNumber: null, serviceState: null, waitingCount: 0, activeEntries: [] });
-    expect((await board.context().cookies()).some(cookie => cookie.name === 'qs_session')).toBe(false); await expect(board.getByRole('button', { name: 'Log out' })).toHaveCount(0);
+    expect((await board.context().cookies()).some(cookie => cookie.name === 'qs_session')).toBe(false); await expect(board.getByRole('button', { name: /^Account:/ })).toHaveCount(0);
     await login(otherCustomer, 'customer.b@example.test', customerPassword); const foreign = await otherCustomer.request.get(`/api/v1/customer/entries/${entryId}`); const foreignBody = await foreign.json(); expect(foreign.status()).toBe(404); expect(foreignBody.error.code).toBe('ENTRY_NOT_FOUND');
     const before = await db.queueEntry.findUniqueOrThrow({ where: { id: entryId } }); const beforeEvents = await db.queueEvent.findMany({ where: { entryId }, orderBy: { occurredAt: 'asc' } });
     const unassigned = await db.user.create({ data: { email: `journey-unassigned-${randomUUID()}@example.test`, displayName: 'Unassigned journey host', role: 'OPERATOR', passwordHash: operatorA.passwordHash } });

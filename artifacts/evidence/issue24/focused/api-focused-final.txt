@@ -1,0 +1,24 @@
+
+ RUN  v5.1.0 /private/tmp/issue24-verification/candidate.DxP9fK
+
+ ✓ server/tests/api/sprint3-profile.test.ts > S3-ACC-TEST-08 CUSTOMER owns a safe editable profile without gained queue privileges 114ms
+ ✓ server/tests/api/sprint3-profile.test.ts > S3-ACC-TEST-08 OPERATOR owns a safe editable profile without gained queue privileges 88ms
+ ✓ server/tests/api/sprint3-profile.test.ts > S3-ACC-TEST-08 MANAGER owns a safe editable profile without gained queue privileges 89ms
+ ✓ server/tests/api/sprint3-profile.test.ts > S3-ACC-TEST-08 auth precedes parsing and unauthorized or foreign fields cannot change a profile 68ms
+ ✓ server/tests/api/sprint3-profile.test.ts > S3-ACC-TEST-09/10 preserves no-ops and serializes simultaneous writes at one version 47ms
+ ✓ server/tests/api/sprint3-profile.test.ts > S3-ACC-TEST-11 rejects wrong credentials, reuse and invalid new fields without changing state 91ms
+ ✓ server/tests/api/sprint3-profile.test.ts > S3-ACC-TEST-11 rejects control line breaks when setting passwords and preserves legacy login 112ms
+ ✓ server/tests/api/sprint3-profile.test.ts > S3-ACC-TEST-11 rejects control line breaks when setting passwords and preserves legacy login 114ms
+ ✓ server/tests/api/sprint3-profile.test.ts > S3-ACC-TEST-12 revokes both devices, clears the cookie and preserves unrelated sessions 175ms
+ ✓ server/tests/api/sprint3-profile.test.ts > S3-ACC-TEST-13 a stale login cannot issue a session after password change 111ms
+ ✓ server/tests/api/sprint3-profile.test.ts > S3-ACC-TEST-13 a stale login cannot issue a session after email update 56ms
+ ✓ server/tests/api/sprint3-profile.test.ts > S3-ACC-TEST-13 a stale login cannot issue a session after deactivation 55ms
+ ✓ server/tests/api/sprint3-profile.test.ts > S3-ACC-TEST-13 competing password changes allow only one committed write 87ms
+ ✓ server/tests/api/sprint3-profile.test.ts > S3-ACC-TEST-13 revocation failure rolls back the password and version 85ms
+ ✓ server/tests/api/sprint3-profile.test.ts > S3-ACC-TEST-14 invalid attempts count against a shared per-user budget and unavailable limiter fails closed 235ms
+ ✓ server/tests/api/sprint3-profile.test.ts > S3-ACC-TEST-15 self-service preserves populated queue, counter, assignment and audit rows 178ms
+
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Start at  21:34:54
+   Duration  1.86s (tests 94%, transform 3%, import 3%)

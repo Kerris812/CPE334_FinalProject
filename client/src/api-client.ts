@@ -1,9 +1,9 @@
 export class HttpError extends Error {
   constructor(public status: number, public code: string, public fields: Record<string, string> = {}, public eligibleAt?: string, public retryAfter?: number) { super(code); }
 }
-export async function requestData<T>(path: string, body?: unknown, { signal, expectedStatus }: { signal?: AbortSignal; expectedStatus?: number } = {}): Promise<T | null> {
+export async function requestData<T>(path: string, body?: unknown, { signal, expectedStatus, method }: { signal?: AbortSignal; expectedStatus?: number; method?: 'PATCH' } = {}): Promise<T | null> {
   const response = await fetch(`/api/v1${path}`, {
-    method: body === undefined ? 'GET' : 'POST', credentials: 'same-origin', cache: 'no-store',
+    method: method ?? (body === undefined ? 'GET' : 'POST'), credentials: 'same-origin', cache: 'no-store',
     ...(signal ? { signal } : {}),
     ...(body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
   });

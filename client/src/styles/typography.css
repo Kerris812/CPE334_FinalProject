@@ -76,3 +76,8 @@ form button[type=submit] { font-size: 1.125rem; }
 .operator-desk .ui-state h3 { font-size: 16px; font-weight: 400; }
 
 .app-shell--customer-status .board-link { font-size: 14px; font-weight: 400; }
+
+.app-header .account-trigger .customer-user-role { font-size: .75rem; font-weight: 600; text-transform: none; }
+.account-dropdown :is(a, button) { font: inherit; font-weight: 600; }
+.profile-role-badge { font-size: .75rem; font-weight: 650; }
+.profile-note { font-size: .875rem; }

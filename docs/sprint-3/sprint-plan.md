@@ -1,6 +1,6 @@
 # Sprint 3 revised scope and implementation plan
 
-**Revision 0.3 — 10 December 2026, Asia/Bangkok. Issue #23 implemented and verified locally. Independent acceptance and production verification are pending. Issues #24, #25, #77 and #78 remain planned.**
+**Revision 0.3 — 10 December 2026, Asia/Bangkok. Issues #23 and #24 are implemented and locally verified. Independent acceptance and production verification are pending. Issues #25, #77 and #78 remain planned.**
 
 [Specification](specification.md) · [API](api-spec.md) · [UI](ui-spec.md) · [Test specification](tests.md) · [Acceptance coverage](acceptance-coverage.md) · [Traceability](requirements-traceability.md) · [Plan](sprint-plan.md) · [Remaining work](remaining-work.md)
 
@@ -43,6 +43,10 @@ The original package order put the broader #77/#78 foundation first. The approve
 
 The remaining #77/#78 schema, audit and security work stays in the respective packages. Coordinate follow-on migrations and release sequencing with the team, including compatibility of writers at cutover and backup/recovery. Teammate review, independent UAT, #22 scope reconciliation and any required course/TA approval remain pending.
 
+### Issue #24 migration sequencing
+
+Migration 0005 adds the MANAGER enum value and Issue #24 supplies Manager self-service routing and session enforcement. Controlled Manager provisioning and management stay with #77. Transactional account activity stays with #78. Apply both additive migrations before launching the updated API. [Issue #24 verification](issue-24-verification.md)
+
 ## Dates and capacity gate
 
 Historical final target is **13 December 2026**. This revision is dated **10 December**, leaving three calendar days and no verified team capacity. The old 10 December feature-finish/11 December freeze dates are obsolete assumptions, not a feasible commitment for the added scope. Confirm remaining hours/availability and scope/course reconciliation immediately; if the estimate does not fit, revise milestone or scope explicitly rather than weakening security, migration or regression gates.
@@ -66,4 +70,4 @@ Later implementation must exclude incompatible old writers at cutover: an old bi
 
 ## Completion definition
 
-The revised sprint is complete only when the five issue scopes, retained foundation, 40 acceptance criteria, 46 test-design obligations, independent review and required release/submission evidence are actually satisfied or explicitly dispositioned with reviewer approval. Deferred F-11–F-14 are not counted as delivered. Issue #23 is locally verified and awaits independent acceptance. The other four issue scopes remain planned, and integrated and hosted release gates remain pending.
+The revised sprint is complete only when the five issue scopes, retained foundation, 40 acceptance criteria, 46 test-design obligations, independent review and required release/submission evidence are actually satisfied or explicitly dispositioned with reviewer approval. Deferred F-11–F-14 are not counted as delivered. Issues #23 and #24 are locally verified and await independent acceptance. Issues #25, #77 and #78 remain planned, and integrated and hosted release gates remain pending.

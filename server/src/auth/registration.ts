@@ -1,6 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client';
 import { ApiError } from '../http/errors.js';
-import { normalizeEmail, validEmail } from './account-validation.js';
+import { displayNameMessage, newPasswordMessage, normalizeEmail, validDisplayName, validEmail, validNewPassword } from './account-validation.js';
 import { hashPassword } from './password.js';
 
 const registrationFields = new Set(['displayName', 'email', 'password', 'confirmPassword']);
@@ -16,17 +16,13 @@ function registrationInput(input: unknown) {
     fields.form = 'Only display name, email, password and password confirmation are accepted.';
   }
   const displayName = typeof body.displayName === 'string' ? body.displayName.trim() : '';
-  if (!displayName || [...displayName].length > 100 || /[\p{Cc}\p{Cs}\p{Zl}\p{Zp}]/u.test(displayName)) {
-    fields.displayName = 'Enter a single-line display name of 1–100 characters without control characters.';
-  }
+  if (!validDisplayName(displayName)) fields.displayName = displayNameMessage;
   const email = normalizeEmail(body.email);
   if (!validEmail(email) || /[\p{Cc}\p{Cs}]/u.test(email)) {
     fields.email = 'Enter a valid email address (up to 254 characters).';
   }
   const password = typeof body.password === 'string' ? body.password : '';
-  if (password.length > 256 || [...password].length < 15 || /\p{Cs}/u.test(password)) {
-    fields.password = 'Enter a password of 15–256 characters within the sign-in length limit.';
-  }
+  if (!validNewPassword(password)) fields.password = newPasswordMessage;
   if (typeof body.confirmPassword !== 'string' || body.confirmPassword !== password) {
     fields.confirmPassword = 'Enter the same password again.';
   }

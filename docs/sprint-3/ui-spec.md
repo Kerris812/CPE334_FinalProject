@@ -1,6 +1,6 @@
 # Sprint 3 UI specification
 
-**Revision 0.3 — 10 December 2026, Asia/Bangkok. Issue #23 implemented and verified locally. Independent acceptance and production verification are pending. Issues #24, #25, #77 and #78 remain planned.**
+**Revision 0.3 — 10 December 2026, Asia/Bangkok. Issues #23 and #24 are implemented and locally verified. Independent acceptance and production verification are pending. Issues #25, #77 and #78 remain planned.**
 
 [Specification](specification.md) · [API](api-spec.md) · [UI](ui-spec.md) · [Test specification](tests.md) · [Acceptance coverage](acceptance-coverage.md) · [Traceability](requirements-traceability.md) · [Plan](sprint-plan.md) · [Remaining work](remaining-work.md)
 
@@ -32,9 +32,13 @@ Client validation mirrors backend (including Unicode length and login-compatible
 
 ## F-16 — My profile / change password
 
-Two existing-style Cards. Profile fields: editable Display name; read-only Email and Role as text; primary Save profile. accountVersion stays internal form state, never an editable field or prominent product text. Successful save updates the current-user chip/name immediately and refreshes authoritative identity. Disable unchanged submission. 409 retains unsaved draft labelled as such, loads latest profile and requires a new deliberate save.
+A provisioned Manager uses `/account/profile` as the interim home pending #77. Registration and the new-password fields reject known CR/LF input before the browser can strip it. Passwords are passed unchanged to the API after validation. [Issue #24 verification](issue-24-verification.md)
 
-Password card: Current password, New password, Confirm new password, rule helper and show/hide controls. Explain “Changing your password signs you out on all devices.” Require intentional submission; after 204 clear all private data/secrets and show Sign in with password-changed confirmation. Never expose stored password or offer Manager reset here. Incorrect current-password field error keeps non-secret profile data; clear password fields on completion, failure and unmount. If response is lost, try a read: 401 returns to sign-in with a neutral message, never resubmit automatically. Handle 429/503 separately from incorrect credentials.
+An authenticated account trigger combines initials, display name, role and a chevron. It opens a disclosure with Home and My Profile grouped above Log out. Home and the brand link use the existing role home. A Manager uses the My Profile fallback, with My Profile marked current when both links share that destination. Native Tab and Enter navigation remain available, with arrow navigation between actions. Escape restores focus to the trigger, and outside interaction dismisses the disclosure. The panel aligns to the trigger edges, uses a thin divider between actions, and highlights My Profile on the current page. Role names are title case in the UI. Public-board pages remain anonymous.
+
+My Profile uses a responsive account settings page with a heading, identity summary and separate Personal information and Security cards. Desktop content is approximately 688 px wide. Email and role are read-only, with equally sized dusty pink containers, maroon lock icons, and a thin divider between each label and value. Display name remains editable on a warm white surface. Save changes aligns to the right on desktop and is disabled when unchanged. accountVersion stays internal. Success updates the account trigger immediately and refreshes authoritative identity. A 409 retains the unsaved draft, loads the latest profile and requires a deliberate save.
+
+Security presents a collapsed Change password disclosure. Opening it reveals Current password, New password and Confirm new password with labelled icon visibility controls and the password rules. Cancel closes the disclosure, clears secrets and restores focus. An in-flight attempt disables collapse and duplicate submission until the result is known. Successful changes clear private state and show Sign in with “Password changed. Please sign in again.” Incorrect current credentials, 429 and 503 have distinct feedback. A lost response checks the session and never replays the write.
 
 ## F-17 — Queue history
 

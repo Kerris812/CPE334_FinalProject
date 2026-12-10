@@ -25,13 +25,19 @@ for (const [role, email, key, path] of [
     expect(me.status()).toBe(200);
     expect((await me.json()).data.user.role).toBe(role.toUpperCase());
     await page.reload();
-    await expect(page.getByRole('button', { name: 'Log out' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Account:/ })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     // Direct URL navigation and direct HTTP both enforce the restored server role.
     await page.goto(role === 'customer' ? '/operator/desk' : '/my-queue');
     await expect(page.getByRole('heading', { name: 'Access denied' })).toBeVisible();
     const forbidden = await page.request.get(role === 'customer' ? '/api/v1/operator/queues' : '/api/v1/customer/entries/latest');
     expect(forbidden.status()).toBe(403);
+    const account = page.getByRole('button', { name: /^Account:/ });
+    await expect(page.getByRole('link', { name: /Nai Cha Restaurant Queue/ })).toHaveAttribute('href', path);
+    await account.click();
+    await page.getByRole('link', { name: 'Home', exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`${path}$`));
+    await account.click();
     await page.getByRole('button', { name: 'Log out' }).click();
     await expect(page).toHaveURL(/\/login$/);
     expect((await page.request.get('/api/v1/auth/me')).status()).toBe(401);

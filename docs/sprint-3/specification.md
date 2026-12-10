@@ -1,6 +1,6 @@
 # Sprint 3 engineering specification
 
-**Revision 0.3 — 10 December 2026, Asia/Bangkok. Issue #23 implemented and verified locally. Independent acceptance and production verification are pending. Issues #24, #25, #77 and #78 remain planned.**
+**Revision 0.3 — 10 December 2026, Asia/Bangkok. Issues #23 and #24 are implemented and locally verified. Independent acceptance and production verification are pending. Issues #25, #77 and #78 remain planned.**
 
 [Specification](specification.md) · [API](api-spec.md) · [UI](ui-spec.md) · [Test specification](tests.md) · [Acceptance coverage](acceptance-coverage.md) · [Traceability](requirements-traceability.md) · [Plan](sprint-plan.md) · [Remaining work](remaining-work.md)
 
@@ -89,7 +89,7 @@ flowchart LR
 
 New account writes strictly allowlist fields. Display name: trim, 1–100 Unicode code points, single line without control characters. Email: trim/lowercase, existing email syntax and 254-character limit, database uniqueness remains final. Retain unique emails even after soft deletion; no email reuse or automatic restoration through signup. Preflight existing email case collisions before any backfill; stop for explicit resolution rather than merge users.
 
-New passwords for signup, Manager creation and password change: 15–256 Unicode code points, no trim or silent normalization, permit spaces/Unicode, reject a mismatch with confirmation; change requires a different password. Existing passwords remain valid for login and current-password verification (existing 256 UTF-16-code-unit request limit). To preserve that login contract, also reject new passwords exceeding 256 UTF-16 code units. The new minimum applies only when setting a password, never retrospectively to existing seeded logins. Store Argon2id only; no password/confirmation/hash/token in DTOs, audit JSON, logs or captured evidence.
+New passwords for signup, Manager creation and password change: 15–256 Unicode code points, no trim or silent normalization, permit spaces/Unicode, reject CR (U+000D) and LF (U+000A) in newly set passwords, reject a mismatch with confirmation; change requires a different password. Existing passwords remain valid for login and current-password verification (existing 256 UTF-16-code-unit request limit). To preserve that login contract, also reject new passwords exceeding 256 UTF-16 code units. The new minimum applies only when setting a password, never retrospectively to existing seeded logins. Store Argon2id only; no password/confirmation/hash/token in DTOs, audit JSON, logs or captured evidence.
 
 ### Additive migration proposal
 
@@ -148,6 +148,8 @@ Public `/register` collects displayName/email/password/confirmPassword. POST cre
 Rate limit signup to five attempts per trusted source IP per fixed 15-minute UTC window across all instances, including validation/duplicate attempts after valid origin/content checks. Over limit returns 429 and Retry-After seconds; database limiter failure fails closed with safe 503. Use trusted proxy configuration only, never arbitrary forwarded headers; hash keys with an environment secret. Cleanup expires buckets after 24 hours. No public email lookup endpoint. Password hash work starts only after limiter/input validation. Signup is not a Manager action and does not create AccountActivity.
 
 ## 7. F-16 — Own profile and password (S3-FR-02; #24)
+
+Migration 0005 adds the stored MANAGER role for existing authenticated self-service contracts. A provisioned Manager lands on their own profile until #77 adds the Manager landing page and controlled provisioning. Queue permissions remain restricted to the existing Customer and Operator roles. [Issue #24 verification](issue-24-verification.md)
 
 All three roles use `/account/profile`. GET returns own id, displayName, email, role and accountVersion. PATCH accepts displayName/expectedVersion only. Successful display-name save updates the header identity immediately and refetches `/auth/me`; no role/email/status changes. Profile page GET includes email without expanding the existing `/auth/me` identity shape.
 

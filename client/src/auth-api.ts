@@ -2,8 +2,9 @@ import { HttpError, requestData } from './api-client';
 export interface User {
   id: string;
   displayName: string;
-  role: 'CUSTOMER' | 'OPERATOR';
+  role: 'CUSTOMER' | 'OPERATOR' | 'MANAGER';
 }
+export const roleLabel: Record<User['role'], string> = { CUSTOMER: 'Customer', OPERATOR: 'Operator', MANAGER: 'Manager' };
 export class AuthError extends Error {
   constructor(public status: number, public fields: Record<string, string> = {}) {
     super(status === 401 ? 'Invalid email or password.' : 'Unable to connect. Please try again.');
@@ -18,6 +19,7 @@ export function home(user: User) {
   switch (user.role) {
     case 'CUSTOMER': return '/queues';
     case 'OPERATOR': return '/operator/desk';
+    case 'MANAGER': return '/account/profile';
     default: return '/login';
   }
 }
@@ -27,7 +29,7 @@ export const isUnauthenticated = (error: unknown) => error instanceof AuthError 
 /** Navigation follows the server-authenticated identity; backend guards remain authoritative. */
 export const isPublicBoard = (path: string) => /^\/board(?:\/[^/]+)?\/?$/.test(path);
 export function routeAccess(user: User, path: string): 'allowed' | 'forbidden' | 'missing' {
-  if (isPublicBoard(path)) return 'allowed';
+  if (isPublicBoard(path) || path === '/account/profile') return 'allowed';
   if (path === '/queues' || path === '/my-queue') return user.role === 'CUSTOMER' ? 'allowed' : 'forbidden';
   if (path === '/operator' || path.startsWith('/operator/')) return user.role === 'OPERATOR' ? 'allowed' : 'forbidden';
   return 'missing';

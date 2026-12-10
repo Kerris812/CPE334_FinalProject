@@ -1,0 +1,20 @@
+
+ RUN  v5.1.0 /private/tmp/issue24-verification/candidate.DxP9fK
+
+ ✓ client/tests/ui/sprint3-profile.test.tsx > S3-ACC-TEST-08 CUSTOMER has profile navigation and read-only identity fields 83ms
+ ✓ client/tests/ui/sprint3-profile.test.tsx > S3-ACC-TEST-08 OPERATOR has profile navigation and read-only identity fields 19ms
+ ✓ client/tests/ui/sprint3-profile.test.tsx > S3-ACC-TEST-08 MANAGER has profile navigation and read-only identity fields 17ms
+ ✓ client/tests/ui/sprint3-profile.test.tsx > S3-ACC-TEST-09 saves only name and version and refreshes the header 42ms
+ ✓ client/tests/ui/sprint3-profile.test.tsx > S3-ACC-TEST-10 retains an unsaved draft after a committed edit elsewhere 43ms
+ ✓ client/tests/ui/sprint3-profile.test.tsx > S3-ACC-TEST-11 rejects pasted line breaks in new passwords without applying the paste 15ms
+ ✓ client/tests/ui/sprint3-profile.test.tsx > Issue #23 registration rejects pasted CR/LF before the browser can strip it 7ms
+ ✓ client/tests/ui/sprint3-profile.test.tsx > S3-ACC-TEST-12 changes password once, clears private UI and requires fresh sign-in 20ms
+ ✓ client/tests/ui/sprint3-profile.test.tsx > S3-ACC-TEST-14 gives safe feedback for 422 and clears all secrets 30ms
+ ✓ client/tests/ui/sprint3-profile.test.tsx > S3-ACC-TEST-14 gives safe feedback for 429 and clears all secrets 30ms
+ ✓ client/tests/ui/sprint3-profile.test.tsx > S3-ACC-TEST-14 gives safe feedback for 503 and clears all secrets 26ms
+ ✓ client/tests/ui/sprint3-profile.test.tsx > S3-ACC-TEST-14 checks session once after an uncertain response without replay 25ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  21:34:51
+   Duration  694ms (tests 55%, environment 24%, transform 13%, import 8%)

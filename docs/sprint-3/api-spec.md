@@ -1,6 +1,8 @@
 # Sprint 3 API specification
 
-**Revision 0.3 — 10 December 2026, Asia/Bangkok. Issues #23, #24 and #25 are implemented and locally verified. Independent acceptance and production verification are pending. Issues #77 and #78 remain planned.**
+**Revision 0.3 — 10 December 2026, Asia/Bangkok. Issues #23, #24 and #25 are implemented and locally verified. Independent acceptance and production verification are pending. Issue #77 is implemented and locally verified; Issue #78 activity browsing remains planned.**
+
+> Issue #77 implementation: protected Manager account administration and transactional audit storage are locally verified on `feature/26-manager-role`. Activity-log browsing remains #78; independent acceptance and deployment are pending. See [Issue #77 verification](issue-77-verification.md).
 
 [Specification](specification.md) · [API](api-spec.md) · [UI](ui-spec.md) · [Test specification](tests.md) · [Acceptance coverage](acceptance-coverage.md) · [Traceability](requirements-traceability.md) · [Plan](sprint-plan.md) · [Remaining work](remaining-work.md)
 
@@ -50,6 +52,7 @@ Paths below are relative to `/api/v1`.
 | PATCH /account/profile | Any of three active roles | `{displayName,expectedVersion}` | 200 `{data:{profile:Profile,changed:boolean}}` |
 | POST /account/password | Any of three active roles + limiter | `{currentPassword,newPassword,confirmPassword}` | 204, revoke all caller sessions, clear cookie |
 | GET /customer/history | CUSTOMER | Optional status/fromDate/toDate/limit/cursor | 200 `{data:{asOf,filters:{...DateFilters,status:null/enum},items:HistoryItem[],page:Page}}` |
+| GET /manager/queues | MANAGER | No query | 200 `{data:[{id,code,name}]}`; existing R/S choices for explicit initial assignments only |
 | GET /manager/users | MANAGER | Optional q/role/status/limit/cursor | 200 `{data:{asOf,filters:{q:null/string,role:null/enum,status:"NON_DELETED"/enum},items:ManagedUser[],page:Page}}` |
 | POST /manager/users | MANAGER | `{displayName,email,role,password,confirmPassword,queueIds?}` | 201 `{data:ManagedUser}` |
 | GET /manager/users/:userId | MANAGER | UUID target; no query | 200 `{data:ManagedUser}` |
@@ -117,4 +120,4 @@ Origin: <configured web origin>
 
 ## Privacy and compatibility checks
 
-Profile/history always derive the user from session. Manager filters never bypass role gates. No private account DTO is reused in public-board projection. The existing `/auth/me` identity fields remain exact, with MANAGER added only as a permitted role value. No existing login password minimum is imposed. Every new route, error, date/cursor boundary and credential/session race is mapped in the [test specification](tests.md). Registration API execution and remaining review findings are recorded in [Issue #23 verification](issue-23-verification.md). The profile and password endpoints are covered by [Issue #24 verification](issue-24-verification.md). The customer history endpoint passed local verification. Manager administration and activity endpoints remain planned. [Issue #25 verification](issue-25-verification.md)
+Profile/history always derive the user from session. Manager filters never bypass role gates. No private account DTO is reused in public-board projection. The existing `/auth/me` identity fields remain exact, with MANAGER added only as a permitted role value. No existing login password minimum is imposed. Every new route, error, date/cursor boundary and credential/session race is mapped in the [test specification](tests.md). Registration API execution and remaining review findings are recorded in [Issue #23 verification](issue-23-verification.md). The profile and password endpoints are covered by [Issue #24 verification](issue-24-verification.md). The customer history endpoint passed local verification. Manager administration endpoints are implemented under #77; activity browsing remains planned under #78. [Issue #77 verification](issue-77-verification.md) [Issue #25 verification](issue-25-verification.md)

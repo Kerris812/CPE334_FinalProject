@@ -38,6 +38,9 @@ model User {
   entries QueueEntry[]
   events QueueEvent[]
   assignments OperatorQueueAssignment[]
+  accountActions AccountActivity[] @relation("AccountActor")
+  accountHistory AccountActivity[] @relation("AccountTarget")
+  @@index([role, isActive, createdAt, id])
   @@map("users")
 }
 model AccountRateBucket {
@@ -132,4 +135,31 @@ model QueueEvent {
   @@index([entryId, occurredAt])
   @@index([actorId])
   @@map("queue_events")
+}
+
+enum AccountAction {
+  ACCOUNT_CREATED
+  PROFILE_UPDATED
+  ACCOUNT_ACTIVATED
+  ACCOUNT_DEACTIVATED
+  ACCOUNT_DELETED
+}
+model AccountActivity {
+  id String @id @default(uuid()) @db.Uuid
+  actorId String @map("actor_id") @db.Uuid
+  targetUserId String @map("target_user_id") @db.Uuid
+  actorDisplayName String @map("actor_display_name") @db.VarChar(100)
+  actorEmail String @map("actor_email") @db.VarChar(254)
+  targetDisplayName String @map("target_display_name") @db.VarChar(100)
+  targetEmail String @map("target_email") @db.VarChar(254)
+  action AccountAction
+  occurredAt DateTime @default(now()) @map("occurred_at") @db.Timestamptz(6)
+  before Json
+  after Json
+  actor User @relation("AccountActor", fields: [actorId], references: [id], onDelete: Restrict)
+  target User @relation("AccountTarget", fields: [targetUserId], references: [id], onDelete: Restrict)
+  @@index([occurredAt, id])
+  @@index([actorId, occurredAt, id])
+  @@index([targetUserId, occurredAt, id])
+  @@map("account_activities")
 }

@@ -1,0 +1,99 @@
+{
+  "base_commit": "c3abff5df1c0a71e388e74df9b3ead106b4b939d",
+  "branch": "feature/26-manager-role",
+  "uncommitted_working_tree": true,
+  "files": [
+    {
+      "path": "client/src/App.tsx",
+      "sha256": "be68d93b76e9224ec2a80615a698a6344ba49b718ac6edab6d401ed6a50fae73"
+    },
+    {
+      "path": "client/src/AppHeader.tsx",
+      "sha256": "153edb92ad4d77bb8c65d6d7221642e6202be890ee2268679510ded00d94101a"
+    },
+    {
+      "path": "client/src/ManagerUsers.tsx",
+      "sha256": "d2e39b0805fc515d59293d630eaa0b10492a1b12ef2c2bcd9dc16e707bc62809"
+    },
+    {
+      "path": "client/src/api-client.ts",
+      "sha256": "98c68d59c334c79a77064e7cac47044438579ce440e0a564e6f67302284b3b7f"
+    },
+    {
+      "path": "client/src/auth-api.ts",
+      "sha256": "f772c82600d7f36270907e4b66c6efaa5c66108d91b7511794a39d314200cac1"
+    },
+    {
+      "path": "client/src/style.css",
+      "sha256": "585d1a69d50872c907273dc0952df0db04074c003fc61d3869306b9b9fe510e9"
+    },
+    {
+      "path": "client/src/styles/manager.css",
+      "sha256": "562868fc630aba58cf6a71f44c25c0e92124ade6972b49efe88d6720f2c62cb2"
+    },
+    {
+      "path": "client/tests/e2e/sprint3-manager.spec.ts",
+      "sha256": "066760457a4692cb90eb58c0c0d1be6872ebdd8038f1c76db8b9e86344b7e2e5"
+    },
+    {
+      "path": "client/tests/e2e/sprint3-profile.spec.ts",
+      "sha256": "7d86e01b76dac5b9efecdf97e189760646a96f5eb4e3fad526301ac3f26cc7c7"
+    },
+    {
+      "path": "client/tests/ui/sprint3-manager.test.tsx",
+      "sha256": "7862d80ee520394ba511a3569010d1aa73edd9bd8751b4e80777416900f7d333"
+    },
+    {
+      "path": "client/tests/ui/sprint3-profile.test.tsx",
+      "sha256": "a9a4ee1c811224fc117e4009f0b00133ab6d374ec4968a021925e27780e4e905"
+    },
+    {
+      "path": "server/.env.example",
+      "sha256": "b18762e26d1193a94b1a6e8f4a20759e3c7716c88d0b8b676d56456366a28c22"
+    },
+    {
+      "path": "server/package.json",
+      "sha256": "20b16b9962d06384fbd77b976efa5f45a210f9f393a682487de7e685d8bc217b"
+    },
+    {
+      "path": "server/prisma/migrations/0006_manager_account_activity/migration.sql",
+      "sha256": "a80f64b2b4750012828056bf26b6416044a26a91985cdfaa95981e1eeb5a27d8"
+    },
+    {
+      "path": "server/prisma/schema.prisma",
+      "sha256": "5960a924da4661f857d0fa1f55e1d8f289e52e513888f89a46dedfb982007f2a"
+    },
+    {
+      "path": "server/scripts/create-manager.ts",
+      "sha256": "087ab5e0a34b3a5456e7d90f64dff291bc62315b5c9d42f0452f48b1f432ac24"
+    },
+    {
+      "path": "server/src/app.ts",
+      "sha256": "8baf1a7313490fdc13a1fbbf016da8003c1915803ec76bfa1eb603a36367dc15"
+    },
+    {
+      "path": "server/src/manager/bootstrap.ts",
+      "sha256": "425abfa2fc52e2c6c8f170acd84f2f158348037f1862db898464451b07864e10"
+    },
+    {
+      "path": "server/src/manager/input.ts",
+      "sha256": "08b549ebff17e1964d2911a0bdc7acfab4bc45a6af64ee71802ec791f65aec8d"
+    },
+    {
+      "path": "server/src/manager/routes.ts",
+      "sha256": "53f22c83a8077639773728a574845bcce83d0aa43532c1ca57270906613fe622"
+    },
+    {
+      "path": "server/src/manager/service.ts",
+      "sha256": "ebe29bc0f2af0618b5aed9979bae1fe430d2d2663d88a1e4ac75838b796f06e8"
+    },
+    {
+      "path": "server/tests/api/sprint3-manager.test.ts",
+      "sha256": "305ab481954ec2f3bd78260495df2f87af83823c6a94b187370dfad1a31cb207"
+    },
+    {
+      "path": "server/tests/database/sprint3-manager-migration.test.ts",
+      "sha256": "27b269074d29d4f7fa238ba1f551fc9100b8eb8c3896e33c8195db53968fc4b4"
+    }
+  ]
+}

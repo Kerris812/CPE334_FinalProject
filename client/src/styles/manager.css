@@ -1,0 +1,19 @@
+/* Account administration reuses the existing visual tokens and UI components. */
+.manager-page { max-width: 60rem; margin-inline: auto; min-width: 0; }
+.manager-page :is(h2,h3,h4,dt) { color: var(--burgundy-900); }
+.manager-fields, .manager-details { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap: .75rem; }
+.manager-fields label, .manager-dialog label:not(.manager-checkbox) { display: block; margin-block: .5rem .25rem; font-weight: 600; }
+.manager-fields :is(input,select), .manager-dialog :is(input:not([type=checkbox]),select) { width: 100%; min-width: 0; min-height: 44px; }
+.manager-page :is(input,select):focus, .manager-dialog :is(input,select):focus { outline: 2px solid var(--burgundy-700); outline-offset: 2px; }
+.manager-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-block: .75rem; }
+.manager-results-header { justify-content: space-between; }
+.manager-results-header h3 { margin: 0; }
+.manager-accounts { list-style: none; padding: 0; display: grid; gap: .75rem; }
+.manager-details { margin-block: 0 .75rem; }
+.manager-details dd { margin: 0; overflow-wrap: anywhere; }
+.manager-dialog { width: min(36rem,calc(100% - 2rem)); max-height: calc(100dvh - 2rem); overflow-y: auto; }
+.manager-dialog form { min-width: 0; }
+.manager-target { overflow-wrap: anywhere; }
+.manager-checkbox { display: flex; align-items: center; gap: .75rem; min-height: 44px; }
+.manager-checkbox input { width: 1.25rem; height: 1.25rem; }
+.manager-dialog fieldset { min-width: 0; border: 1px solid var(--burgundy-100); border-radius: 8px; margin-block: .75rem; }

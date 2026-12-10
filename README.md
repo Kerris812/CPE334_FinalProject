@@ -82,6 +82,25 @@ Seed preserves existing credentials and operational history. Changing an environ
 
 Fresh setup creates OPEN queues R/S, their dedicated counters and all four operator assignments. Existing queue numbers and history are preserved.
 
+### Provisioning a Manager
+
+Issue #77 adds account administration at `/manager/users`. Apply the latest additive migration and regenerate the Prisma client:
+
+```bash
+npm --prefix server run db:generate
+npm --prefix server run db:migrate
+```
+
+Set `MANAGER_EMAIL`, `MANAGER_DISPLAY_NAME` and `MANAGER_PASSWORD` in your ignored `server/.env`. Use an initial password of at least 15 characters within the existing 256-character sign-in limit. Then run:
+
+```bash
+npm --prefix server run account:create-manager
+```
+
+This controlled command creates a Manager without changing the existing demo users, queue assignments or service history. Rerunning it preserves an existing Manager's credentials and status; an email belonging to another role is rejected. Ordinary seed and public registration do not create Managers. Remove the initial setup password from local configuration after provisioning if it is no longer needed.
+
+Managers can search/filter/page Customer and Operator accounts, create accounts, edit names/emails, activate/deactivate and soft-delete. New Operators receive explicit R/S assignments. Manager access does not grant queue-operation permissions. Deactivation, deletion and email changes revoke sessions; Customers with active queue entries cannot be deactivated or deleted. Successful Manager changes and their audit snapshots commit together. The separate activity-log browsing feature remains Issue #78.
+
 ### Starting the Server and Client
 
 Run in separate terminals:

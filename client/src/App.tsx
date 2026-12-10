@@ -5,6 +5,7 @@ import { bindPrivateAccount, sessionChangeKey } from './api-client';
 import { OperatorDesk } from './OperatorDesk';
 import { Register } from './Register';
 import { Profile } from './Profile';
+import { ManagerUsers } from './ManagerUsers';
 import { AppHeader } from './AppHeader';
 import { CustomerHistory } from './CustomerHistory';
 import { CustomerQueues } from './CustomerQueues';
@@ -232,6 +233,7 @@ export function App() {
       {access === 'forbidden' ? <Card title="Access denied"><p>You do not have permission to view this page.</p><a className="ui-ghost-link" href={home(user)}>Back to your account</a></Card> : access === 'missing' ? <Card title="Page not found"><a className="ui-ghost-link" href={home(user)}>Back to your account</a></Card> : path === '/account/profile' ? <Profile key={user.id} user={user}
         onIdentity={identity => setUser(current => current?.id === identity.id ? identity : current)}
         onSignIn={signedOut} retryAt={passwordRetryAt} onRateLimit={setPasswordRetryAt} />
+        : path === '/manager/users' ? <ManagerUsers key={user.id} onUnauthenticated={revalidateSession} />
         : path === '/customer/history' ? <CustomerHistory key={user.id} onUnauthenticated={revalidateSession} />
         : user.role === 'CUSTOMER' ? <CustomerQueues key={path} myQueue={path === '/my-queue'} onUnauthenticated={signedOut} /> : user.role === 'OPERATOR' ? <OperatorDesk onUnauthenticated={signedOut} /> : null}
     </> : path === '/register'

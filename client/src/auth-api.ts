@@ -19,7 +19,7 @@ export function home(user: User) {
   switch (user.role) {
     case 'CUSTOMER': return '/queues';
     case 'OPERATOR': return '/operator/desk';
-    case 'MANAGER': return '/account/profile';
+    case 'MANAGER': return '/manager/users';
     default: return '/login';
   }
 }
@@ -32,5 +32,6 @@ export function routeAccess(user: User, path: string): 'allowed' | 'forbidden' |
   if (isPublicBoard(path) || path === '/account/profile') return 'allowed';
   if (path === '/queues' || path === '/my-queue' || path === '/customer/history') return user.role === 'CUSTOMER' ? 'allowed' : 'forbidden';
   if (path === '/operator' || path.startsWith('/operator/')) return user.role === 'OPERATOR' ? 'allowed' : 'forbidden';
+  if (path === '/manager/users') return user.role === 'MANAGER' ? 'allowed' : 'forbidden';
   return 'missing';
 }

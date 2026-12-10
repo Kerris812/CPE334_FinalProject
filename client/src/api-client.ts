@@ -20,8 +20,8 @@ function signalSessionChange() {
   }
 }
 
-export async function requestData<T>(path: string, body?: unknown, { signal, expectedStatus, method }: { signal?: AbortSignal; expectedStatus?: number; method?: 'PATCH' } = {}): Promise<T | null> {
-  const privatePath = /^\/(?:account|customer|operator|queues)(?:[/?]|$)/.test(path) || path === '/auth/logout';
+export async function requestData<T>(path: string, body?: unknown, { signal, expectedStatus, method }: { signal?: AbortSignal; expectedStatus?: number; method?: 'PATCH' | 'DELETE' } = {}): Promise<T | null> {
+  const privatePath = /^\/(?:account|customer|operator|queues|manager)(?:[/?]|$)/.test(path) || path === '/auth/logout';
   const account = privatePath ? privateAccount : undefined;
   const assertCurrent = () => {
     if (account && (!account.id || account !== privateAccount)) {

@@ -6,6 +6,8 @@ import { OperatorDesk } from './OperatorDesk';
 import { Register } from './Register';
 import { Profile } from './Profile';
 import { ManagerUsers } from './ManagerUsers';
+import { ManagerActivity } from './ManagerActivity';
+import { ManagerIcon } from './components/ManagerIcon';
 import { AppHeader } from './AppHeader';
 import { CustomerHistory } from './CustomerHistory';
 import { CustomerQueues } from './CustomerQueues';
@@ -220,12 +222,18 @@ export function App() {
   }
   const signInScreen = !publicBoard && !user && !loading && !restoreError;
   const customerStatusPage = !publicBoard && user?.role === 'CUSTOMER' && path === '/my-queue';
-  const boardNavigation = <nav aria-label="Public display"><a className="board-link" href="/board" onClick={openBoard}>View public board</a></nav>;
+  const managerPage = !publicBoard && user?.role === 'MANAGER' && path.startsWith('/manager/');
+  const boardNavigation = <nav className="workspace-navigation" aria-label={managerPage ? 'Manager navigation' : 'Public display'}>
+    <a className="workspace-board-link" href="/board" onClick={openBoard}><ManagerIcon name="board" />Public board<ManagerIcon name="external" /></a>
+    {managerPage ? <a href={path === '/manager/activity' ? '/manager/users' : '/manager/activity'}>{path === '/manager/activity' ? 'Back to Accounts' : <><ManagerIcon name="history" />Activity log</>}</a>
+      : user && path === '/account/profile' && user.role !== 'MANAGER' && <a className="ui-ghost-link" href={home(user)}>Back to home</a>}
+  </nav>;
+
   const backButton = <Button variant="ghost" type="button" className="secondary board-back" onClick={backFromBoard} disabled={loading}>
       <BackLink>Back</BackLink>
     </Button>;
   const variant = publicBoard ? 'public' : customerStatusPage ? 'customer-status' : user?.role === 'CUSTOMER' ? 'customer' : user?.role === 'OPERATOR' ? 'operator' : signInScreen ? 'login' : 'default';
-  return <AppShell variant={variant} className={publicBoard ? 'public-display-page' : customerStatusPage ? 'customer-status-page' : signInScreen ? 'auth-shell' : user && path === '/account/profile' ? 'profile-content' : undefined} header={<AppHeader user={user} publicPage={publicBoard} statusPage={customerStatusPage} path={path} loggingOut={loggingOut} onLogout={logout} />}>
+  return <AppShell variant={variant} className={publicBoard ? 'public-display-page' : customerStatusPage ? 'customer-status-page' : signInScreen ? 'auth-shell' : user && path === '/customer/history' ? 'history-content' : user && path === '/account/profile' ? 'profile-content' : managerPage ? 'manager-workspace' : undefined} header={<AppHeader user={user} publicPage={publicBoard} statusPage={customerStatusPage} path={path} loggingOut={loggingOut} onLogout={logout} />}>
     {!publicBoard && boardNavigation}
     {publicBoard ? <PublicQueueDisplay key={path} queueId={path.split('/')[2] || undefined} backButton={backButton} /> : loading ? <Card><p role="status">Restoring your session…</p></Card> : restoreError ? <ErrorState title="Unable to restore your session. Please try again." onRetry={revalidateSession} /> : user ? <>
       {logoutError && <InlineNotice>{logoutError}</InlineNotice>}
@@ -233,6 +241,7 @@ export function App() {
       {access === 'forbidden' ? <Card title="Access denied"><p>You do not have permission to view this page.</p><a className="ui-ghost-link" href={home(user)}>Back to your account</a></Card> : access === 'missing' ? <Card title="Page not found"><a className="ui-ghost-link" href={home(user)}>Back to your account</a></Card> : path === '/account/profile' ? <Profile key={user.id} user={user}
         onIdentity={identity => setUser(current => current?.id === identity.id ? identity : current)}
         onSignIn={signedOut} retryAt={passwordRetryAt} onRateLimit={setPasswordRetryAt} />
+        : path === '/manager/activity' ? <ManagerActivity key={user.id} userId={user.id} onUnauthenticated={revalidateSession} />
         : path === '/manager/users' ? <ManagerUsers key={user.id} onUnauthenticated={revalidateSession} />
         : path === '/customer/history' ? <CustomerHistory key={user.id} onUnauthenticated={revalidateSession} />
         : user.role === 'CUSTOMER' ? <CustomerQueues key={path} myQueue={path === '/my-queue'} onUnauthenticated={signedOut} /> : user.role === 'OPERATOR' ? <OperatorDesk onUnauthenticated={signedOut} /> : null}

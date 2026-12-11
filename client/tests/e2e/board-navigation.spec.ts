@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('public board Back is keyboard accessible and returns to the in-app source', async ({ page }) => {
   await page.goto('/login');
-  await page.getByRole('link', { name: 'View public board' }).click();
+  await page.getByRole('link', { name: 'Public board' }).click();
   await expect(page).toHaveURL(/\/board$/);
   const back = page.getByRole('button', { name: 'Back', exact: true });
   await expect(back).toBeEnabled();
@@ -29,7 +29,7 @@ for (const [role, fallback] of [['OPERATOR', '/operator/desk'], ['CUSTOMER', '/m
       for (const width of [360, 768, 1440]) {
         await page.setViewportSize({ width, height: 780 });
         const identity = (await page.locator('.customer-user-chip').boundingBox())!;
-        const boardLink = (await page.getByRole('link', { name: 'View public board' }).boundingBox())!;
+        const boardLink = (await page.getByRole('link', { name: 'Public board' }).boundingBox())!;
         const trigger = page.getByRole('button', { name: /^Account:/ });
         await expect(trigger).toHaveAttribute('aria-expanded', 'false');
         await expect(page.getByRole('button', { name: 'Log out' })).toHaveCount(0);
@@ -40,7 +40,7 @@ for (const [role, fallback] of [['OPERATOR', '/operator/desk'], ['CUSTOMER', '/m
         expect(logout.x + logout.width).toBeLessThanOrEqual(width);
         await expect(page.locator('.customer-user-role')).toHaveText('Customer');
         await expect(page.locator('h1')).toHaveText('My queue');
-        await expect(page.getByRole('link', { name: 'View public board' })).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+        await expect(page.getByRole('link', { name: 'Public board' })).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
         await expect(page.getByRole('button', { name: 'Log out' })).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
         await expect(page.getByText('Queue and service management', { exact: true })).toHaveCount(0);
         expect(logout.y).toBeGreaterThan(identity.y);

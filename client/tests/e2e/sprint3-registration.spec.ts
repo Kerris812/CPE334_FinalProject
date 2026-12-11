@@ -63,7 +63,7 @@ test('S3-ACC-TEST-06 registration keyboard, labels, contrast and targets at six 
 
   await page.setViewportSize({ width: 320, height: 900 });
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: 'View public board' })).toBeFocused();
+  await expect(page.getByRole('link', { name: 'Public board' })).toBeFocused();
   await page.keyboard.press('Tab');
   const name = card.getByLabel('Display name');
   await expect(name).toBeFocused();
@@ -76,7 +76,7 @@ test('S3-ACC-TEST-06 registration keyboard, labels, contrast and targets at six 
   await expect(name).toHaveAccessibleDescription(/display name/i);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath('register-validation-320.png'), fullPage: true, animations: 'disabled' });
-  await page.getByRole('link', { name: 'View public board' }).click();
+  await page.getByRole('link', { name: 'Public board' }).click();
   await expect(page).toHaveURL(/\/board$/);
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page).toHaveURL(/\/register$/);

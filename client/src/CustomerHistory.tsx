@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
 import { HttpError, requestData } from './api-client';
+import { ManagerIcon } from './components/ManagerIcon';
 import { Button, Card, EmptyState, ErrorState, FormField, PageHeader } from './components/ui';
 
 const labels = { COMPLETED: 'Completed', CANCELLED: 'Cancelled', NO_SHOW: 'No-show' };
@@ -8,6 +8,8 @@ const empty = { status: '', fromDate: '', toDate: '' };
 const dateFormat = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Asia/Bangkok', dateStyle: 'medium', timeStyle: 'short',
 });
+const visitDate = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', dateStyle: 'medium' });
+const visitTime = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', timeStyle: 'short' });
 const calendarFormat = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', dateStyle: 'short' });
 type Field = keyof typeof empty;
 type Errors = Partial<Record<Field, string>>;
@@ -114,27 +116,25 @@ export function CustomerHistory({ onUnauthenticated }: { onUnauthenticated: () =
     }
   }, [loading]);
 
-  function load(filters = query.filters, cursor = '') {
+  function load(filters = query.filters, cursor = '', focusResults = true) {
     version.current += 1;
-    moveFocus.current = true;
+    moveFocus.current = focusResults;
     const next = { filters, cursor };
     if (!sameView(query, next)) setSnapshot(null);
     setLoading(true);
     setFailure(null);
     setQuery(next);
   }
-  function apply(event: FormEvent) {
-    event.preventDefault();
-    const nextErrors = validation(draft);
+  function filter(next: typeof empty) {
+    setDraft(next);
+    const nextErrors = validation(next);
     setErrors(nextErrors);
-    const first = Object.keys(nextErrors)[0];
-    if (first) document.getElementById(`history-${first}`)?.focus();
-    else load(draft);
+    if (!Object.keys(nextErrors).length && !sameView(query, { filters: next, cursor: '' })) load(next, '', false);
   }
   function clear() {
     setDraft(empty);
     setErrors({});
-    load(empty);
+    load(empty, '', false);
   }
   if (failure === 'forbidden') return <Card title="Access denied">
     <p>You do not have permission to view this page.</p>
@@ -146,68 +146,64 @@ export function CustomerHistory({ onUnauthenticated }: { onUnauthenticated: () =
   const nextCursor = result?.page.nextCursor;
 
   return <div className="history-page">
-    <PageHeader id="history-title">My Queue History</PageHeader>
-    <p className="ui-card-description">Review your previous restaurant queue visits.</p>
-    <nav className="history-actions" aria-label="Customer queues">
+    <PageHeader id="history-title" action={<nav className="history-navigation" aria-label="Customer queues">
       <a className="ui-ghost-link" href="/my-queue">Back to My Queue</a>
       <a className="ui-ghost-link" href="/queues">Queues</a>
-    </nav>
-    <Card title="Filters" titleAs="h3">
-      <form noValidate onSubmit={apply}>
-        <p id="history-date-hint">Outcome date — Bangkok time. Leave both dates blank to see all history.</p>
+    </nav>}>My Queue History</PageHeader>
+    <Card className="history-filter-panel" aria-label="Filter history">
+      <form noValidate onSubmit={event => event.preventDefault()}>
+        <p id="history-date-hint" className="accounts-sr-only">Outcome date — Bangkok time. Leave both dates blank to see all history.</p>
         <div className="history-fields">
           <div><FormField id="history-status" label="Status" error={errors.status}>
-            <select id="history-status" value={draft.status} onChange={event => {
-              setDraft({ ...draft, status: event.target.value });
-              setErrors(previous => ({ ...previous, status: undefined }));
-            }} aria-invalid={Boolean(errors.status)} aria-describedby={errors.status ? 'history-status-error' : undefined}>
+            <select id="history-status" value={draft.status} onChange={event => filter({ ...draft, status: event.target.value })} aria-invalid={Boolean(errors.status)} aria-describedby={errors.status ? 'history-status-error' : undefined}>
               <option value="">All outcomes</option>
               {Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
           </FormField></div>
           {(['fromDate', 'toDate'] as const).map(field => <div key={field}>
             <FormField id={`history-${field}`} label={field === 'fromDate' ? 'From date' : 'To date'} error={errors[field]}>
-              <input id={`history-${field}`} type="date" value={draft[field]} onChange={event => {
-                setDraft({ ...draft, [field]: event.target.value });
-                setErrors({});
-              }} aria-invalid={Boolean(errors[field])} aria-describedby={errors[field] ? `history-date-hint history-${field}-error` : 'history-date-hint'} />
+              <input id={`history-${field}`} type="date" value={draft[field]} onChange={event => filter({ ...draft, [field]: event.target.value })} aria-invalid={Boolean(errors[field])} aria-describedby={errors[field] ? `history-date-hint history-${field}-error` : 'history-date-hint'} />
             </FormField>
           </div>)}
         </div>
         <div className="history-actions">
-          <Button type="submit">Apply filters</Button>
-          <Button type="button" variant="secondary" onClick={clear}>Clear filters</Button>
+          <Button type="button" variant="ghost" aria-label="Clear filters" onClick={clear}>Reset</Button>
         </div>
       </form>
     </Card>
     <section aria-labelledby="history-results">
       <div className="history-actions history-results-heading">
         <h3 id="history-results" ref={resultsHeading} tabIndex={-1}>Previous visits</h3>
-        <Button variant="secondary" onClick={() => load()}>Refresh latest</Button>
+        <div className="history-results-tools">
+          {result && <p className="history-updated">Updated <time dateTime={result.asOf}>{dateFormat.format(new Date(result.asOf))}</time> (Bangkok time)</p>}
+          <Button className="history-main-action" variant="secondary" onClick={() => load()}><ManagerIcon name="refresh" />Refresh latest</Button>
+        </div>
       </div>
-      <p>Times are shown in Bangkok. Refresh latest to see recently finished visits.</p>
-      {result && <p className="ui-card-description">Updated <time dateTime={result.asOf}>{dateFormat.format(new Date(result.asOf))}</time> (Bangkok time)</p>}
       {loading && <p role="status">{result ? 'Refreshing your history…' : 'Loading your history…'}</p>}
       {failure && <Card><ErrorState title="Unable to load history." helper={result ? 'Showing stale results from your last successful update.' : undefined}
         onRetry={() => load(query.filters, query.cursor)} /></Card>}
       {result && !result.items.length && <Card><EmptyState title={filtered ? 'No visits match these filters' : 'No previous queue visits yet'} /></Card>}
-      {!!result?.items.length && <ul className="history-visits" aria-label="History entries">
-        {result.items.map(visit => <li key={visit.id}><Card title={visit.displayNumber} titleAs="h4">
-          <div className="history-visit-summary">
-            <strong>{visit.queueName} ({visit.queueCode})</strong>
-            <span className="history-outcome">{labels[visit.status]}</span>
+      {!!result?.items.length && <div className="accounts-table-panel history-table-panel">
+        <table className="accounts-table history-table" aria-label="History entries" role="table">
+          <thead><tr role="row"><th scope="col">Queue number</th><th scope="col">Queue</th><th scope="col">Status</th><th scope="col">Party size</th><th scope="col">Joined</th><th scope="col">Outcome time</th></tr></thead>
+          <tbody>{result.items.map(visit => <tr key={visit.id} role="row">
+            <td className="history-number" data-label="Queue number"><h4>{visit.displayNumber}</h4></td>
+            <td data-label="Queue"><span className="history-queue-name">{visit.queueName}</span><span className="history-queue-code">Queue {visit.queueCode}</span></td>
+            <td data-label="Status"><span className={`history-outcome history-outcome--${visit.status.toLowerCase()}`}><span aria-hidden="true" />{labels[visit.status]}</span></td>
+            <td data-label="Party size">{visit.partySize}</td>
+            <td data-label="Joined"><time className="history-time" dateTime={visit.joinedAt}><span>{visitDate.format(new Date(visit.joinedAt))}</span>{' '}<span>{visitTime.format(new Date(visit.joinedAt))}</span></time></td>
+            <td data-label="Outcome time">{visit.terminalAt ? <time className="history-time" dateTime={visit.terminalAt}><span>{visitDate.format(new Date(visit.terminalAt))}</span>{' '}<span>{visitTime.format(new Date(visit.terminalAt))}</span></time> : <span className="accounts-muted">Not recorded</span>}</td>
+          </tr>)}</tbody>
+        </table>
+        <div className="accounts-table-footer"><p>Showing {result.items.length} {result.items.length === 1 ? 'visit' : 'visits'} on this page</p>
+          <div className="history-actions history-pagination">
+            {query.cursor && <Button variant="secondary" onClick={() => load()}>Back to first page</Button>}
+            {nextCursor && <Button variant="secondary" onClick={() => load(query.filters, nextCursor)}>Next page</Button>}
           </div>
-          <dl className="history-details">
-            <div><dt>Party size</dt><dd>{visit.partySize}</dd></div>
-            <div><dt>Joined</dt><dd><time dateTime={visit.joinedAt}>{dateFormat.format(new Date(visit.joinedAt))}</time></dd></div>
-            <div><dt>Outcome time</dt><dd>{visit.terminalAt ? <time dateTime={visit.terminalAt}>{dateFormat.format(new Date(visit.terminalAt))}</time> : 'Not recorded'}</dd></div>
-          </dl>
-        </Card></li>)}
-      </ul>}
-      <div className="history-actions">
-        {query.cursor && <Button variant="secondary" onClick={() => load()}>Back to first page</Button>}
-        {nextCursor && <Button variant="secondary" onClick={() => load(query.filters, nextCursor)}>Next page</Button>}
-      </div>
+        </div>
+      </div>}
+      {!result?.items.length && query.cursor && <div className="history-actions history-pagination"><Button variant="secondary" onClick={() => load()}>Back to first page</Button></div>}
+
     </section>
   </div>;
 }

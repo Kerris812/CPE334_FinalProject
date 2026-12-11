@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { displayNameMessage, validDisplayName } from './account-validation';
 import { HttpError, requestData } from './api-client';
-import { home, roleLabel, type User } from './auth-api';
+import { roleLabel, type User } from './auth-api';
 import { Button, Card, ErrorState, FormField } from './components/ui';
 import { AccountAvatar, AccountIcon } from './components/account-icons';
 import { PasswordChange } from './PasswordChange';
@@ -115,7 +115,6 @@ export function Profile({ user, onIdentity, onSignIn, retryAt, onRateLimit }: Pr
 
   return <div className="profile-page">
     <header className="profile-intro">
-      {user.role !== 'MANAGER' && <a href={home(user)} className="ui-ghost-link">Back to home</a>}
       <h2>My Profile</h2>
       <p>Manage your personal information and password.</p>
     </header>

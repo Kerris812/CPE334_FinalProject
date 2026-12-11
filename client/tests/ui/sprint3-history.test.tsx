@@ -28,7 +28,7 @@ test('TEST-22 shows Bangkok dates and missing outcome time, with keyboard-access
   const fetchMock = open('CUSTOMER', async path => path.includes('cursor=') ? listing([]) : listing([item], 'next'));
   await screen.findByText('R-0007');
   expect(screen.getByText('Not recorded')).toBeTruthy();
-  expect(screen.getByText(/2 Jan 2025.*06:00/)).toBeTruthy();
+  expect(screen.getByText('2 Jan 2025').closest('time')?.textContent).toContain('06:00');
   fireEvent.click(screen.getByRole('button', { name: /^Account:/ }));
   expect(screen.getByRole('link', { name: 'My History' }).getAttribute('aria-current')).toBe('page');
   fireEvent.click(button('Next page'));
@@ -48,11 +48,9 @@ test('TEST-22 rejects stale results, validates dates and retries an error delibe
   });
   await screen.findByText('Loading your history…');
   fireEvent.change(screen.getByLabelText('From date'), { target: { value: '2025-01-01' } });
-  fireEvent.click(button('Apply filters'));
   expect(await screen.findByText('Enter an end date.')).toBeTruthy();
   fireEvent.change(screen.getByLabelText('From date'), { target: { value: '' } });
   fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'COMPLETED' } });
-  fireEvent.click(button('Apply filters'));
   await screen.findByText('Unable to load history.');
   expect(fetchMock).toHaveBeenCalledTimes(3);
   fireEvent.click(button('Retry'));
@@ -156,4 +154,25 @@ test('a same-view stale result clears when refresh loses the session', async () 
   fireEvent.click(button('Retry'));
   await screen.findByRole('heading', { name: 'Sign in' });
   expect(screen.queryByText('R-0007')).toBeNull();
+});
+
+test('History filters apply automatically, retain input focus and wait for a valid date pair', async () => {
+  const fetchMock = open();
+  await screen.findByText('R-0007');
+  expect(screen.queryByRole('button', { name: 'Apply filters' })).toBeNull();
+  const status = screen.getByLabelText('Status');
+  status.focus();
+  fireEvent.change(status, { target: { value: 'COMPLETED' } });
+  await waitFor(() => expect(fetchMock.mock.calls.some(([path]) => path.includes('status=COMPLETED'))).toBe(true));
+  expect(document.activeElement).toBe(status);
+  const before = fetchMock.mock.calls.length;
+  const from = screen.getByLabelText('From date'); from.focus();
+  fireEvent.change(from, { target: { value: '2025-01-01' } });
+  expect(screen.getByText('Enter an end date.')).toBeTruthy();
+  expect(fetchMock.mock.calls).toHaveLength(before);
+  expect(document.activeElement).toBe(from);
+  fireEvent.change(screen.getByLabelText('To date'), { target: { value: '2025-01-02' } });
+  await waitFor(() => expect(fetchMock.mock.calls.some(([path]) => path.includes('fromDate=2025-01-01') && path.includes('toDate=2025-01-02'))).toBe(true));
+  fireEvent.click(button('Clear filters'));
+  await waitFor(() => expect(fetchMock.mock.calls.at(-1)?.[0]).toBe('/api/v1/customer/history'));
 });

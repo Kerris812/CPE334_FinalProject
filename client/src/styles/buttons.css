@@ -1,0 +1,40 @@
+/* Shared button variants for every role. Queue/auth screens retain their
+   established 44px touch targets; compact Manager controls use 40px. */
+.app-shell .ui-button, .termination-dialog .ui-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: var(--button-primary);
+  color: var(--button-text);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  box-shadow: none;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.app-shell .ui-button--primary:hover:not(:disabled), .termination-dialog .ui-button--primary:hover:not(:disabled) { background: var(--button-primary-hover); }
+.app-shell .ui-button--secondary, .termination-dialog .ui-button--secondary {
+  background: transparent;
+  color: var(--button-primary);
+  border-color: var(--control-border);
+}
+.app-shell .ui-button--ghost, .termination-dialog .ui-button--ghost { background: transparent; color: var(--button-primary); }
+.app-shell .ui-button--secondary:hover:not(:disabled), .termination-dialog .ui-button--secondary:hover:not(:disabled),
+.app-shell .ui-button--ghost:hover:not(:disabled), .termination-dialog .ui-button--ghost:hover:not(:disabled) { background: var(--button-hover); }
+.app-shell .ui-button:focus-visible, .termination-dialog .ui-button:focus-visible { outline: 2px solid var(--button-focus); outline-offset: 2px; }
+.app-shell .ui-button:disabled, .termination-dialog .ui-button:disabled { opacity: .5; cursor: not-allowed; }
+.app-shell .ui-button .ui-button-label, .termination-dialog .ui-button .ui-button-label { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0; text-align: center; }
+.ui-button .ui-spinner { left: var(--space-1); }
+.button-system .ui-button--secondary { border-color: var(--button-border); }
+.button-system .ui-button { height: 40px; min-height: 40px; padding: 0 18px; }
+.app-shell .ui-button--danger { color: var(--manager-danger); }
+@media (prefers-reduced-motion: reduce) { .ui-button { transition: none; } }

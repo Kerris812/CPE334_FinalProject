@@ -68,26 +68,25 @@ test('TEST-16/21/22 authenticated visits, privacy, filters, paging, fresh login 
     await expect(page.getByRole('link', { name: 'My History' })).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('heading', { name: 'My Queue History' })).toBeVisible();
-    const visits = page.getByRole('list', { name: 'History entries' });
-    await expect(visits.getByRole('listitem')).toHaveCount(3);
+    const visits = page.getByRole('table', { name: 'History entries' });
+    await expect(visits.locator('tbody > tr')).toHaveCount(3);
     for (const [entry, status] of [[completed, 'Completed'], [cancelled, 'Cancelled'], [noShow, 'No-show']]) {
-      await expect(visits.getByRole('listitem').filter({ hasText: entry.displayNumber }).getByText(status, { exact: true })).toBeVisible();
+      await expect(visits.locator('tbody > tr').filter({ hasText: entry.displayNumber }).getByText(status, { exact: true })).toBeVisible();
     }
     await expect(visits).not.toContainText(foreignEntry.displayNumber);
     await expect(visits).not.toContainText(active.displayNumber);
     await expect(visits).not.toContainText('Staff-only fixture reason');
-    const original = await visits.getByRole('listitem').allTextContents();
+    const original = await visits.locator('tbody > tr').allTextContents();
     await page.reload();
-    await expect(visits.getByRole('listitem')).toHaveText(original);
+    await expect(visits.locator('tbody > tr')).toHaveText(original);
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', dateStyle: 'short' }).format((await db.queueEntry.findUniqueOrThrow({ where: { id: cancelled.id } })).cancelledAt!);
     await page.getByLabel('Status').selectOption('CANCELLED');
     await page.getByLabel('From date').fill(today);
     await page.getByLabel('To date').fill(today);
-    await page.getByRole('button', { name: 'Apply filters' }).click();
-    await expect(visits.getByRole('listitem')).toHaveCount(1);
+    await expect(visits.locator('tbody > tr')).toHaveCount(1);
     await expect(visits).toContainText(cancelled.displayNumber);
     await page.getByRole('button', { name: 'Clear filters' }).click();
-    await expect(visits.getByRole('listitem')).toHaveCount(3);
+    await expect(visits.locator('tbody > tr')).toHaveCount(3);
     for (const width of [320, 360, 768, 1024, 1280, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -98,8 +97,7 @@ test('TEST-16/21/22 authenticated visits, privacy, filters, paging, fresh login 
       }
       const from = page.getByLabel('From date');
       await from.fill(today);
-      await page.getByRole('button', { name: 'Apply filters' }).click();
-      await expect(page.getByLabel('To date')).toBeFocused();
+        await expect(page.getByLabel('From date')).toBeFocused();
       await expect(page.getByLabel('To date')).toHaveAccessibleDescription(/Enter an end date/);
       // Date inputs expose segmented native focus. Move from the preceding
       // link to the status selector to check the page's keyboard outline.
@@ -141,7 +139,7 @@ test('TEST-16/21/22 authenticated visits, privacy, filters, paging, fresh login 
         if (result.focus !== null) expect(result.focus).toBeGreaterThanOrEqual(3);
       }
       await page.getByRole('button', { name: 'Clear filters' }).click();
-      await expect(visits.getByRole('listitem')).toHaveCount(3);
+      await expect(visits.locator('tbody > tr')).toHaveCount(3);
       await page.screenshot({ path: info.outputPath(`history-${width}.png`), fullPage: true, animations: 'disabled' });
     }
     await page.getByRole('link', { name: 'Back to My Queue' }).click();
@@ -151,7 +149,7 @@ test('TEST-16/21/22 authenticated visits, privacy, filters, paging, fresh login 
     await expect(page).toHaveURL(/\/login$/);
     await login();
     await page.goto('/customer/history');
-    await expect(visits.getByRole('listitem')).toHaveText(original);
+    await expect(visits.locator('tbody > tr')).toHaveText(original);
 
     const tiedDate = new Date('2025-01-01T00:00Z');
     for (let offset = 100; offset < 125; offset++) {
@@ -163,11 +161,11 @@ test('TEST-16/21/22 authenticated visits, privacy, filters, paging, fresh login 
     const first = await visits.getByRole('heading').allTextContents();
     expect(first).toHaveLength(25);
     await page.getByRole('button', { name: 'Next page' }).click();
-    await expect(visits.getByRole('listitem')).toHaveCount(3);
+    await expect(visits.locator('tbody > tr')).toHaveCount(3);
     const next = await visits.getByRole('heading').allTextContents();
     expect(new Set([...first, ...next]).size).toBe(28);
     await page.getByRole('button', { name: 'Back to first page' }).click();
-    await expect(visits.getByRole('listitem')).toHaveCount(25);
+    await expect(visits.locator('tbody > tr')).toHaveCount(25);
     expect(await visits.getByRole('heading').allTextContents()).toEqual(first);
   } finally {
     await operatorContext.close();

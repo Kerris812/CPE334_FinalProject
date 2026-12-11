@@ -1,0 +1,55 @@
+{
+  "base_commit": "71485ffacfb27a8b5d0a3c2f78d98aface805753",
+  "branch": "feature/27",
+  "uncommitted_working_tree": true,
+  "files": [
+    {
+      "path": "client/src/App.tsx",
+      "sha256": "4105447871379a4514ef8b23245a9f2a8ef8f9b2360d354bfe37d389719d75a6"
+    },
+    {
+      "path": "client/src/AppHeader.tsx",
+      "sha256": "2bdc4f6a78f6742f6348aeb99fdeef65665491795ef3f913e383c4fe7d9a675d"
+    },
+    {
+      "path": "client/src/ManagerActivity.tsx",
+      "sha256": "e2e44d1420f0cac3870f1342b5b46b5d1021913f5b72447412428a3e5942160b"
+    },
+    {
+      "path": "client/src/ManagerUsers.tsx",
+      "sha256": "9d296a55421c7a62a62ad3a4069d3af3a7ea222e06f62b76c07e95bc8d23badc"
+    },
+    {
+      "path": "client/src/auth-api.ts",
+      "sha256": "4d7e67a57db5c6fee8d9f9fefe13ac13bdd896d3648b0dd0422355fa7689c8c2"
+    },
+    {
+      "path": "client/src/styles/manager.css",
+      "sha256": "cd49dd1855275e9aa45222e9fec7b25f8e0fabefdbd49b112e646f98f6d5afe1"
+    },
+    {
+      "path": "client/tests/e2e/sprint3-activity.spec.ts",
+      "sha256": "f5fa42905089b399b83b7088785a1448bf19a62e899fba90d4c52c46cfeffb29"
+    },
+    {
+      "path": "client/tests/ui/sprint3-activity.test.tsx",
+      "sha256": "1bfe844e8ea292c61eff34a7ad4af3d7a50aa07bcbb430bb3462acec690d51ff"
+    },
+    {
+      "path": "server/src/manager/activity-filters.ts",
+      "sha256": "42c1741b1b9e60ad5d6b2549a67b306a762d98b3aebe4d49d00b136d7ec22d47"
+    },
+    {
+      "path": "server/src/manager/activity.ts",
+      "sha256": "510a83ddcbc5c737c51475b219c7eefc4cf88670b876593bd31365bae293beb1"
+    },
+    {
+      "path": "server/src/manager/routes.ts",
+      "sha256": "605a7ebb766d7e7dc1b851ff24fa276623ca81dcd8293e803b6ef176ff13d8ce"
+    },
+    {
+      "path": "server/tests/api/sprint3-activity.test.ts",
+      "sha256": "ef8a72aad28ead4007b2f23318601039fb10b1e14f1c8b7b8ab2d5ae886050bb"
+    }
+  ]
+}

@@ -16,6 +16,7 @@ function AccountDropdown({ user, loggingOut, onLogout, statusPage, path }: {
   const homeLink = useRef<HTMLAnchorElement>(null);
   const profile = useRef<HTMLAnchorElement>(null);
   const history = useRef<HTMLAnchorElement>(null);
+  const activity = useRef<HTMLAnchorElement>(null);
   const logout = useRef<HTMLButtonElement>(null);
   const panelId = useId();
 
@@ -37,7 +38,7 @@ function AccountDropdown({ user, loggingOut, onLogout, statusPage, path }: {
     }
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
-    const actions = [homeLink.current, profile.current, history.current, logout.current?.disabled ? null : logout.current]
+    const actions = [homeLink.current, profile.current, history.current, activity.current, logout.current?.disabled ? null : logout.current]
       .filter((action): action is HTMLAnchorElement | HTMLButtonElement => action !== null);
     const index = actions.findIndex(action => action === document.activeElement);
     const last = actions.length - 1;
@@ -63,6 +64,8 @@ function AccountDropdown({ user, loggingOut, onLogout, statusPage, path }: {
       <a ref={profile} href="/account/profile" aria-current={path === '/account/profile' ? 'page' : undefined} onClick={() => setOpen(false)}><AccountIcon name="profile" />My Profile</a>
       {user.role === 'CUSTOMER' && <a ref={history} href="/customer/history" aria-current={path === '/customer/history' ? 'page' : undefined}
         onClick={() => setOpen(false)}><AccountIcon name="history" />My History</a>}
+      {user.role === 'MANAGER' && <a ref={activity} href="/manager/activity" aria-current={path === '/manager/activity' ? 'page' : undefined}
+        onClick={() => setOpen(false)}><AccountIcon name="history" />Activity log</a>}
       <button ref={logout} type="button" onClick={onLogout} disabled={loggingOut} aria-busy={loggingOut}>
         <AccountIcon name="logout" />{loggingOut ? 'Logging out…' : 'Log out'}
       </button>
@@ -80,7 +83,7 @@ export function AppHeader({ user, loggingOut, onLogout, statusPage = false, publ
 }) {
   const Brand = user ? 'a' : 'div';
   const wordmark: ReactNode = statusPage ? <span className="customer-wordmark app-wordmark">Nai Cha Restaurant Queue</span> : <h1 className="app-wordmark">Nai Cha Restaurant Queue</h1>;
-  return <header className="app-header">
+  return <header className={`app-header${!publicPage && user?.role === 'MANAGER' && path.startsWith('/manager/') ? ' app-header--manager' : ''}`}>
     <div className="app-header-inner">
       <Brand className="app-brand" href={user ? home(user) : undefined}>
         <svg className="app-logo" aria-hidden="true" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="m24 2 19 11v22L24 46 5 35V13Z"/><path d="M15 13v9c0 5 8 5 8 0v-9m-4 0v23m14-23c-5 5-7 10-7 15h7m0-15v23"/></svg>

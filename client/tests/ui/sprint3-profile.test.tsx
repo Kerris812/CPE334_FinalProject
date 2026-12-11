@@ -57,7 +57,7 @@ test.each(['CUSTOMER', 'OPERATOR', 'MANAGER'])('S3-ACC-TEST-08 %s has profile na
   const link = screen.getByRole('link', { name: /^My Profile$/ });
   expect(link.getAttribute('href')).toBe('/account/profile');
   expect(link.getAttribute('aria-current')).toBe('page');
-  const destination = { CUSTOMER: '/queues', OPERATOR: '/operator/desk', MANAGER: '/account/profile' }[role];
+  const destination = { CUSTOMER: '/queues', OPERATOR: '/operator/desk', MANAGER: '/manager/users' }[role];
   const homeLink = screen.getByRole('link', { name: /^Home$/ });
   expect(homeLink.getAttribute('href')).toBe(destination);
   expect(homeLink.hasAttribute('aria-current')).toBe(false);

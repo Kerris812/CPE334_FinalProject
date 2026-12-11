@@ -4,6 +4,7 @@ import type { PrismaClient } from '@prisma/client';
 import { database } from './infrastructure/database.js';
 import { authentication } from './auth/auth.js';
 import { accountRoutes } from './auth/account.js';
+import { managerRoutes } from './manager/routes.js';
 import { requireRole, requireQueueAssignment, requireEntryAssignment, currentUser } from './authorization/guards.js';
 import { queueRoutes, customerEntryRoutes, publicBoardRoutes } from './queues/routes.js';
 import { readDashboard } from './operator/dashboard.js';
@@ -36,10 +37,11 @@ export function createApp(options: AppOptions = {}) {
   );
   app.use('/api/v1/auth', auth.router);
   // Shared session gate for private routers.
-  const privateNamespaces = ['/api/v1/queues', '/api/v1/customer', '/api/v1/operator', '/api/v1/account'];
+  const privateNamespaces = ['/api/v1/queues', '/api/v1/customer', '/api/v1/operator', '/api/v1/account', '/api/v1/manager'];
   // Identity and role take precedence over body parsing and mutation content checks.
   app.use(privateNamespaces, auth.protect);
   app.use('/api/v1/operator', requireRole('OPERATOR'));
+  app.use('/api/v1/manager', requireRole('MANAGER'));
   app.use('/api/v1/account', requireRole('CUSTOMER', 'OPERATOR', 'MANAGER'));
   app.use(['/api/v1/queues', '/api/v1/customer'], requireRole('CUSTOMER'));
   app.use(privateNamespaces, (req, res, next) => {
@@ -47,6 +49,7 @@ export function createApp(options: AppOptions = {}) {
     next();
   }, parseJson);
   app.use('/api/v1/account', accountRoutes(db, now, auth.clearSession));
+  app.use('/api/v1/manager', managerRoutes(db, now));
   app.use('/api/v1/queues', queueRoutes(db));
   app.use('/api/v1/customer/entries', customerEntryRoutes(db, now));
   app.get('/api/v1/customer/history', async (req, res) => {

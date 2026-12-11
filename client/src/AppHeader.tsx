@@ -58,7 +58,7 @@ function AccountDropdown({ user, loggingOut, onLogout, statusPage, path }: {
       <span className="account-chevron"><AccountIcon name="chevron" /></span>
     </button>
     <div className="account-dropdown" id={panelId} hidden={!open}>
-      <a ref={homeLink} href={home(user)} aria-current={path === home(user) && path !== '/account/profile' ? 'page' : undefined}
+      <a ref={homeLink} href={home(user)} aria-current={path === home(user) ? 'page' : undefined}
         onClick={() => setOpen(false)}><AccountIcon name="home" />Home</a>
       <a ref={profile} href="/account/profile" aria-current={path === '/account/profile' ? 'page' : undefined} onClick={() => setOpen(false)}><AccountIcon name="profile" />My Profile</a>
       {user.role === 'CUSTOMER' && <a ref={history} href="/customer/history" aria-current={path === '/customer/history' ? 'page' : undefined}

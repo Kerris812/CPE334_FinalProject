@@ -157,15 +157,16 @@ test('S3-ACC-TEST-09/12 updates the header and revokes both real browser session
   }
 });
 
-test('S3-ACC-TEST-08 a provisioned Manager lands on own profile and gets no queue access', async ({ page }) => {
+test('S3-ACC-TEST-08 a provisioned Manager lands on Accounts, keeps own profile access and gets no queue access', async ({ page }) => {
   const account = await actor('MANAGER');
   await signIn(page, account.user.email, account.password);
-  await expect(page).toHaveURL(/\/account\/profile$/);
+  await expect(page).toHaveURL(/\/manager\/users$/);
+  await page.goto('/account/profile');
   await expect(page.getByText(account.user.email, { exact: true })).toBeVisible();
   await page.getByRole('button', { name: /^Account:/ }).click();
   await expect(page.getByRole('link', { name: 'My Profile' })).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('href', '/account/profile');
-  await expect(page.getByRole('link', { name: /Nai Cha Restaurant Queue/ })).toHaveAttribute('href', '/account/profile');
+  await expect(page.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('href', '/manager/users');
+  await expect(page.getByRole('link', { name: /Nai Cha Restaurant Queue/ })).toHaveAttribute('href', '/manager/users');
   expect((await page.request.get('/api/v1/queues')).status()).toBe(403);
   expect((await page.request.get('/api/v1/operator/dashboard')).status()).toBe(403);
   await page.goto('/operator/desk');

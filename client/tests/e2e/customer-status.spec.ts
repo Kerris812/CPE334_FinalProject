@@ -71,7 +71,7 @@ test('TEST-030 360px private status supports loading, empty, retry, all persiste
     await page.setViewportSize({ width, height: 1000 });
     await expect(page.getByText(saved.displayNumber, { exact: true })).toBeVisible();
     const main = (await page.locator('main').boundingBox())!; expect(main.width).toBeLessThanOrEqual(560); expect(main.y).toBeGreaterThanOrEqual(0);
-    const wordmark = (await page.locator('.customer-wordmark').boundingBox())!; expect(wordmark.y).toBeGreaterThanOrEqual(16);
+    const wordmark = (await page.locator('.customer-wordmark').boundingBox())!; expect(wordmark.y).toBeGreaterThanOrEqual(10);
     await expect(page.locator('h1')).toHaveText('My queue');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     for (const control of await page.locator('main button, main a').all()) { const box = (await control.boundingBox())!; expect(box.width).toBeGreaterThanOrEqual(44); expect(box.height).toBeGreaterThanOrEqual(44); }

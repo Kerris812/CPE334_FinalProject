@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { readActivity } from './activity.js';
 import type { PrismaClient } from '@prisma/client';
 import { completeQuery } from '../http/query.js';
 import { invalid } from './input.js';
@@ -8,10 +9,13 @@ import { availableQueues, createManagedUser, listManagedUsers, mutateManagedUser
 export function managerRoutes(db: PrismaClient, now: () => Date) {
   const router = Router();
   router.use((req, _res, next) => {
-    if (req.path !== '/users' || req.method !== 'GET') {
+    if (!['/users', '/activity'].includes(req.path) || req.method !== 'GET') {
       if (Object.keys(completeQuery(req.originalUrl)).length) throw invalid({ form: 'This route does not accept query parameters.' });
     }
     next();
+  });
+  router.get('/activity', async (req, res) => {
+    res.json({ data: await readActivity(db, res.locals.user.id, completeQuery(req.originalUrl), now()) });
   });
   router.get('/queues', async (_req, res) => { res.json({ data: await availableQueues(db) }); });
   router.get('/users', async (req, res) => {

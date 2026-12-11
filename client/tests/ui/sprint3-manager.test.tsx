@@ -14,6 +14,7 @@ const writes = () => fetchMock.mock.calls.filter(([path, init]) => path.startsWi
 const button = (name: string) => screen.getByRole('button', { name });
 async function open() { render(<App />); await screen.findByRole('heading', { name: target.displayName }); }
 async function action(name: string) {
+  fireEvent.click(button(`Actions for ${target.displayName}`));
   fireEvent.click(within(screen.getByRole('group', { name: `Actions for ${target.displayName}` })).getByRole('button', { name }));
   return await screen.findByRole('dialog');
 }
@@ -100,26 +101,56 @@ test('TEST-34 search/filter/page query changes reset pagination and stale replie
   await open();
   let late!: (reply: Response) => void;
   read = path => path.includes('/queues') ? Promise.resolve(response(queues)) :
-    path.includes('q=old') ? new Promise(resolve => { late = resolve; }) : Promise.resolve(listing([], 'next'));
-  fireEvent.change(screen.getByLabelText('Name or email'), { target: { value: 'old' } }); fireEvent.click(button('Apply filters'));
+    path.includes('q=old') ? new Promise(resolve => { late = resolve; }) :
+    path.includes('cursor=') ? Promise.resolve(listing([])) : Promise.resolve(listing([{ ...target, id: 'new-target', displayName: 'New Operator', role: 'OPERATOR' }], 'next'));
+  fireEvent.change(screen.getByLabelText('Name or email'), { target: { value: 'old' } });
   await waitFor(() => expect(late).toBeDefined());
-  fireEvent.change(screen.getByLabelText('Name or email'), { target: { value: 'new' } }); fireEvent.change(screen.getByLabelText('Role'), { target: { value: 'OPERATOR' } }); fireEvent.click(button('Apply filters'));
-  await screen.findByText('No accounts match these filters');
+  fireEvent.change(screen.getByLabelText('Name or email'), { target: { value: 'new' } }); fireEvent.change(screen.getByLabelText('Role'), { target: { value: 'OPERATOR' } });
+  await screen.findByRole('heading', { name: 'New Operator' });
   await act(async () => late(listing()));
   expect(screen.queryByRole('heading', { name: target.displayName })).toBeNull();
   fireEvent.click(button('Next page'));
   await waitFor(() => expect(fetchMock.mock.calls.some(([path]) => path.includes('q=new') && path.includes('role=OPERATOR') && path.includes('cursor=next'))).toBe(true));
-  fireEvent.click(button('Clear filters'));
+  fireEvent.click(button('Reset'));
   await waitFor(() => expect(fetchMock.mock.calls.some(([path]) => path === '/api/v1/manager/users')).toBe(true));
+});
+
+test('Accounts filters apply automatically and Clear cancels pending search without moving focus', async () => {
+  await open();
+  expect(screen.queryByRole('button', { name: 'Apply filters' })).toBeNull();
+  const search = screen.getByLabelText('Name or email');
+  search.focus();
+  fireEvent.change(search, { target: { value: 'automatic' } });
+  await waitFor(() => expect(fetchMock.mock.calls.some(([path]) => path.includes('q=automatic'))).toBe(true));
+  expect(document.activeElement).toBe(search);
+  fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'INACTIVE' } });
+  await waitFor(() => expect(fetchMock.mock.calls.some(([path]) => path.includes('status=INACTIVE'))).toBe(true));
+  fireEvent.change(search, { target: { value: 'cancelled-search' } });
+  fireEvent.click(button('Reset'));
+  await act(async () => { await new Promise(resolve => setTimeout(resolve, 350)); });
+  expect(fetchMock.mock.calls.some(([path]) => path.includes('cancelled-search'))).toBe(false);
 });
 
 test('TEST-34 deleted rows are read-only and forbidden responses clear private results', async () => {
   read = async path => path.endsWith('/queues') ? response(queues) : listing([{ ...target, status: 'DELETED' }]);
   await open();
   expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();
-  expect(screen.queryByRole('button', { name: 'Activate' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Reactivate' })).toBeNull();
   read = async () => new Response(null, { status: 403 });
   fireEvent.click(button('Refresh accounts'));
   await screen.findByRole('heading', { name: 'Access denied' });
   expect(screen.queryByText(target.email)).toBeNull();
 });
+
+ test('Account action menu supports Escape, activity navigation and focus restoration after cancellation', async () => {
+  await open();
+  const trigger = button(`Actions for ${target.displayName}`);
+  fireEvent.click(trigger);
+  expect(screen.getByRole('link', { name: 'View account activity' }).getAttribute('href')).toBe(`/manager/activity?targetUserId=${target.id}`);
+  fireEvent.keyDown(trigger, { key: 'Escape' });
+  expect(trigger.getAttribute('aria-expanded')).toBe('false');
+  expect(document.activeElement).toBe(trigger);
+  await action('Edit');
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel' }));
+  expect(document.activeElement).toBe(trigger);
+ });

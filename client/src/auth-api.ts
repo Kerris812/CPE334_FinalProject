@@ -32,6 +32,6 @@ export function routeAccess(user: User, path: string): 'allowed' | 'forbidden' |
   if (isPublicBoard(path) || path === '/account/profile') return 'allowed';
   if (path === '/queues' || path === '/my-queue' || path === '/customer/history') return user.role === 'CUSTOMER' ? 'allowed' : 'forbidden';
   if (path === '/operator' || path.startsWith('/operator/')) return user.role === 'OPERATOR' ? 'allowed' : 'forbidden';
-  if (path === '/manager/users') return user.role === 'MANAGER' ? 'allowed' : 'forbidden';
+  if (path === '/manager/users' || path === '/manager/activity') return user.role === 'MANAGER' ? 'allowed' : 'forbidden';
   return 'missing';
 }

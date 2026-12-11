@@ -77,8 +77,12 @@ test('S3-ACC-TEST-09/12 updates the header and revokes both real browser session
       const triggerBox = (await trigger.boundingBox())!;
       const panel = page.locator('.account-dropdown');
       const panelBox = (await panel.boundingBox())!;
-      expect(panelBox.x).toBeCloseTo(triggerBox.x);
-      expect(panelBox.width).toBeCloseTo(triggerBox.width);
+      expect(panelBox.x).toBeGreaterThanOrEqual(0);
+      expect(panelBox.x + panelBox.width).toBeLessThanOrEqual(width);
+      expect(panelBox.x + panelBox.width).toBeCloseTo(triggerBox.x + triggerBox.width);
+      for (const item of await panel.locator('a,button').all()) {
+        await expect(item).toHaveCSS('white-space', 'nowrap');
+      }
       for (const value of await page.locator('.profile-identity dd').all()) {
         await expect(value).toHaveCSS('border-top-width', '1px');
       }

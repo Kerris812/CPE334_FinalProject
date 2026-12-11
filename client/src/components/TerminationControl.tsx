@@ -100,8 +100,10 @@ export function TerminationControl({ action, entry, disabled, beginMutation, onU
         {operatorReason && <FormField id={`${id}-reason`} label="Cancellation reason" error={error} errorId={`${id}-error`}>
           <input autoFocus id={`${id}-reason`} value={reason} disabled={pending} onChange={event => setReason(event.target.value)} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} />
         </FormField>}
-        <Button variant="secondary" disabled={pending} onClick={() => dialog.current?.close()} type="button">Back</Button>
-        <Button type="submit" disabled={disabled || pending} pending={pending}>{noShow ? 'Confirm no-show' : 'Confirm cancellation'}</Button>
+        <div className="ui-action-row">
+          <Button variant="secondary" disabled={pending} onClick={() => dialog.current?.close()} type="button">Back</Button>
+          <Button type="submit" disabled={disabled || pending} pending={pending}>{noShow ? 'Confirm no-show' : 'Confirm cancellation'}</Button>
+        </div>
       </form>
     </dialog>
   </>;

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent } from 'react';
 import { HttpError, requestData } from './api-client';
+import { ManagerIcon } from './components/ManagerIcon';
 import { displayNameMessage, newPasswordMessage, passwordHelp, validDisplayName, validNewPassword } from './account-validation';
-import { Button, Card, EmptyState, ErrorState, FormField, InlineNotice, PageHeader } from './components/ui';
+import { Button, Card, EmptyState, ErrorState, FormField, InlineNotice } from './components/ui';
 
 interface Queue { id: string; code: string; name?: string }
 export interface ManagedUser {
@@ -18,10 +19,37 @@ type DialogAction = 'create' | 'edit' | 'activate' | 'deactivate' | 'delete';
 type DialogState = { action: DialogAction; user?: ManagedUser };
 const blank: Filters = { q: '', role: '', status: '' };
 const dateFormat = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', dateStyle: 'medium', timeStyle: 'short' });
+const createdDate = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', dateStyle: 'medium' });
 const titles: Record<DialogAction, string> = { create: 'Create account', edit: 'Edit account', activate: 'Activate account', deactivate: 'Deactivate account', delete: 'Delete account' };
 
-function AccountDialog({ state, queues, onClose, onSaved, onExpired, onDenied, onConflict }: {
-  state: DialogState; queues: Queue[]; onClose: () => void; onSaved: (message: string) => void;
+function AccountActions({ user, disabled, onAction }: { user: ManagedUser; disabled: boolean; onAction: (action: DialogAction, user: ManagedUser) => void }) {
+  const [expanded, setExpanded] = useState(false);
+  const container = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!expanded) return;
+    function outside(event: PointerEvent) { if (!container.current?.contains(event.target as Node)) setExpanded(false); }
+    document.addEventListener('pointerdown', outside);
+    return () => document.removeEventListener('pointerdown', outside);
+  }, [expanded]);
+  function choose(action: DialogAction) { trigger.current?.focus(); setExpanded(false); onAction(action, user); }
+  return <div ref={container} className="accounts-action-menu" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setExpanded(false); }} onKeyDown={event => {
+    if (event.key === 'Escape') { event.stopPropagation(); setExpanded(false); trigger.current?.focus(); }
+  }}>
+    <button ref={trigger} type="button" className="ui-button ui-button--ghost accounts-more" aria-label={`Actions for ${user.displayName}`} aria-expanded={expanded} disabled={disabled} onClick={() => setExpanded(value => !value)}><ManagerIcon name="more" /></button>
+    {expanded && <div className="accounts-action-panel" role="group" aria-label={`Actions for ${user.displayName}`}>
+      {user.status !== 'DELETED' && <Button variant="ghost" aria-label="Edit" onClick={() => choose('edit')}><ManagerIcon name="edit" />Edit account</Button>}
+      <a href={`/manager/activity?targetUserId=${user.id}`}><ManagerIcon name="history" />View account activity</a>
+      {user.status !== 'DELETED' && <>
+        <Button variant="ghost" onClick={() => choose(user.status === 'ACTIVE' ? 'deactivate' : 'activate')}><ManagerIcon name="userStatus" />{user.status === 'ACTIVE' ? 'Deactivate' : 'Reactivate'}</Button>
+        <Button variant="ghost" className="ui-button--danger" aria-label="Delete" onClick={() => choose('delete')}><ManagerIcon name="trash" />Delete account</Button>
+      </>}
+    </div>}
+  </div>;
+}
+
+function AccountDialog({ state, queues, returnFocus, onClose, onSaved, onExpired, onDenied, onConflict }: {
+  state: DialogState; queues: Queue[]; returnFocus: HTMLElement | null; onClose: () => void; onSaved: (message: string) => void;
   onExpired: () => void; onDenied: () => void; onConflict: (message: string) => void;
 }) {
   const { action, user } = state;
@@ -32,6 +60,7 @@ function AccountDialog({ state, queues, onClose, onSaved, onExpired, onDenied, o
   const [role, setRole] = useState<'CUSTOMER' | 'OPERATOR'>('CUSTOMER');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmation] = useState('');
+  const [visiblePasswords, setVisiblePasswords] = useState({ password: false, confirmation: false });
   const [queueIds, setQueueIds] = useState(queues.map(queue => queue.id));
   const [fields, setFields] = useState<Record<string, string>>({});
   const [message, setMessage] = useState('');
@@ -42,14 +71,14 @@ function AccountDialog({ state, queues, onClose, onSaved, onExpired, onDenied, o
   const first = useRef<HTMLInputElement>(null);
   useEffect(() => {
     alive.current = true;
-    const previous = document.activeElement as HTMLElement | null;
+    const previous = returnFocus ?? document.activeElement as HTMLElement | null;
     const element = dialog.current;
     element?.showModal();
     (first.current ?? element?.querySelector<HTMLElement>('button'))?.focus();
     return () => {
       alive.current = false;
       element?.close();
-      if (previous?.isConnected) previous.focus();
+      if (previous?.isConnected && previous.tagName !== 'BODY' && !(previous instanceof HTMLButtonElement && previous.disabled)) previous.focus();
       else document.getElementById('manager-results')?.focus();
     };
   }, []);
@@ -116,31 +145,35 @@ function AccountDialog({ state, queues, onClose, onSaved, onExpired, onDenied, o
       event.preventDefault(); (event.shiftKey ? last : firstControl).focus();
     }
   }
-  return <dialog ref={dialog} className="termination-dialog manager-dialog" aria-labelledby="manager-dialog-title" onKeyDown={trapFocus}
+  return <dialog ref={dialog} className={`termination-dialog manager-dialog button-system ${create ? 'manager-create-dialog' : ''}`} aria-labelledby="manager-dialog-title" onKeyDown={trapFocus}
     onCancel={event => { event.preventDefault(); close(); }}>
     <form onSubmit={submit} noValidate aria-busy={pending}>
-      <h3 id="manager-dialog-title">{titles[action]}</h3>
+      <header className="manager-dialog-heading">
+        <h3 id="manager-dialog-title">{titles[action]}</h3>
+        {create && <><p>No invitation email is sent. Share the password with them directly.</p>
+          <Button type="button" variant="ghost" className="manager-dialog-close" aria-label="Close create account" onClick={close} disabled={pending}><ManagerIcon name="close" /></Button></>}
+      </header>
       {user && <p className="manager-target">{user.displayName} · {user.email}</p>}
       {(create || edit) && <>
-        <FormField id="manager-displayName" label="Display name" error={fields.displayName}>
+        <div className="manager-account-field"><FormField id="manager-displayName" label="Display name" error={fields.displayName}>
           <input ref={first} id="manager-displayName" value={displayName} onChange={event => setName(event.target.value)} disabled={pending} autoComplete="name"
             aria-invalid={!!fields.displayName} aria-describedby={fields.displayName ? 'manager-displayName-error' : undefined} />
-        </FormField>
-        <FormField id="manager-email" label="Email" error={fields.email}>
+        </FormField></div>
+        <div className="manager-account-field"><FormField id="manager-email" label="Email" error={fields.email}>
           <input id="manager-email" type="email" maxLength={254} value={email} onChange={event => setEmail(event.target.value)} disabled={pending} autoComplete="email"
             aria-invalid={!!fields.email} aria-describedby={fields.email ? 'manager-email-error' : undefined} />
-        </FormField>
+        </FormField></div>
       </>}
       {edit && <><p>Role: {user?.role === 'OPERATOR' ? 'Operator' : 'Customer'}</p>
         {user?.role === 'OPERATOR' && <p>Assigned queues: {user.queues.map(queue => queue.code).join(', ') || 'None'}</p>}
         <p>Changing the email signs this account out on all devices.</p></>}
       {create && <>
-        <FormField id="manager-role" label="Role" error={fields.role}>
+        <div className="manager-account-field manager-account-field--wide"><FormField id="manager-role" label="Role" error={fields.role}>
           <select id="manager-role" value={role} onChange={event => setRole(event.target.value as typeof role)} disabled={pending}
             aria-invalid={!!fields.role} aria-describedby={fields.role ? 'manager-role-error' : undefined}>
             <option value="CUSTOMER">Customer</option><option value="OPERATOR">Operator</option>
           </select>
-        </FormField>
+        </FormField></div>
         {role === 'OPERATOR' && <fieldset id="manager-queueIds" tabIndex={-1} aria-describedby={fields.queueIds ? 'manager-queueIds-error' : undefined}>
           <legend>Assigned queues</legend>
           {queues.map(queue => <label className="manager-checkbox" key={queue.id}><input type="checkbox" checked={queueIds.includes(queue.id)} disabled={pending}
@@ -148,23 +181,24 @@ function AccountDialog({ state, queues, onClose, onSaved, onExpired, onDenied, o
           {!queues.length && <p>Restaurant queues are unavailable. Refresh the accounts page before creating an Operator.</p>}
           {fields.queueIds && <InlineNotice id="manager-queueIds-error">{fields.queueIds}</InlineNotice>}
         </fieldset>}
-        <p id="manager-password-help">{passwordHelp} This sets the initial password; no email invitation is sent.</p>
-        <FormField id="manager-password" label="Password" error={fields.password}>
-          <input id="manager-password" type="password" value={password} onChange={event => setPassword(event.target.value)} disabled={pending} autoComplete="new-password"
+        <div className="manager-account-field"><FormField id="manager-password" label="Password" error={fields.password}>
+          <div className="manager-password-control"><input id="manager-password" type={visiblePasswords.password ? 'text' : 'password'} value={password} onChange={event => setPassword(event.target.value)} disabled={pending} autoComplete="new-password"
             aria-invalid={!!fields.password} aria-describedby={fields.password ? 'manager-password-help manager-password-error' : 'manager-password-help'} />
-        </FormField>
-        <FormField id="manager-confirmPassword" label="Confirm password" error={fields.confirmPassword}>
-          <input id="manager-confirmPassword" type="password" value={confirmPassword} onChange={event => setConfirmation(event.target.value)} disabled={pending} autoComplete="new-password"
+          <Button type="button" variant="ghost" className="manager-password-toggle" aria-label={visiblePasswords.password ? 'Hide password' : 'Show password'} aria-pressed={visiblePasswords.password} onClick={() => setVisiblePasswords(previous => ({ ...previous, password: !previous.password }))} disabled={pending}><ManagerIcon name="eye" /></Button></div>
+        </FormField><p id="manager-password-help" className="manager-password-help">At least 15 characters<span className="accounts-sr-only">. {passwordHelp}</span></p></div>
+        <div className="manager-account-field"><FormField id="manager-confirmPassword" label="Confirm password" error={fields.confirmPassword}>
+          <div className="manager-password-control"><input id="manager-confirmPassword" type={visiblePasswords.confirmation ? 'text' : 'password'} value={confirmPassword} onChange={event => setConfirmation(event.target.value)} disabled={pending} autoComplete="new-password"
             aria-invalid={!!fields.confirmPassword} aria-describedby={fields.confirmPassword ? 'manager-confirmPassword-error' : undefined} />
-        </FormField>
+          <Button type="button" variant="ghost" className="manager-password-toggle" aria-label={visiblePasswords.confirmation ? 'Hide confirm password' : 'Show confirm password'} aria-pressed={visiblePasswords.confirmation} onClick={() => setVisiblePasswords(previous => ({ ...previous, confirmation: !previous.confirmation }))} disabled={pending}><ManagerIcon name="eye" /></Button></div>
+        </FormField></div>
       </>}
       {action === 'deactivate' && <p>This blocks sign-in and signs the account out on all devices. You can activate it again later.</p>}
       {action === 'activate' && <p>This restores sign-in access. The user must sign in again; previous sessions remain revoked.</p>}
       {action === 'delete' && <p>This removes account access and keeps service and audit history. Deletion cannot be undone here.</p>}
       {['deactivate', 'delete'].includes(action) && <p>{user?.role === 'CUSTOMER' ? 'Customers with active queue entries must finish or cancel through the existing queue workflow first.' : 'Other assigned Operators may finish active service. Counters and queue entries are preserved.'}</p>}
       {fields.form && <InlineNotice>{fields.form}</InlineNotice>}{message && <InlineNotice>{message}</InlineNotice>}
-      <div className="manager-actions">
-        <Button type="button" variant="secondary" onClick={close} disabled={pending}>Cancel</Button>
+      <div className="manager-actions manager-dialog-footer">
+        <Button type="button" variant={create ? 'ghost' : 'secondary'} onClick={close} disabled={pending}>Cancel</Button>
         <Button type="submit" pending={pending} disabled={pending || (create && role === 'OPERATOR' && !queues.length)}>{pending ? 'Saving…' : titles[action]}</Button>
       </div>
     </form>
@@ -187,7 +221,9 @@ export function ManagerUsers({ onUnauthenticated }: { onUnauthenticated: () => v
   const detailAbort = useRef<AbortController | null>(null);
   const expired = useRef(onUnauthenticated); expired.current = onUnauthenticated;
   const heading = useRef<HTMLHeadingElement>(null);
+  const focusOrigin = useRef<HTMLElement | null>(null);
   const focusResults = useRef(false);
+  const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   function denied() { generation.current++; setResult(null); setDialog(null); setQueues([]); setFailure('forbidden'); setLoading(false); }
   useEffect(() => {
     const controller = new AbortController();
@@ -218,17 +254,18 @@ export function ManagerUsers({ onUnauthenticated }: { onUnauthenticated: () => v
     }).finally(() => { if (current()) setLoading(false); });
     return () => controller.abort();
   }, [query]);
-  useEffect(() => () => { detailAbort.current?.abort(); }, []);
+  useEffect(() => () => { detailAbort.current?.abort(); if (searchTimer.current) clearTimeout(searchTimer.current); }, []);
   useEffect(() => {
     if (!loading && focusResults.current) { focusResults.current = false; heading.current?.focus(); }
   }, [loading]);
-  function load(filters = query.filters, cursor = '') {
+  function load(filters = query.filters, cursor = '', moveFocus = true) {
     detailAbort.current?.abort(); setOpening(false);
     generation.current++; setLoading(true); setResult(null); setFailure(null); setFields({});
-    focusResults.current = true; setQuery({ filters, cursor });
+    focusResults.current = moveFocus; setQuery({ filters, cursor });
   }
   async function open(action: DialogAction, user?: ManagedUser) {
     if (opening || dialog || loading || failure) return;
+    focusOrigin.current = document.activeElement as HTMLElement | null;
     setNotice('');
     if (action === 'create') { setDialog({ action }); return; }
     if (!user) return;
@@ -245,68 +282,85 @@ export function ManagerUsers({ onUnauthenticated }: { onUnauthenticated: () => v
       else { setNotice('The account could not be loaded. Review the refreshed accounts before trying again.'); load(); }
     } finally { if (!controller.signal.aborted) setOpening(false); }
   }
-  function apply(event: FormEvent) {
-    event.preventDefault(); setNotice('');
-    const q = draft.q.trim();
+  function filter(next: Filters, debounce = false) {
+    setDraft(next); setNotice('');
+    if (searchTimer.current) clearTimeout(searchTimer.current);
+    const q = next.q.trim();
     if ([...q].length > 100 || /[\p{Cc}\p{Cs}]/u.test(q)) {
-      setFields({ q: 'Enter a name or email of at most 100 characters.' }); document.getElementById('manager-filter-q')?.focus(); return;
+      setFields({ q: 'Enter a name or email of at most 100 characters.' }); return;
     }
-    load({ ...draft, q });
+    setFields({});
+    const update = () => load({ ...next, q }, '', false);
+    if (debounce) searchTimer.current = setTimeout(update, 300);
+    else update();
   }
   if (failure === 'forbidden') return <Card title="Access denied"><p>You do not have permission to manage accounts.</p><a className="ui-ghost-link" href="/account/profile">My Profile</a></Card>;
   const disabled = loading || opening || !!failure || !!dialog;
-  return <div className="manager-page">
-    <PageHeader id="manager-title" action={<Button onClick={() => void open('create')} disabled={disabled || !queuesReady}>Create account</Button>}>Accounts</PageHeader>
-    <p className="ui-card-description">Manage Customer and Operator access. Service and queue history are preserved.</p>
-    <Card title="Find accounts" titleAs="h3"><form noValidate onSubmit={apply}>
-      <div className="manager-fields">
-        <div><FormField id="manager-filter-q" label="Name or email" error={fields.q}>
-          <input id="manager-filter-q" type="search" value={draft.q} onChange={event => setDraft({ ...draft, q: event.target.value })}
-            aria-invalid={!!fields.q} aria-describedby={fields.q ? 'manager-filter-q-error' : undefined} />
-        </FormField></div>
-        <div><FormField id="manager-filter-role" label="Role" error={fields.role}>
-          <select id="manager-filter-role" value={draft.role} onChange={event => setDraft({ ...draft, role: event.target.value })}>
-            <option value="">All roles</option><option value="CUSTOMER">Customer</option><option value="OPERATOR">Operator</option>
-          </select>
-        </FormField></div>
-        <div><FormField id="manager-filter-status" label="Status" error={fields.status}>
-          <select id="manager-filter-status" value={draft.status} onChange={event => setDraft({ ...draft, status: event.target.value })}>
-            <option value="">Active and inactive</option><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option><option value="DELETED">Deleted</option>
-          </select>
-        </FormField></div>
-      </div>
-      <div className="manager-actions"><Button type="submit" disabled={!!dialog}>Apply filters</Button>
-        <Button type="button" variant="secondary" disabled={!!dialog} onClick={() => { setDraft(blank); setNotice(''); load(blank); }}>Clear filters</Button></div>
-    </form></Card>
+  return <div className="manager-page accounts-page button-system">
+    <div className="accounts-heading">
+      <div><h2 id="manager-title">Accounts</h2></div>
+      <Button className="accounts-main-action" onClick={() => void open('create')} disabled={disabled || !queuesReady}><ManagerIcon name="plus" />Create account</Button>
+    </div>
+    <div className="accounts-workspace-panel">
+    <section className="accounts-filters" aria-label="Find accounts">
+      <form noValidate onSubmit={event => event.preventDefault()}>
+        <div className="manager-fields accounts-filter-fields">
+          <div className="accounts-search-field"><FormField id="manager-filter-q" label="Name or email" error={fields.q}>
+            <div className="accounts-search-input"><ManagerIcon name="search" />
+              <input id="manager-filter-q" type="search" placeholder="Search accounts…" value={draft.q} onChange={event => filter({ ...draft, q: event.target.value }, true)}
+                aria-invalid={!!fields.q} aria-describedby={fields.q ? 'manager-filter-q-error' : undefined} />
+            </div>
+          </FormField></div>
+          <div><FormField id="manager-filter-role" label="Role" error={fields.role}>
+            <select id="manager-filter-role" value={draft.role} onChange={event => filter({ ...draft, role: event.target.value })}
+              aria-invalid={!!fields.role} aria-describedby={fields.role ? 'manager-filter-role-error' : undefined}>
+              <option value="">All roles</option><option value="CUSTOMER">Customer</option><option value="OPERATOR">Operator</option>
+            </select>
+          </FormField></div>
+          <div><FormField id="manager-filter-status" label="Status" error={fields.status}>
+            <select id="manager-filter-status" value={draft.status} onChange={event => filter({ ...draft, status: event.target.value })}
+              aria-invalid={!!fields.status} aria-describedby={fields.status ? 'manager-filter-status-error' : undefined}>
+              <option value="">Active and inactive</option><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option><option value="DELETED">Deleted</option>
+            </select>
+          </FormField></div>
+        </div>
+        <div className="manager-actions manager-actions--right accounts-filter-actions">
+          <Button type="button" variant="ghost" disabled={!!dialog} onClick={() => filter(blank)}>Reset</Button>
+          <Button className="accounts-refresh-icon" variant="secondary" aria-label="Refresh accounts" title="Refresh accounts" disabled={!!dialog} onClick={() => { setNotice(''); load(); }}><ManagerIcon name="refresh" /></Button>
+        </div>
+      </form>
+    </section>
     {notice && <p role="status" className="ui-notice">{notice}</p>}
     <section aria-labelledby="manager-results">
-      <div className="manager-actions manager-results-header"><h3 id="manager-results" ref={heading} tabIndex={-1}>Customer and Operator accounts</h3>
-        <Button variant="secondary" disabled={!!dialog} onClick={() => { setNotice(''); load(); }}>Refresh accounts</Button></div>
-      {result && <p className="ui-card-description">Updated <time dateTime={result.asOf}>{dateFormat.format(new Date(result.asOf))}</time> (Bangkok time)</p>}
+      <h3 className="accounts-sr-only" id="manager-results" ref={heading} tabIndex={-1}>Customer and Operator accounts</h3>
       {loading && <p role="status">Loading accounts…</p>}{opening && <p role="status">Loading account details…</p>}
       {failure === 'load' && <Card><ErrorState title="Unable to load accounts." onRetry={() => load(query.filters, query.cursor)} /></Card>}
-      {result && !result.items.length && <Card><EmptyState title={Object.values(query.filters).some(Boolean) ? 'No accounts match these filters' : 'No Customer or Operator accounts yet'} helper="Create an account or adjust the filters." /></Card>}
-      {!!result?.items.length && <ul className="manager-accounts" aria-label="Managed accounts">{result.items.map(user => <li key={user.id}>
-        <Card title={user.displayName} titleAs="h4">
-          <dl className="manager-details">
-            <div><dt>Email</dt><dd>{user.email}</dd></div><div><dt>Role</dt><dd>{user.role === 'OPERATOR' ? 'Operator' : 'Customer'}</dd></div>
-            <div><dt>Status</dt><dd>{user.status === 'ACTIVE' ? 'Active' : user.status === 'INACTIVE' ? 'Inactive' : 'Deleted'}</dd></div>
-            <div><dt>Created</dt><dd>{dateFormat.format(new Date(user.createdAt))}</dd></div>
-            {user.role === 'OPERATOR' && <div><dt>Queues</dt><dd>{user.queues.map(queue => queue.code).join(', ') || 'None'}</dd></div>}
-          </dl>
-          {user.status !== 'DELETED' && <div className="manager-actions" role="group" aria-label={`Actions for ${user.displayName}`}>
-            <Button variant="secondary" disabled={disabled} onClick={() => void open('edit', user)}>Edit</Button>
-            <Button variant="secondary" disabled={disabled} onClick={() => void open(user.status === 'ACTIVE' ? 'deactivate' : 'activate', user)}>{user.status === 'ACTIVE' ? 'Deactivate' : 'Activate'}</Button>
-            <Button variant="ghost" disabled={disabled} onClick={() => void open('delete', user)}>Delete</Button>
-          </div>}
-        </Card>
-      </li>)}</ul>}
-      <div className="manager-actions">
-        {query.cursor && <Button variant="secondary" disabled={disabled} onClick={() => load()}>Back to first page</Button>}
-        {result?.page.nextCursor && <Button variant="secondary" disabled={disabled} onClick={() => load(query.filters, result.page.nextCursor!)}>Next page</Button>}
-      </div>
+      {result && !result.items.length && <div className="accounts-empty"><EmptyState title={Object.values(query.filters).some(Boolean) ? 'No accounts match these filters' : 'No Customer or Operator accounts yet'} helper="Create an account or adjust the filters." /></div>}
+      {!!result?.items.length && <div className="accounts-table-panel">
+        <table className="accounts-table" aria-label="Managed accounts" role="table">
+          <thead><tr role="row"><th scope="col">Account</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Queues</th><th scope="col">Created</th><th scope="col" className="accounts-actions-heading"><span className="accounts-sr-only">Actions</span></th></tr></thead>
+          <tbody>{result.items.map(user => <tr key={user.id} role="row">
+            <td data-label="Account" className="accounts-identity"><div className="accounts-person"><span className={`accounts-avatar accounts-avatar--${user.role.toLowerCase()}`} aria-hidden="true">{user.displayName.trim().split(/\s+/u).slice(0,2).map(part => [...part][0]).join('').toUpperCase()}</span><div><h4>{user.displayName}</h4><span className="accounts-email">{user.email}</span></div></div></td>
+            <td data-label="Role"><span className={`accounts-role accounts-role--${user.role.toLowerCase()}`}>{user.role === 'OPERATOR' ? 'Operator' : 'Customer'}</span></td>
+            <td data-label="Status"><span className={`accounts-status accounts-status--${user.status.toLowerCase()}`}><span aria-hidden="true" />{user.status === 'ACTIVE' ? 'Active' : user.status === 'INACTIVE' ? 'Inactive' : 'Deleted'}</span></td>
+            <td data-label="Queues">{user.queues.length ? <span className="accounts-queues">{user.queues.map(queue => <span key={queue.id}>{queue.code}</span>)}</span> : <span className="accounts-muted">None</span>}</td>
+            <td data-label="Created"><time className="accounts-created" dateTime={user.createdAt}>{createdDate.format(new Date(user.createdAt))}</time></td>
+            <td data-label="Actions" className="accounts-row-actions"><AccountActions user={user} disabled={disabled} onAction={(action, target) => void open(action, target)} /></td>
+          </tr>)}</tbody>
+        </table>
+        <div className="accounts-table-footer"><p>Showing {result.items.length} {result.items.length === 1 ? 'account' : 'accounts'} on this page</p>
+          <div className="manager-actions manager-actions--right">
+            {query.cursor && <Button variant="secondary" disabled={disabled} onClick={() => load()}>Back to first page</Button>}
+            {result.page.nextCursor && <Button variant="secondary" disabled={disabled} onClick={() => load(query.filters, result.page.nextCursor!)}>Next page</Button>}
+          </div>
+          <p className="accounts-workspace-updated">Updated <time dateTime={result.asOf}>{dateFormat.format(new Date(result.asOf))}</time> ICT</p>
+        </div>
+      </div>}
+      {!result?.items.length && query.cursor && <div className="manager-actions manager-actions--right"><Button variant="secondary" disabled={loading || opening || !!dialog} onClick={() => load()}>Back to first page</Button></div>}
     </section>
-    {dialog && <AccountDialog state={dialog} queues={queues} onClose={() => setDialog(null)} onExpired={onUnauthenticated} onDenied={denied}
+    {result && !result.items.length && <p className="accounts-workspace-updated">Updated <time dateTime={result.asOf}>{dateFormat.format(new Date(result.asOf))}</time> ICT</p>}
+    </div>
+    {dialog && <AccountDialog state={dialog} queues={queues} returnFocus={focusOrigin.current} onClose={() => setDialog(null)} onExpired={onUnauthenticated} onDenied={denied}
       onSaved={message => { setDialog(null); setNotice(message); load(); }}
       onConflict={message => { setDialog(null); setNotice(message); load(query.filters, query.cursor); }} />}
   </div>;

@@ -65,7 +65,7 @@ test('F15-06 links Sign in to registration and keeps an anonymous direct route t
   finish(errorResponse(401, 'UNAUTHENTICATED'));
   await screen.findByRole('heading', { name: 'Create account' });
   expect(window.location.pathname).toBe('/register');
-  expect(screen.getByRole('link', { name: 'View public board' }).getAttribute('href')).toBe('/board');
+  expect(screen.getByRole('link', { name: 'Public board' }).getAttribute('href')).toBe('/board');
   expect(screen.getByRole('link', { name: 'Sign in' }).getAttribute('href')).toBe('/login');
 });
 

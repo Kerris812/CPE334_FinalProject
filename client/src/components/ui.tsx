@@ -12,12 +12,12 @@ export function AppShell({ children, header, variant, className = '' }: { childr
 export function PageHeader({ children, action, as: Tag = 'h2', id, className = '' }: { children: ReactNode; action?: ReactNode; as?: 'h1' | 'h2'; id?: string; className?: string }) {
   return <div className={`ui-page-header ${className}`}><Tag id={id} className={className}>{children}</Tag>{action}</div>;
 }
-export function Card({ title, badge, titleId, titleAs: Tag = 'h2', children, footer, className = '', headerClassName = '', badgeClassName = '', ...props }: Omit<HTMLAttributes<HTMLElement>, 'title'> & { title?: ReactNode; badge?: ReactNode; titleId?: string; titleAs?: 'h1' | 'h2' | 'h3'; footer?: ReactNode; headerClassName?: string; badgeClassName?: string }) {
+export function Card({ title, badge, titleId, titleAs: Tag = 'h2', children, footer, className = '', headerClassName = '', badgeClassName = '', ...props }: Omit<HTMLAttributes<HTMLElement>, 'title'> & { title?: ReactNode; badge?: ReactNode; titleId?: string; titleAs?: 'h1' | 'h2' | 'h3' | 'h4'; footer?: ReactNode; headerClassName?: string; badgeClassName?: string }) {
   return <section {...props} className={`ui-card ${className}`}>{title && <header className={`ui-card-header ${headerClassName}`}>{badge && <span className={`ui-card-badge ${badgeClassName}`} aria-hidden="true">{badge}</span>}<Tag className="ui-card-title" id={titleId}>{title}</Tag></header>}<div className="ui-card-body">{children}</div>{footer && <div className="ui-card-footer">{footer}</div>}</section>;
 }
 export function Divider() { return <div className="ui-divider" aria-hidden="true"><span>✦</span></div>; }
 export function StatusBadge({ status, className = '' }: { status: string; className?: string }) {
-  return <p className={`ui-status queue-status status-${status.toLowerCase()} ${className}`}><span className="status-marker" aria-hidden="true" />{status}</p>;
+  return <p className={`ui-status queue-status status-${status.toLowerCase()} ${className}`}>{status !== 'NO_SHOW' && <span className="status-marker" aria-hidden="true" />}{status === 'NO_SHOW' ? 'NO SHOW' : status}</p>;
 }
 export function StatBlock({ value, label, live = false, strong = false }: { value: number; label: string; live?: boolean; strong?: boolean }) {
   return <div className={`ui-stat ${strong ? '' : 'public-waiting'}`}>{strong ? <strong className="waiting-count">{value}</strong> : <output className="waiting-count" aria-label="Waiting guests" aria-live={live ? 'polite' : undefined}>{value}</output>}<span>{label}</span></div>;

@@ -1,0 +1,21 @@
+{
+  "apiPids": [
+    50713,
+    50715,
+    50725
+  ],
+  "postgresBefore": "2026-12-10T16:14:25.715Z",
+  "postgresAfter": "2026-12-10T16:25:50.664Z",
+  "entry": {
+    "id": "11b38e29-4f0f-473e-992d-c838afcdb0c1",
+    "displayNumber": "R-0001",
+    "queueCode": "R",
+    "queueName": "Restaurant Waiting Queue",
+    "partySize": 2,
+    "status": "CANCELLED",
+    "joinedAt": "2026-12-10T16:25:50.385Z",
+    "terminalAt": "2026-12-10T16:25:50.389Z"
+  },
+  "queueAndEventsUnchanged": true,
+  "builtEntrySha256": "7be216231905e5cca8da0619feb73a7e10c2f688744288a2bbcc34eb8839ddfd"
+}

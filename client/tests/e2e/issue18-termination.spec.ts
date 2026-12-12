@@ -74,7 +74,7 @@ test('S2-TEST-26: customer and operator cancellation, manual no-show and rejoin'
     await host.getByRole('button', { name: 'Confirm no-show' }).click();
     await expect(host.getByText(/marked no-show/)).toBeVisible();
     await customer.getByRole('button', { name: 'Refresh status' }).click();
-    await expect(customer.getByText('NO_SHOW', { exact: true })).toBeVisible();
+    await expect(customer.getByText('NO SHOW', { exact: true })).toBeVisible();
     await join();
 
     const entries = await db.queueEntry.findMany({ where: { customerId: f.customer.id }, orderBy: { sequence: 'asc' } });

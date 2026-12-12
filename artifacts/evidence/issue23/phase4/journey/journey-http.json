@@ -1,0 +1,102 @@
+{
+  "registration": {
+    "http": 201,
+    "confirmation": true,
+    "databaseLimiterCharged": true
+  },
+  "account": {
+    "role": "CUSTOMER",
+    "isActive": true,
+    "accountVersion": 0
+  },
+  "wrongQueue": 422,
+  "r": {
+    "number": "R-0001",
+    "partySize": 4,
+    "lifecycle": [
+      {
+        "status": "CALLED",
+        "http": 200
+      },
+      {
+        "status": "SERVING",
+        "http": 200
+      },
+      {
+        "status": "COMPLETED",
+        "http": 200
+      }
+    ]
+  },
+  "s": {
+    "cancelledNumber": "S-0001",
+    "partySize": 5,
+    "cancellation": 200,
+    "freshNumber": "S-0002",
+    "rejoinPartySize": 8
+  },
+  "duplicate": {
+    "http": 409,
+    "code": "DUPLICATE_ACTIVE_ENTRY"
+  },
+  "foreign": {
+    "http": 404,
+    "code": "ENTRY_NOT_FOUND"
+  },
+  "customerOperatorAction": 403,
+  "publicBoards": [
+    {
+      "data": {
+        "queueCode": "R",
+        "calledNumber": null,
+        "serviceState": null,
+        "waitingCount": 0,
+        "activeEntries": []
+      }
+    },
+    {
+      "data": {
+        "queueCode": "S",
+        "calledNumber": null,
+        "serviceState": null,
+        "waitingCount": 1,
+        "activeEntries": []
+      }
+    }
+  ],
+  "persistedStatuses": [
+    "COMPLETED",
+    "CANCELLED",
+    "WAITING"
+  ],
+  "audit": [
+    {
+      "event": "JOINED",
+      "actor": "CUSTOMER"
+    },
+    {
+      "event": "CALLED",
+      "actor": "OPERATOR"
+    },
+    {
+      "event": "STARTED",
+      "actor": "OPERATOR"
+    },
+    {
+      "event": "COMPLETED",
+      "actor": "OPERATOR"
+    },
+    {
+      "event": "JOINED",
+      "actor": "CUSTOMER"
+    },
+    {
+      "event": "CANCELLED",
+      "actor": "CUSTOMER"
+    },
+    {
+      "event": "JOINED",
+      "actor": "CUSTOMER"
+    }
+  ]
+}

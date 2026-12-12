@@ -1,0 +1,9 @@
+clock-green-final exit=0
+server-typecheck exit=0
+server-unit exit=0
+server-api exit=0
+server-database exit=0
+client-ui exit=0
+client-e2e exit=0
+server-build exit=0
+client-build exit=0

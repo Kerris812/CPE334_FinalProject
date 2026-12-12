@@ -1,0 +1,41 @@
+{
+  "queueUsers": {
+    "customers": 18,
+    "operators": 2
+  },
+  "additionalRegistrationProbes": 5,
+  "historicalEntries": 1000,
+  "registrationProbesStartedDuringQueueWork": 5,
+  "completedNewEntries": 144,
+  "operations": {
+    "join": {
+      "samples": 144,
+      "p95Ms": 28.44,
+      "maxMs": 42.16
+    },
+    "read": {
+      "samples": 516,
+      "p95Ms": 5.64,
+      "maxMs": 8.34
+    },
+    "call": {
+      "samples": 144,
+      "p95Ms": 7.65,
+      "maxMs": 32.28
+    },
+    "callIncludingEmpty": {
+      "samples": 144,
+      "p95Ms": 7.65,
+      "maxMs": 32.28
+    },
+    "registration": {
+      "samples": 5,
+      "p95Ms": 46.3,
+      "maxMs": 46.3
+    }
+  },
+  "expectedEmptyCallConflicts": 0,
+  "percentile": "nearest rank; full HTTP response and JSON parse on loopback",
+  "targetP95Ms": 800,
+  "localTargetMet": true
+}

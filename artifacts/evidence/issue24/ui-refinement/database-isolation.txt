@@ -1,0 +1,3 @@
+issue24_api_cgqn2q_test|/tmp/issue24-verification/pg
+issue24_migration_cgqn2q_test|/tmp/issue24-verification/pg
+issue24_browser_cgqn2q_test|/tmp/issue24-verification/pg

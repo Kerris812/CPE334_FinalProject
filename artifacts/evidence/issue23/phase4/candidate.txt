@@ -1,0 +1,6 @@
+Base HEAD: 3a004f43ed83bbca5146f56934a6e8df1826e27b
+Branch: feature/23-customer-signup
+Working-tree manifest SHA-256: cffbbf1b9a85e490ac8d1de93fd484324e5efff562238c75b991a75456b721e8
+Files in manifest: 766
+Manifest includes tracked and nonignored untracked inputs, excludes generated Phase 4 evidence and ignored dependencies/runtime files.
+Every listed input matched the isolated verification copy before execution.

@@ -104,7 +104,7 @@ test('S2-TEST-23/26: visible ten-second customer poll replaces the wait panel wi
   const initialEstimate = screen.queryByText(/estimated wait.*10 minutes/i);
   await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
   expect(fetcher).toHaveBeenCalledTimes(2);
-  expect(screen.getByText('NO_SHOW', { exact: true })).toBeTruthy();
+  expect(screen.getByText('NO SHOW', { exact: true })).toBeTruthy();
   expect(screen.getByText('Marked no-show', { exact: true }).closest('div')?.querySelector('time')?.dateTime).toBe(asOf);
   expect(screen.queryByText(/estimated wait/i)).toBeNull();
   expect(screen.getByRole('link', { name: /join a queue/i })).toBeTruthy();

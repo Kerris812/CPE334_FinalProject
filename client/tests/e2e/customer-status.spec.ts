@@ -71,7 +71,7 @@ test('TEST-030 360px private status supports loading, empty, retry, all persiste
     await page.setViewportSize({ width, height: 1000 });
     await expect(page.getByText(saved.displayNumber, { exact: true })).toBeVisible();
     const main = (await page.locator('main').boundingBox())!; expect(main.width).toBeLessThanOrEqual(560); expect(main.y).toBeGreaterThanOrEqual(0);
-    const wordmark = (await page.locator('.customer-wordmark').boundingBox())!; expect(wordmark.y).toBeGreaterThanOrEqual(16);
+    const wordmark = (await page.locator('.customer-wordmark').boundingBox())!; expect(wordmark.y).toBeGreaterThanOrEqual(10);
     await expect(page.locator('h1')).toHaveText('My queue');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     for (const control of await page.locator('main button, main a').all()) { const box = (await control.boundingBox())!; expect(box.width).toBeGreaterThanOrEqual(44); expect(box.height).toBeGreaterThanOrEqual(44); }
@@ -113,7 +113,7 @@ test('customer status keeps R-10000 intact with palette badges and quiet actions
   const saved = await db.queueEntry.create({ data: { customerId: customer.id, queueId: restaurant.id, sequence: 10000n, displayNumber: 'R-10000', partySize: 4, joinedAt: new Date('2026-11-07T04:55:00Z') } });
   await page.goto('/login'); await page.getByLabel('Email').fill(customer.email);
   await page.getByLabel('Password', { exact: true }).fill(process.env.DEMO_CUSTOMER_PASSWORD ?? local.DEMO_CUSTOMER_PASSWORD);
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click(); await expect(page.getByRole('button', { name: 'Log out' })).toBeVisible();
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click(); await expect(page.getByRole('button', { name: /^Account:/ })).toBeVisible();
   await page.goto('/my-queue');
   const colors = { WAITING: ['rgb(47, 38, 38)', 'rgb(255, 252, 247)'], CALLED: ['rgb(251, 243, 230)', 'rgb(111, 14, 34)'], SERVING: ['rgb(47, 38, 38)', 'rgb(215, 177, 93)'], COMPLETED: ['rgb(251, 243, 230)', 'rgb(46, 107, 79)'] } as const;
   for (const status of ['WAITING', 'CALLED', 'SERVING', 'COMPLETED'] as const) {

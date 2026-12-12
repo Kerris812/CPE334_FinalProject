@@ -9,6 +9,7 @@ datasource db {
 enum Role {
   CUSTOMER
   OPERATOR
+  MANAGER
 }
 enum QueueState {
   OPEN
@@ -30,12 +31,25 @@ model User {
   passwordHash String @map("password_hash")
   role Role
   isActive Boolean @default(true) @map("is_active")
+  accountVersion Int @default(0) @map("account_version")
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   sessions Session[]
   entries QueueEntry[]
   events QueueEvent[]
   assignments OperatorQueueAssignment[]
+  accountActions AccountActivity[] @relation("AccountActor")
+  accountHistory AccountActivity[] @relation("AccountTarget")
+  @@index([role, isActive, createdAt, id])
   @@map("users")
+}
+model AccountRateBucket {
+  keyHash String @map("key_hash") @db.Char(64)
+  windowStart DateTime @map("window_start") @db.Timestamptz(6)
+  count Int
+  @@id([keyHash, windowStart])
+  @@index([windowStart])
+  @@map("account_rate_buckets")
 }
 model Session {
   id String @id @default(uuid()) @db.Uuid
@@ -121,4 +135,31 @@ model QueueEvent {
   @@index([entryId, occurredAt])
   @@index([actorId])
   @@map("queue_events")
+}
+
+enum AccountAction {
+  ACCOUNT_CREATED
+  PROFILE_UPDATED
+  ACCOUNT_ACTIVATED
+  ACCOUNT_DEACTIVATED
+  ACCOUNT_DELETED
+}
+model AccountActivity {
+  id String @id @default(uuid()) @db.Uuid
+  actorId String @map("actor_id") @db.Uuid
+  targetUserId String @map("target_user_id") @db.Uuid
+  actorDisplayName String @map("actor_display_name") @db.VarChar(100)
+  actorEmail String @map("actor_email") @db.VarChar(254)
+  targetDisplayName String @map("target_display_name") @db.VarChar(100)
+  targetEmail String @map("target_email") @db.VarChar(254)
+  action AccountAction
+  occurredAt DateTime @default(now()) @map("occurred_at") @db.Timestamptz(6)
+  before Json
+  after Json
+  actor User @relation("AccountActor", fields: [actorId], references: [id], onDelete: Restrict)
+  target User @relation("AccountTarget", fields: [targetUserId], references: [id], onDelete: Restrict)
+  @@index([occurredAt, id])
+  @@index([actorId, occurredAt, id])
+  @@index([targetUserId, occurredAt, id])
+  @@map("account_activities")
 }

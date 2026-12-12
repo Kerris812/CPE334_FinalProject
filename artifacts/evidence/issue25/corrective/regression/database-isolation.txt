@@ -1,0 +1,3 @@
+issue25_api_jcni3s_test|/tmp/issue24-verification/pg
+issue25_migration_jcni3s_test|/tmp/issue24-verification/pg
+issue25_browser_jcni3s_test|/tmp/issue24-verification/pg

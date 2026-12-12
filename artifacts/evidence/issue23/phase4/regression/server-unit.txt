@@ -1,0 +1,13 @@
+Command: npm --prefix server run test:unit
+
+> restaurant-queue-server@0.1.0 test:unit
+> vitest run tests/unit
+
+
+ RUN  v5.1.0 /private/tmp/issue23-phase4.KWHx0u/checkout/server
+
+
+ Test Files  6 passed (6)
+      Tests  35 passed (35)
+   Start at  16:48:37
+   Duration  358ms (transform 68%, tests 16%, import 14%, worker 2%)

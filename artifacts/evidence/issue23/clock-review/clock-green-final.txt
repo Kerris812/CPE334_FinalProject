@@ -1,0 +1,9 @@
+Command: npm --prefix server exec -- vitest run server/tests/api/sprint3-registration-rate-limit.test.ts --maxWorkers=1 --no-file-parallelism
+
+ RUN  v5.1.0 /private/tmp/issue23-clock.SfAcdY/checkout
+
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  17:18:30
+   Duration  934ms (tests 76%, import 15%, transform 8%)

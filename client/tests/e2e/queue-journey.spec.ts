@@ -20,7 +20,7 @@ test.afterEach(async () => {
   if (queue && savedQueue) await db.queue.update({ where: { id: queue.id }, data: { lastSequence: savedQueue.lastSequence, state: savedQueue.state } });
 });
 test.afterAll(() => db.$disconnect());
-test('TEST-030 mobile empty, slow/error states, join and persisted my-queue reload', async ({ page }) => {
+test('TEST-030 mobile empty, slow/error states, join and persisted my-queue reload', async ({ page }, info) => {
   await page.setViewportSize({ width: 360, height: 780 }); await page.goto('/login');
   await page.getByLabel('Email').fill(customer.email); await page.getByLabel('Password', { exact: true }).fill(process.env.DEMO_CUSTOMER_PASSWORD ?? local.DEMO_CUSTOMER_PASSWORD); await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByLabel('Party size')).toBeVisible();
@@ -38,12 +38,12 @@ test('TEST-030 mobile empty, slow/error states, join and persisted my-queue relo
   await page.getByRole('link', { name: 'View my queue' }).click(); await page.reload(); await expect(page.getByText(`${queue.code}-0001`, { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   const entry = await db.queueEntry.findFirstOrThrow({ where: { customerId: customer.id } }); expect(await db.queueEvent.count({ where: { entryId: entry.id, eventType: 'JOINED', actorId: customer.id } })).toBe(1);
-  await page.screenshot({ path: '../artifacts/evidence/f05-routing/customer-regression-my-queue-mobile.png', fullPage: true });
+  await page.screenshot({ path: info.outputPath('customer-regression-my-queue-mobile.png'), fullPage: true });
 });
-test('anonymous public board renders only fixture public values without login', async ({ page }) => {
+test('anonymous public board renders only fixture public values without login', async ({ page }, info) => {
   await db.queueEntry.create({ data: { customerId: customer.id, queueId: queue.id, sequence: 10000n, displayNumber: `${queue.code}-10000`, partySize: 4, status: 'CALLED', counterId: (await db.serviceCounter.findFirstOrThrow({ where: { queueId: queue.id } })).id } });
   await page.setViewportSize({ width: 360, height: 780 }); await page.goto(`/board/${queue.id}`);
   await expect(page.getByText(`${queue.code}-10000`, { exact: true })).toBeVisible(); await expect(page.getByText('CALLED', { exact: true })).toBeVisible(); expect(await page.getByLabel('Password').count()).toBe(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await page.screenshot({ path: '../artifacts/evidence/f05-routing/customer-regression-public-board-mobile.png', fullPage: true });
+  await page.screenshot({ path: info.outputPath('customer-regression-public-board-mobile.png'), fullPage: true });
 });

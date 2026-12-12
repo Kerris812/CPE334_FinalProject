@@ -1,0 +1,6 @@
+Branch: feature/25-customer-history
+Base HEAD: b58b07e8340d7bb227c3d26f6745e68e9aecc1ec
+Regression-input manifest SHA-256: d168d28d6f55e4a37672a2764d541b3983841d5424692d7f057f830dc55775a1
+Files: 909
+Manifest covers tracked and nonignored untracked inputs, excluding Sprint 3 prose and generated Issue #25 evidence.
+Results and screenshots are independently checksummed in evidence-checksums.sha256.

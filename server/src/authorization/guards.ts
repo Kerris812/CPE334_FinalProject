@@ -12,8 +12,11 @@ function roleUser(res: Response, role: Role): Principal {
   if (user.role !== role) throw new ApiError(403, 'FORBIDDEN', 'You do not have permission to perform this action.');
   return user;
 }
-export function requireRole(role: Role): RequestHandler {
-  return (_req, res, next) => { roleUser(res, role); next(); };
+export function requireRole(...roles: Role[]): RequestHandler {
+  return (_req, res, next) => {
+    if (!roles.includes(currentUser(res).role)) throw new ApiError(403, 'FORBIDDEN', 'You do not have permission to perform this action.');
+    next();
+  };
 }
 const uuid = (value: unknown): value is string => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 const entryNotFound = () => new ApiError(404, 'ENTRY_NOT_FOUND', 'Queue entry not found.');

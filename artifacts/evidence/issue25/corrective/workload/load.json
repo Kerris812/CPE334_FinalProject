@@ -1,0 +1,45 @@
+{
+  "queueUsers": {
+    "customers": 18,
+    "operators": 2
+  },
+  "historicalEntries": 1000,
+  "rounds": 8,
+  "stableHistoryTraversalLimits": [
+    1,
+    25,
+    100
+  ],
+  "completedNewEntries": 144,
+  "operations": {
+    "join": {
+      "samples": 144,
+      "p95Ms": 32.29,
+      "maxMs": 47.08
+    },
+    "read": {
+      "samples": 476,
+      "p95Ms": 4.24,
+      "maxMs": 7.63
+    },
+    "call": {
+      "samples": 144,
+      "p95Ms": 7.03,
+      "maxMs": 47.19
+    },
+    "callIncludingEmpty": {
+      "samples": 144,
+      "p95Ms": 7.03,
+      "maxMs": 47.19
+    },
+    "history": {
+      "samples": 144,
+      "p95Ms": 3.28,
+      "maxMs": 5.92
+    }
+  },
+  "expectedEmptyCallConflicts": 0,
+  "percentile": "nearest rank; full HTTP response and JSON parse on loopback",
+  "targetP95Ms": 800,
+  "localTargetMet": true
+}

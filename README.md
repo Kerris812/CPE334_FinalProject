@@ -82,6 +82,25 @@ Seed preserves existing credentials and operational history. Changing an environ
 
 Fresh setup creates OPEN queues R/S, their dedicated counters and all four operator assignments. Existing queue numbers and history are preserved.
 
+### Provisioning a Manager
+
+Issue #77 adds account administration at `/manager/users`. Apply the latest additive migration and regenerate the Prisma client:
+
+```bash
+npm --prefix server run db:generate
+npm --prefix server run db:migrate
+```
+
+Set `MANAGER_EMAIL`, `MANAGER_DISPLAY_NAME` and `MANAGER_PASSWORD` in your ignored `server/.env`. Use an initial password of at least 15 characters within the existing 256-character sign-in limit. Then run:
+
+```bash
+npm --prefix server run account:create-manager
+```
+
+This controlled command creates a Manager without changing the existing demo users, queue assignments or service history. Rerunning it preserves an existing Manager's credentials and status; an email belonging to another role is rejected. Ordinary seed and public registration do not create Managers. Remove the initial setup password from local configuration after provisioning if it is no longer needed.
+
+Managers can search/filter/page Customer and Operator accounts, create accounts, edit names/emails, activate/deactivate and soft-delete. New Operators receive explicit R/S assignments. Manager access does not grant queue-operation permissions. Deactivation, deletion and email changes revoke sessions; Customers with active queue entries cannot be deactivated or deleted. Successful Manager changes and their audit snapshots commit together. Managers can open the read-only Activity log at `/manager/activity` from Accounts or their account menu, or choose View account activity for a specific account. Filters include Manager, target account, action and Bangkok date range, with server-side pagination. Historical names and emails remain visible after later edits or soft deletion; credentials are excluded. Issue #78 reuses migration 0006 and requires no additional migration.
+
 ### Starting the Server and Client
 
 Run in separate terminals:
@@ -94,6 +113,16 @@ npm --prefix client run dev
 Open **http://127.0.0.1:5173**. Customer pages are `/queues` and `/my-queue`; operators use `/operator/desk`. Anonymous boards are `/board`, `/board/R` and `/board/S`.
 
 The API defaults to port **3000**. Vite proxies `/api/v1` and `/health`; keep `WEB_ORIGIN` consistent with the browser hostname. Build with `npm --prefix server run build` and `npm --prefix client run build`.
+
+### Registration rate limiter configuration
+
+Use one randomly generated 32-byte secret encoded as 64 hex digits for `ACCOUNT_RATE_SECRET`. Store it in the ignored local server environment or the deployment's protected secret store. Every API replica must use the same secret and PostgreSQL database. Changing the secret starts new budgets, so coordinate rotation across replicas.
+
+Set `ACCOUNT_RATE_IP_MODE=direct` only when clients connect directly to the API. This mode uses the socket peer and ignores forwarding headers. A local browser reaching the API through Vite shares the proxy's loopback budget in direct mode.
+
+For a verified proxy path, set `ACCOUNT_RATE_IP_MODE=proxy` and list the exact trusted peer IP addresses in `ACCOUNT_RATE_TRUSTED_PROXIES` as comma-separated IPv4 or IPv6 literals. The immediate peer must be trusted. Each trusted proxy must append or replace forwarding data with the address it observed. The API walks `X-Forwarded-For` from right to left, stops at the first untrusted address, and ignores earlier entries. Missing or unusable source information gives a safe 503. Restrict access to the verified ingress and avoid broad peer allowlists or paths with unverified intermediaries.
+
+The repository's Nginx templates append forwarding data. The Cloud Run deployment workflow updates images on existing services and does not establish their live ingress settings or trusted peer chain. Verify those settings, including direct backend access and forwarded-header handling, before enabling registration on Cloud Run. Missing or invalid limiter configuration gives a safe 503 and leaves existing application routes available.
 
 ## Running Tests
 

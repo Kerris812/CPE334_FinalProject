@@ -1,0 +1,19 @@
+
+> restaurant-queue-server@0.1.0 db:migrate
+> prisma migrate deploy
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "issue24_red_test", schema "public" at "127.0.0.1:55451"
+
+5 migrations found in prisma/migrations
+
+Applying migration `0005_profile_manager_role`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 0005_profile_manager_role/
+    └─ migration.sql
+
+All migrations have been successfully applied.

@@ -1,0 +1,13 @@
+Command: npm --prefix server run test:database
+
+> restaurant-queue-server@0.1.0 test:database
+> vitest run tests/database --maxWorkers=1 --no-file-parallelism
+
+
+ RUN  v5.1.0 /private/tmp/issue23-clock.SfAcdY/checkout/server
+
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  17:18:31
+   Duration  3.60s (tests 91%, transform 7%, import 2%)

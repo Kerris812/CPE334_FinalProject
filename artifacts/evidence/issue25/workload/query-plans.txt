@@ -1,0 +1,65 @@
+unfiltered first page
+Limit  (cost=0.28..6.21 rows=26 width=104) (actual time=0.007..0.020 rows=26 loops=1)
+  Buffers: shared hit=24
+  ->  Nested Loop  (cost=0.28..230.29 rows=1008 width=104) (actual time=0.006..0.019 rows=26 loops=1)
+        Join Filter: (queue.id = entry.queue_id)
+        Rows Removed by Join Filter: 9
+        Buffers: shared hit=24
+        ->  Index Scan Backward using queue_entries_customer_id_joined_at_id_idx on queue_entries entry  (cost=0.28..191.47 rows=1008 width=77) (actual time=0.002..0.005 rows=26 loops=1)
+              Index Cond: (customer_id = 'a8327d21-2db9-4a0f-8899-73cea1b92fbb'::uuid)
+              Filter: (status = ANY ('{COMPLETED,CANCELLED,NO_SHOW}'::"EntryStatus"[]))
+              Buffers: shared hit=23
+        ->  Materialize  (cost=0.00..1.03 rows=2 width=43) (actual time=0.000..0.000 rows=1 loops=26)
+              Buffers: shared hit=1
+              ->  Seq Scan on queues queue  (cost=0.00..1.02 rows=2 width=43) (actual time=0.002..0.002 rows=2 loops=1)
+                    Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=8
+Planning Time: 0.096 ms
+Execution Time: 0.026 ms
+filtered first page
+Limit  (cost=93.77..93.78 rows=5 width=104) (actual time=0.859..0.860 rows=26 loops=1)
+  Buffers: shared hit=32
+  ->  Sort  (cost=93.77..93.78 rows=5 width=104) (actual time=0.858..0.859 rows=26 loops=1)
+        Sort Key: entry.joined_at DESC, entry.id DESC
+        Sort Method: top-N heapsort  Memory: 28kB
+        Buffers: shared hit=32
+        ->  Nested Loop  (cost=0.00..93.71 rows=5 width=104) (actual time=0.006..0.763 rows=1008 loops=1)
+              Join Filter: (queue.id = entry.queue_id)
+              Rows Removed by Join Filter: 500
+              Buffers: shared hit=32
+              ->  Seq Scan on queue_entries entry  (cost=0.00..92.49 rows=5 width=77) (actual time=0.003..0.429 rows=1008 loops=1)
+                    Filter: ((customer_id = 'a8327d21-2db9-4a0f-8899-73cea1b92fbb'::uuid) AND (status = ANY ('{COMPLETED,CANCELLED,NO_SHOW}'::"EntryStatus"[])) AND (status = ('COMPLETED'::cstring)::"EntryStatus") AND (CASE status WHEN 'COMPLETED'::"EntryStatus" THEN completed_at WHEN 'CANCELLED'::"EntryStatus" THEN cancelled_at WHEN 'NO_SHOW'::"EntryStatus" THEN no_show_at ELSE NULL::timestamp with time zone END >= ('2026-12-08T17:00:00.000Z'::cstring)::timestamp with time zone) AND (CASE status WHEN 'COMPLETED'::"EntryStatus" THEN completed_at WHEN 'CANCELLED'::"EntryStatus" THEN cancelled_at WHEN 'NO_SHOW'::"EntryStatus" THEN no_show_at ELSE NULL::timestamp with time zone END < ('2026-12-10T17:00:00.000Z'::cstring)::timestamp with time zone))
+                    Rows Removed by Filter: 136
+                    Buffers: shared hit=31
+              ->  Materialize  (cost=0.00..1.03 rows=2 width=43) (actual time=0.000..0.000 rows=1 loops=1008)
+                    Buffers: shared hit=1
+                    ->  Seq Scan on queues queue  (cost=0.00..1.02 rows=2 width=43) (actual time=0.001..0.001 rows=2 loops=1)
+                          Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=8
+Planning Time: 0.083 ms
+Execution Time: 0.866 ms
+filtered next page
+Limit  (cost=105.14..105.16 rows=4 width=104) (actual time=0.976..0.977 rows=26 loops=1)
+  Buffers: shared hit=32
+  ->  Sort  (cost=105.14..105.16 rows=4 width=104) (actual time=0.976..0.976 rows=26 loops=1)
+        Sort Key: entry.joined_at DESC, entry.id DESC
+        Sort Method: top-N heapsort  Memory: 28kB
+        Buffers: shared hit=32
+        ->  Nested Loop  (cost=0.00..105.10 rows=4 width=104) (actual time=0.010..0.877 rows=983 loops=1)
+              Join Filter: (queue.id = entry.queue_id)
+              Rows Removed by Join Filter: 492
+              Buffers: shared hit=32
+              ->  Seq Scan on queue_entries entry  (cost=0.00..103.93 rows=4 width=77) (actual time=0.006..0.549 rows=983 loops=1)
+                    Filter: ((customer_id = 'a8327d21-2db9-4a0f-8899-73cea1b92fbb'::uuid) AND (status = ANY ('{COMPLETED,CANCELLED,NO_SHOW}'::"EntryStatus"[])) AND (status = ('COMPLETED'::cstring)::"EntryStatus") AND (ROW(joined_at, id) < ROW(('2026-12-10T15:34:00.000000Z'::cstring)::timestamp with time zone, '8da27ee8-f5b7-4e92-8ea4-618887145790'::uuid)) AND (CASE status WHEN 'COMPLETED'::"EntryStatus" THEN completed_at WHEN 'CANCELLED'::"EntryStatus" THEN cancelled_at WHEN 'NO_SHOW'::"EntryStatus" THEN no_show_at ELSE NULL::timestamp with time zone END >= ('2026-12-08T17:00:00.000Z'::cstring)::timestamp with time zone) AND (CASE status WHEN 'COMPLETED'::"EntryStatus" THEN completed_at WHEN 'CANCELLED'::"EntryStatus" THEN cancelled_at WHEN 'NO_SHOW'::"EntryStatus" THEN no_show_at ELSE NULL::timestamp with time zone END < ('2026-12-10T17:00:00.000Z'::cstring)::timestamp with time zone))
+                    Rows Removed by Filter: 161
+                    Buffers: shared hit=31
+              ->  Materialize  (cost=0.00..1.03 rows=2 width=43) (actual time=0.000..0.000 rows=2 loops=983)
+                    Buffers: shared hit=1
+                    ->  Seq Scan on queues queue  (cost=0.00..1.02 rows=2 width=43) (actual time=0.001..0.001 rows=2 loops=1)
+                          Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=8
+Planning Time: 0.096 ms
+Execution Time: 0.984 ms

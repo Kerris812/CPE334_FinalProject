@@ -1,3 +1,6 @@
 @import './styles/tokens.css';
 @import './styles/typography.css';
 @import './styles/shared.css';
+@import './styles/buttons.css';
+@import './styles/history.css';
+@import './styles/manager.css';

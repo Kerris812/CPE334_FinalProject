@@ -2,7 +2,7 @@ import { dashboardQueue, dashboardSnapshot } from '../operator-dashboard-fixture
 import { expect, test } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { originalTypography, currentTypography } from './typography-baseline';
-const root = '../artifacts/evidence/app-visual-system';
+const root = process.env.VISUAL_EVIDENCE_DIR ?? '../artifacts/evidence/app-visual-system';
 const pages = ['login', 'queues', 'my-queue', 'board', 'operator'] as const;
 const entry = { id: 'visual-entry', queueCode: 'R', displayNumber: 'R-10000', partySize: 4, status: 'WAITING', joinedAt: '2026-11-07T04:55:00.000Z' };
 const queues = [{ id: 'queue-r', code: 'R', name: 'Restaurant Waiting Queue', state: 'OPEN' }, { id: 'queue-s', code: 'S', name: 'Large Party Waiting Queue', state: 'OPEN' }];
@@ -56,7 +56,12 @@ for (const width of [360, 1440]) for (const name of pages) {
       if (!['error','loading','empty'].includes(state) || (name === 'login' && state === 'empty')) {
         const actual = await currentTypography(page, name);
         const expected = Object.fromEntries(Object.keys(actual).map(key => [key, reference[key]]));
-        if (actual.wordmark) expected.wordmark = { family: 'Georgia, \"Times New Roman\", serif', size: width === 360 ? '32px' : '48px', weight: '700' };
+        if (actual.wordmark) expected.wordmark = { family: 'Georgia, \"Times New Roman\", serif', size: width === 360 ? '18px' : '22px', weight: '700' };
+        // Shared controls follow the Manager system; queue numbers and status typography retain their baseline.
+        if (actual.identity) expected.identity = { ...reference.identity, size: '13px', weight: '600' };
+        if (actual['board-link']) expected['board-link'] = { ...reference['board-link'], size: '13px', weight: '400' };
+        for (const control of ['button', 'submit']) if (actual[control]) expected[control] = { ...reference[control], size: '15px', weight: '600' };
+        if (actual.role) expected.role = { ...reference.role, size: '12px', weight: '600' };
         writeFileSync(`${root}/typography-${name}-${width}.json`, JSON.stringify({ reference: expected, actual }, null, 2));
         expect(actual).toEqual(expected);
       }

@@ -57,11 +57,11 @@ test('public board reserves large type for numbers and uses accessible quiet con
   const nav = page.getByRole('navigation', { name: 'Queue displays' });
   expect(await nav.evaluate(element => element.closest('.public-board') === null)).toBe(true);
   await expect(board).toHaveCSS('background-color', 'rgb(255, 252, 247)');
-  await expect(board.locator('.public-board-header')).toHaveCSS('background-color', 'rgb(246, 233, 234)');
-  await expect(page.getByRole('button', { name: 'Refresh', exact: true })).toHaveCSS('background-color', 'rgb(111, 14, 34)');
+  await expect(board.locator('.public-board-header')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(page.getByRole('button', { name: 'Refresh', exact: true })).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   await expect(page.getByRole('button', { name: 'Back', exact: true })).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   await expect(nav.locator('[aria-current="page"]')).toHaveText(`Queue ${queue.code}`);
-  await expect(nav.locator('[aria-current="page"]')).toHaveCSS('color', 'rgb(251, 243, 230)');
+  await expect(nav.locator('[aria-current="page"]')).toHaveCSS('color', 'rgb(255, 255, 255)');
   for (const width of [1440, 1024, 768, 360]) {
     await page.setViewportSize({ width, height: 900 }); await expect(number).toBeVisible();
     const fontSize = await number.evaluate(element => parseFloat(getComputedStyle(element).fontSize));
@@ -81,7 +81,7 @@ test('public board reserves large type for numbers and uses accessible quiet con
 });
 test('home public board navigation is visible and opens the seeded board without login', async ({ page, context }) => {
   await page.goto('/');
-  const link = page.getByRole('link', { name: 'View public board' });
+  const link = page.getByRole('link', { name: 'Public board' });
   await expect(link).toBeVisible(); await expect(link).toHaveAttribute('href', '/board');
   await page.screenshot({ path: '/tmp/cpe334-home-public-board-link.png', fullPage: true });
   await link.click(); await expect(page).toHaveURL(/\/board$/);

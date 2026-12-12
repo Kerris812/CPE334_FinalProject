@@ -1,0 +1,4 @@
+Command: npm --prefix server run build
+
+> restaurant-queue-server@0.1.0 build
+> tsc -p tsconfig.build.json

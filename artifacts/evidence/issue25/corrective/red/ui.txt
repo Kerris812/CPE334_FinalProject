@@ -1,0 +1,1763 @@
+Command: npm --prefix client run test:ui -- -t failed refresh
+
+> restaurant-queue-client@0.1.0 test:ui
+> vitest run tests/ui -t failed refresh
+
+
+ RUN  v5.1.0 /private/tmp/issue25-corrective-red/candidate.CbTFoJ/client
+
+ ❯ tests/ui/sprint3-history.test.tsx (8 tests | 2 failed | 6 skipped) 2346ms
+   × a failed refresh retains the last timestamp and explicitly marks authorized results stale until retry 1320ms
+   × a failed refresh preserves data only until a later denial 1025ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/ui/sprint3-history.test.tsx > a failed refresh retains the last timestamp and explicitly marks authorized results stale until retry
+TestingLibraryElementError: Unable to find an element with the text: /Showing stale results/i. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app-shell app-shell--customer "
+    >
+      <header
+        class="app-header"
+      >
+        <div
+          class="app-header-inner"
+        >
+          <a
+            class="app-brand"
+            href="/queues"
+          >
+            <svg
+              aria-hidden="true"
+              class="app-logo"
+              fill="none"
+              height="48"
+              stroke="currentColor"
+              stroke-width="1.5"
+              viewBox="0 0 48 48"
+              width="48"
+            >
+              <path
+                d="m24 2 19 11v22L24 46 5 35V13Z"
+              />
+              <path
+                d="M15 13v9c0 5 8 5 8 0v-9m-4 0v23m14-23c-5 5-7 10-7 15h7m0-15v23"
+              />
+            </svg>
+            <h1
+              class="app-wordmark"
+            >
+              Nai Cha Restaurant Queue
+            </h1>
+          </a>
+          <div
+            class="header-account account-identity"
+          >
+            <button
+              aria-controls="_r_0_"
+              aria-expanded="false"
+              aria-label="Account: Fixture, Customer"
+              class="account-trigger"
+              type="button"
+            >
+              <span
+                aria-hidden="true"
+                class="account-avatar"
+              >
+                F
+              </span>
+              <span
+                class="customer-user-details"
+              >
+                <strong>
+                  Fixture
+                </strong>
+                <span
+                  class="customer-user-role"
+                >
+                  Customer
+                </span>
+              </span>
+              <span
+                class="account-chevron"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="m6 9 6 6 6-6"
+                  />
+                </svg>
+              </span>
+            </button>
+            <div
+              class="account-dropdown"
+              hidden=""
+              id="_r_0_"
+            >
+              <a
+                href="/queues"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"
+                  />
+                </svg>
+                Home
+              </a>
+              <a
+                href="/account/profile"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <circle
+                    cx="12"
+                    cy="8"
+                    r="3"
+                  />
+                  <path
+                    d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"
+                  />
+                </svg>
+                My Profile
+              </a>
+              <a
+                aria-current="page"
+                href="/customer/history"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="8"
+                  />
+                  <path
+                    d="M12 7v5l3 2"
+                  />
+                </svg>
+                My History
+              </a>
+              <button
+                aria-busy="false"
+                type="button"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="M10 3H5v18h5m-1-9h12m-4-4 4 4-4 4"
+                  />
+                </svg>
+                Log out
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+      <main
+        class="app-content "
+      >
+        <nav
+          aria-label="Public display"
+        >
+          <a
+            class="board-link"
+            href="/board"
+          >
+            View public board
+          </a>
+        </nav>
+        <div
+          class="history-page"
+        >
+          <div
+            class="ui-page-header "
+          >
+            <h2
+              class=""
+              id="history-title"
+            >
+              My Queue History
+            </h2>
+          </div>
+          <p
+            class="ui-card-description"
+          >
+            Review your previous restaurant queue visits.
+          </p>
+          <nav
+            aria-label="Customer queues"
+            class="history-actions"
+          >
+            <a
+              class="ui-ghost-link"
+              href="/my-queue"
+            >
+              Back to My Queue
+            </a>
+            <a
+              class="ui-ghost-link"
+              href="/queues"
+            >
+              Queues
+            </a>
+          </nav>
+          <section
+            class="ui-card "
+          >
+            <header
+              class="ui-card-header "
+            >
+              <h3
+                class="ui-card-title"
+              >
+                Filters
+              </h3>
+            </header>
+            <div
+              class="ui-card-body"
+            >
+              <form
+                novalidate=""
+              >
+                <p
+                  id="history-date-hint"
+                >
+                  Outcome date — Bangkok time. Leave both dates blank to see all history.
+                </p>
+                <div
+                  class="history-fields"
+                >
+                  <div>
+                    <label
+                      for="history-status"
+                    >
+                      Status
+                    </label>
+                    <select
+                      aria-invalid="false"
+                      id="history-status"
+                    >
+                      <option
+                        value=""
+                      >
+                        All outcomes
+                      </option>
+                      <option
+                        value="COMPLETED"
+                      >
+                        Completed
+                      </option>
+                      <option
+                        value="CANCELLED"
+                      >
+                        Cancelled
+                      </option>
+                      <option
+                        value="NO_SHOW"
+                      >
+                        No-show
+                      </option>
+                    </select>
+                  </div>
+                  <div>
+                    <label
+                      for="history-fromDate"
+                    >
+                      From date
+                    </label>
+                    <input
+                      aria-describedby="history-date-hint"
+                      aria-invalid="false"
+                      id="history-fromDate"
+                      type="date"
+                      value=""
+                    />
+                  </div>
+                  <div>
+                    <label
+                      for="history-toDate"
+                    >
+                      To date
+                    </label>
+                    <input
+                      aria-describedby="history-date-hint"
+                      aria-invalid="false"
+                      id="history-toDate"
+                      type="date"
+                      value=""
+                    />
+                  </div>
+                </div>
+                <div
+                  class="history-actions"
+                >
+                  <button
+                    class="ui-button ui-button--primary "
+                    type="submit"
+                  >
+                    <span
+                      class="ui-button-label"
+                    >
+                      Apply filters
+                    </span>
+                  </button>
+                  <button
+                    class="ui-button ui-button--secondary "
+                    type="button"
+                  >
+                    <span
+                      class="ui-button-label"
+                    >
+                      Clear filters
+                    </span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </section>
+          <section
+            aria-labelledby="history-results"
+          >
+            <div
+              class="history-actions history-results-heading"
+            >
+              <h3
+                id="history-results"
+                tabindex="-1"
+              >
+                Previous visits
+              </h3>
+              <button
+                class="ui-button ui-button--secondary "
+              >
+                <span
+                  class="ui-button-label"
+                >
+                  Refresh latest
+                </span>
+              </button>
+            </div>
+            <p>
+              Times are shown in Bangkok. Refresh latest to see recently finished visits.
+            </p>
+            <section
+              class="ui-card "
+            >
+              <div
+                class="ui-card-body"
+              >
+                <div
+                  class="ui-state ui-error "
+                  role="alert"
+                >
+                  <svg
+                    aria-hidden="true"
+                    fill="none"
+                    height="40"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    viewBox="0 0 24 24"
+                    width="40"
+                  >
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="9"
+                    />
+                    <path
+                      d="M12 7v6m0 3v1"
+                    />
+                  </svg>
+                  <h3>
+                    Unable to load history.
+                  </h3>
+                  <button
+                    class="ui-button ui-button--secondary "
+                  >
+                    <span
+                      class="ui-button-label"
+                    >
+                      Retry
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </section>
+            <div
+              class="history-actions"
+            />
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app-shell app-shell--customer "
+    >
+      <header
+        class="app-header"
+      >
+        <div
+          class="app-header-inner"
+        >
+          <a
+            class="app-brand"
+            href="/queues"
+          >
+            <svg
+              aria-hidden="true"
+              class="app-logo"
+              fill="none"
+              height="48"
+              stroke="currentColor"
+              stroke-width="1.5"
+              viewBox="0 0 48 48"
+              width="48"
+            >
+              <path
+                d="m24 2 19 11v22L24 46 5 35V13Z"
+              />
+              <path
+                d="M15 13v9c0 5 8 5 8 0v-9m-4 0v23m14-23c-5 5-7 10-7 15h7m0-15v23"
+              />
+            </svg>
+            <h1
+              class="app-wordmark"
+            >
+              Nai Cha Restaurant Queue
+            </h1>
+          </a>
+          <div
+            class="header-account account-identity"
+          >
+            <button
+              aria-controls="_r_0_"
+              aria-expanded="false"
+              aria-label="Account: Fixture, Customer"
+              class="account-trigger"
+              type="button"
+            >
+              <span
+                aria-hidden="true"
+                class="account-avatar"
+              >
+                F
+              </span>
+              <span
+                class="customer-user-details"
+              >
+                <strong>
+                  Fixture
+                </strong>
+                <span
+                  class="customer-user-role"
+                >
+                  Customer
+                </span>
+              </span>
+              <span
+                class="account-chevron"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="m6 9 6 6 6-6"
+                  />
+                </svg>
+              </span>
+            </button>
+            <div
+              class="account-dropdown"
+              hidden=""
+              id="_r_0_"
+            >
+              <a
+                href="/queues"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"
+                  />
+                </svg>
+                Home
+              </a>
+              <a
+                href="/account/profile"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <circle
+                    cx="12"
+                    cy="8"
+                    r="3"
+                  />
+                  <path
+                    d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"
+                  />
+                </svg>
+                My Profile
+              </a>
+              <a
+                aria-current="page"
+                href="/customer/history"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="8"
+                  />
+                  <path
+                    d="M12 7v5l3 2"
+                  />
+                </svg>
+                My History
+              </a>
+              <button
+                aria-busy="false"
+                type="button"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="M10 3H5v18h5m-1-9h12m-4-4 4 4-4 4"
+                  />
+                </svg>
+                Log out
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+      <main
+        class="app-content "
+      >
+        <nav
+          aria-label="Public display"
+        >
+          <a
+            class="board-link"
+            href="/board"
+          >
+            View public board
+          </a>
+        </nav>
+        <div
+          class="history-page"
+        >
+          <div
+            class="ui-page-header "
+          >
+            <h2
+              class=""
+              id="history-title"
+            >
+              My Queue History
+            </h2>
+          </div>
+          <p
+            class="ui-card-description"
+          >
+            Review your previous restaurant queue visits.
+          </p>
+          <nav
+            aria-label="Customer queues"
+            class="history-actions"
+          >
+            <a
+              class="ui-ghost-link"
+              href="/my-queue"
+            >
+              Back to My Queue
+            </a>
+            <a
+              class="ui-ghost-link"
+              href="/queues"
+            >
+              Queues
+            </a>
+          </nav>
+          <section
+            class="ui-card "
+          >
+            <header
+              class="ui-card-header "
+            >
+              <h3
+                class="ui-card-title"
+              >
+                Filters
+              </h3>
+            </header>
+            <div
+              class="ui-card-body"
+            >
+              <form
+                novalidate=""
+              >
+                <p
+                  id="history-date-hint"
+                >
+                  Outcome date — Bangkok time. Leave both dates blank to see all history.
+                </p>
+                <div
+                  class="history-fields"
+                >
+                  <div>
+                    <label
+                      for="history-status"
+                    >
+                      Status
+                    </label>
+                    <select
+                      aria-invalid="false"
+                      id="history-status"
+                    >
+                      <option
+                        value=""
+                      >
+                        All outcomes
+                      </option>
+                      <option
+                        value="COMPLETED"
+                      >
+                        Completed
+                      </option>
+                      <option
+                        value="CANCELLED"
+                      >
+                        Cancelled
+                      </option>
+                      <option
+                        value="NO_SHOW"
+                      >
+                        No-show
+                      </option>
+                    </select>
+                  </div>
+                  <div>
+                    <label
+                      for="history-fromDate"
+                    >
+                      From date
+                    </label>
+                    <input
+                      aria-describedby="history-date-hint"
+                      aria-invalid="false"
+                      id="history-fromDate"
+                      type="date"
+                      value=""
+                    />
+                  </div>
+                  <div>
+                    <label
+                      for="history-toDate"
+                    >
+                      To date
+                    </label>
+                    <input
+                      aria-describedby="history-date-hint"
+                      aria-invalid="false"
+                      id="history-toDate"
+                      type="date"
+                      value=""
+                    />
+                  </div>
+                </div>
+                <div
+                  class="history-actions"
+                >
+                  <button
+                    class="ui-button ui-button--primary "
+                    type="submit"
+                  >
+                    <span
+                      class="ui-button-label"
+                    >
+                      Apply filters
+                    </span>
+                  </button>
+                  <button
+                    class="ui-button ui-button--secondary "
+                    type="button"
+                  >
+                    <span
+                      class="ui-button-label"
+                    >
+                      Clear filters
+                    </span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </section>
+          <section
+            aria-labelledby="history-results"
+          >
+            <div
+              class="history-actions history-results-heading"
+            >
+              <h3
+                id="history-results"
+                tabindex="-1"
+              >
+                Previous visits
+              </h3>
+              <button
+                class="ui-button ui-button--secondary "
+              >
+                <span
+                  class="ui-button-label"
+                >
+                  Refresh latest
+                </span>
+              </button>
+            </div>
+            <p>
+              Times are shown in Bangkok. Refresh latest to see recently finished visits.
+            </p>
+            <section
+              class="ui-card "
+            >
+              <div
+                class="ui-card-body"
+              >
+                <div
+                  class="ui-state ui-error "
+                  role="alert"
+                >
+                  <svg
+                    aria-hidden="true"
+                    fill="none"
+                    height="40"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    viewBox="0 0 24 24"
+                    width="40"
+                  >
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="9"
+                    />
+                    <path
+                      d="M12 7v6m0 3v1"
+                    />
+                  </svg>
+                  <h3>
+                    Unable to load history.
+                  </h3>
+                  <button
+                    class="ui-button ui-button--secondary "
+                  >
+                    <span
+                      class="ui-button-label"
+                    >
+                      Retry
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </section>
+            <div
+              class="history-actions"
+            />
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+ ❯ waitForWrapper ../../../../../Users/chanya/Desktop/CPE334_FinalProject/client/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ ../../../../../Users/chanya/Desktop/CPE334_FinalProject/client/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ tests/ui/sprint3-history.test.tsx:101:16
+     99|   const updated = screen.getByText(/Updated/).textContent;
+    100|   fireEvent.click(button('Refresh latest'));
+    101|   await screen.findByText(/Showing stale results/i);
+       |                ^
+    102|   expect(screen.getByText('R-0007')).toBeTruthy();
+    103|   expect(screen.getByText(/Updated/).textContent).toBe(updated);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/ui/sprint3-history.test.tsx > a failed refresh preserves data only until a later denial
+TestingLibraryElementError: Unable to find an element with the text: /Showing stale results/i. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app-shell app-shell--customer "
+    >
+      <header
+        class="app-header"
+      >
+        <div
+          class="app-header-inner"
+        >
+          <a
+            class="app-brand"
+            href="/queues"
+          >
+            <svg
+              aria-hidden="true"
+              class="app-logo"
+              fill="none"
+              height="48"
+              stroke="currentColor"
+              stroke-width="1.5"
+              viewBox="0 0 48 48"
+              width="48"
+            >
+              <path
+                d="m24 2 19 11v22L24 46 5 35V13Z"
+              />
+              <path
+                d="M15 13v9c0 5 8 5 8 0v-9m-4 0v23m14-23c-5 5-7 10-7 15h7m0-15v23"
+              />
+            </svg>
+            <h1
+              class="app-wordmark"
+            >
+              Nai Cha Restaurant Queue
+            </h1>
+          </a>
+          <div
+            class="header-account account-identity"
+          >
+            <button
+              aria-controls="_r_1_"
+              aria-expanded="false"
+              aria-label="Account: Fixture, Customer"
+              class="account-trigger"
+              type="button"
+            >
+              <span
+                aria-hidden="true"
+                class="account-avatar"
+              >
+                F
+              </span>
+              <span
+                class="customer-user-details"
+              >
+                <strong>
+                  Fixture
+                </strong>
+                <span
+                  class="customer-user-role"
+                >
+                  Customer
+                </span>
+              </span>
+              <span
+                class="account-chevron"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="m6 9 6 6 6-6"
+                  />
+                </svg>
+              </span>
+            </button>
+            <div
+              class="account-dropdown"
+              hidden=""
+              id="_r_1_"
+            >
+              <a
+                href="/queues"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"
+                  />
+                </svg>
+                Home
+              </a>
+              <a
+                href="/account/profile"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <circle
+                    cx="12"
+                    cy="8"
+                    r="3"
+                  />
+                  <path
+                    d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"
+                  />
+                </svg>
+                My Profile
+              </a>
+              <a
+                aria-current="page"
+                href="/customer/history"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="8"
+                  />
+                  <path
+                    d="M12 7v5l3 2"
+                  />
+                </svg>
+                My History
+              </a>
+              <button
+                aria-busy="false"
+                type="button"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="M10 3H5v18h5m-1-9h12m-4-4 4 4-4 4"
+                  />
+                </svg>
+                Log out
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+      <main
+        class="app-content "
+      >
+        <nav
+          aria-label="Public display"
+        >
+          <a
+            class="board-link"
+            href="/board"
+          >
+            View public board
+          </a>
+        </nav>
+        <div
+          class="history-page"
+        >
+          <div
+            class="ui-page-header "
+          >
+            <h2
+              class=""
+              id="history-title"
+            >
+              My Queue History
+            </h2>
+          </div>
+          <p
+            class="ui-card-description"
+          >
+            Review your previous restaurant queue visits.
+          </p>
+          <nav
+            aria-label="Customer queues"
+            class="history-actions"
+          >
+            <a
+              class="ui-ghost-link"
+              href="/my-queue"
+            >
+              Back to My Queue
+            </a>
+            <a
+              class="ui-ghost-link"
+              href="/queues"
+            >
+              Queues
+            </a>
+          </nav>
+          <section
+            class="ui-card "
+          >
+            <header
+              class="ui-card-header "
+            >
+              <h3
+                class="ui-card-title"
+              >
+                Filters
+              </h3>
+            </header>
+            <div
+              class="ui-card-body"
+            >
+              <form
+                novalidate=""
+              >
+                <p
+                  id="history-date-hint"
+                >
+                  Outcome date — Bangkok time. Leave both dates blank to see all history.
+                </p>
+                <div
+                  class="history-fields"
+                >
+                  <div>
+                    <label
+                      for="history-status"
+                    >
+                      Status
+                    </label>
+                    <select
+                      aria-invalid="false"
+                      id="history-status"
+                    >
+                      <option
+                        value=""
+                      >
+                        All outcomes
+                      </option>
+                      <option
+                        value="COMPLETED"
+                      >
+                        Completed
+                      </option>
+                      <option
+                        value="CANCELLED"
+                      >
+                        Cancelled
+                      </option>
+                      <option
+                        value="NO_SHOW"
+                      >
+                        No-show
+                      </option>
+                    </select>
+                  </div>
+                  <div>
+                    <label
+                      for="history-fromDate"
+                    >
+                      From date
+                    </label>
+                    <input
+                      aria-describedby="history-date-hint"
+                      aria-invalid="false"
+                      id="history-fromDate"
+                      type="date"
+                      value=""
+                    />
+                  </div>
+                  <div>
+                    <label
+                      for="history-toDate"
+                    >
+                      To date
+                    </label>
+                    <input
+                      aria-describedby="history-date-hint"
+                      aria-invalid="false"
+                      id="history-toDate"
+                      type="date"
+                      value=""
+                    />
+                  </div>
+                </div>
+                <div
+                  class="history-actions"
+                >
+                  <button
+                    class="ui-button ui-button--primary "
+                    type="submit"
+                  >
+                    <span
+                      class="ui-button-label"
+                    >
+                      Apply filters
+                    </span>
+                  </button>
+                  <button
+                    class="ui-button ui-button--secondary "
+                    type="button"
+                  >
+                    <span
+                      class="ui-button-label"
+                    >
+                      Clear filters
+                    </span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </section>
+          <section
+            aria-labelledby="history-results"
+          >
+            <div
+              class="history-actions history-results-heading"
+            >
+              <h3
+                id="history-results"
+                tabindex="-1"
+              >
+                Previous visits
+              </h3>
+              <button
+                class="ui-button ui-button--secondary "
+              >
+                <span
+                  class="ui-button-label"
+                >
+                  Refresh latest
+                </span>
+              </button>
+            </div>
+            <p>
+              Times are shown in Bangkok. Refresh latest to see recently finished visits.
+            </p>
+            <section
+              class="ui-card "
+            >
+              <div
+                class="ui-card-body"
+              >
+                <div
+                  class="ui-state ui-error "
+                  role="alert"
+                >
+                  <svg
+                    aria-hidden="true"
+                    fill="none"
+                    height="40"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    viewBox="0 0 24 24"
+                    width="40"
+                  >
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="9"
+                    />
+                    <path
+                      d="M12 7v6m0 3v1"
+                    />
+                  </svg>
+                  <h3>
+                    Unable to load history.
+                  </h3>
+                  <button
+                    class="ui-button ui-button--secondary "
+                  >
+                    <span
+                      class="ui-button-label"
+                    >
+                      Retry
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </section>
+            <div
+              class="history-actions"
+            />
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app-shell app-shell--customer "
+    >
+      <header
+        class="app-header"
+      >
+        <div
+          class="app-header-inner"
+        >
+          <a
+            class="app-brand"
+            href="/queues"
+          >
+            <svg
+              aria-hidden="true"
+              class="app-logo"
+              fill="none"
+              height="48"
+              stroke="currentColor"
+              stroke-width="1.5"
+              viewBox="0 0 48 48"
+              width="48"
+            >
+              <path
+                d="m24 2 19 11v22L24 46 5 35V13Z"
+              />
+              <path
+                d="M15 13v9c0 5 8 5 8 0v-9m-4 0v23m14-23c-5 5-7 10-7 15h7m0-15v23"
+              />
+            </svg>
+            <h1
+              class="app-wordmark"
+            >
+              Nai Cha Restaurant Queue
+            </h1>
+          </a>
+          <div
+            class="header-account account-identity"
+          >
+            <button
+              aria-controls="_r_1_"
+              aria-expanded="false"
+              aria-label="Account: Fixture, Customer"
+              class="account-trigger"
+              type="button"
+            >
+              <span
+                aria-hidden="true"
+                class="account-avatar"
+              >
+                F
+              </span>
+              <span
+                class="customer-user-details"
+              >
+                <strong>
+                  Fixture
+                </strong>
+                <span
+                  class="customer-user-role"
+                >
+                  Customer
+                </span>
+              </span>
+              <span
+                class="account-chevron"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="m6 9 6 6 6-6"
+                  />
+                </svg>
+              </span>
+            </button>
+            <div
+              class="account-dropdown"
+              hidden=""
+              id="_r_1_"
+            >
+              <a
+                href="/queues"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"
+                  />
+                </svg>
+                Home
+              </a>
+              <a
+                href="/account/profile"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <circle
+                    cx="12"
+                    cy="8"
+                    r="3"
+                  />
+                  <path
+                    d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"
+                  />
+                </svg>
+                My Profile
+              </a>
+              <a
+                aria-current="page"
+                href="/customer/history"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="8"
+                  />
+                  <path
+                    d="M12 7v5l3 2"
+                  />
+                </svg>
+                My History
+              </a>
+              <button
+                aria-busy="false"
+                type="button"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="M10 3H5v18h5m-1-9h12m-4-4 4 4-4 4"
+                  />
+                </svg>
+                Log out
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+      <main
+        class="app-content "
+      >
+        <nav
+          aria-label="Public display"
+        >
+          <a
+            class="board-link"
+            href="/board"
+          >
+            View public board
+          </a>
+        </nav>
+        <div
+          class="history-page"
+        >
+          <div
+            class="ui-page-header "
+          >
+            <h2
+              class=""
+              id="history-title"
+            >
+              My Queue History
+            </h2>
+          </div>
+          <p
+            class="ui-card-description"
+          >
+            Review your previous restaurant queue visits.
+          </p>
+          <nav
+            aria-label="Customer queues"
+            class="history-actions"
+          >
+            <a
+              class="ui-ghost-link"
+              href="/my-queue"
+            >
+              Back to My Queue
+            </a>
+            <a
+              class="ui-ghost-link"
+              href="/queues"
+            >
+              Queues
+            </a>
+          </nav>
+          <section
+            class="ui-card "
+          >
+            <header
+              class="ui-card-header "
+            >
+              <h3
+                class="ui-card-title"
+              >
+                Filters
+              </h3>
+            </header>
+            <div
+              class="ui-card-body"
+            >
+              <form
+                novalidate=""
+              >
+                <p
+                  id="history-date-hint"
+                >
+                  Outcome date — Bangkok time. Leave both dates blank to see all history.
+                </p>
+                <div
+                  class="history-fields"
+                >
+                  <div>
+                    <label
+                      for="history-status"
+                    >
+                      Status
+                    </label>
+                    <select
+                      aria-invalid="false"
+                      id="history-status"
+                    >
+                      <option
+                        value=""
+                      >
+                        All outcomes
+                      </option>
+                      <option
+                        value="COMPLETED"
+                      >
+                        Completed
+                      </option>
+                      <option
+                        value="CANCELLED"
+                      >
+                        Cancelled
+                      </option>
+                      <option
+                        value="NO_SHOW"
+                      >
+                        No-show
+                      </option>
+                    </select>
+                  </div>
+                  <div>
+                    <label
+                      for="history-fromDate"
+                    >
+                      From date
+                    </label>
+                    <input
+                      aria-describedby="history-date-hint"
+                      aria-invalid="false"
+                      id="history-fromDate"
+                      type="date"
+                      value=""
+                    />
+                  </div>
+                  <div>
+                    <label
+                      for="history-toDate"
+                    >
+                      To date
+                    </label>
+                    <input
+                      aria-describedby="history-date-hint"
+                      aria-invalid="false"
+                      id="history-toDate"
+                      type="date"
+                      value=""
+                    />
+                  </div>
+                </div>
+                <div
+                  class="history-actions"
+                >
+                  <button
+                    class="ui-button ui-button--primary "
+                    type="submit"
+                  >
+                    <span
+                      class="ui-button-label"
+                    >
+                      Apply filters
+                    </span>
+                  </button>
+                  <button
+                    class="ui-button ui-button--secondary "
+                    type="button"
+                  >
+                    <span
+                      class="ui-button-label"
+                    >
+                      Clear filters
+                    </span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </section>
+          <section
+            aria-labelledby="history-results"
+          >
+            <div
+              class="history-actions history-results-heading"
+            >
+              <h3
+                id="history-results"
+                tabindex="-1"
+              >
+                Previous visits
+              </h3>
+              <button
+                class="ui-button ui-button--secondary "
+              >
+                <span
+                  class="ui-button-label"
+                >
+                  Refresh latest
+                </span>
+              </button>
+            </div>
+            <p>
+              Times are shown in Bangkok. Refresh latest to see recently finished visits.
+            </p>
+            <section
+              class="ui-card "
+            >
+              <div
+                class="ui-card-body"
+              >
+                <div
+                  class="ui-state ui-error "
+                  role="alert"
+                >
+                  <svg
+                    aria-hidden="true"
+                    fill="none"
+                    height="40"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    viewBox="0 0 24 24"
+                    width="40"
+                  >
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="9"
+                    />
+                    <path
+                      d="M12 7v6m0 3v1"
+                    />
+                  </svg>
+                  <h3>
+                    Unable to load history.
+                  </h3>
+                  <button
+                    class="ui-button ui-button--secondary "
+                  >
+                    <span
+                      class="ui-button-label"
+                    >
+                      Retry
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </section>
+            <div
+              class="history-actions"
+            />
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+ ❯ waitForWrapper ../../../../../Users/chanya/Desktop/CPE334_FinalProject/client/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ ../../../../../Users/chanya/Desktop/CPE334_FinalProject/client/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ tests/ui/sprint3-history.test.tsx:118:16
+    116|   await screen.findByText('R-0007');
+    117|   fireEvent.click(button('Refresh latest'));
+    118|   await screen.findByText(/Showing stale results/i);
+       |                ^
+    119|   fireEvent.click(button('Retry'));
+    120|   await screen.findByRole('heading', { name: 'Access denied' });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 19 skipped (20)
+      Tests  2 failed | 141 skipped (143)
+   Start at  23:14:27
+   Duration  3.38s (environment 58%, import 17%, tests 15%, transform 9%, worker 1%)
+
+Environment  jsdom was created 20 times · 9.31s total, 58% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments

@@ -3,6 +3,7 @@
   --burgundy-700: #6F0E22;
   --burgundy-100: #EBD3D6;
   --burgundy-50: #F6E9EA;
+  --dusty-pink: #F4E4E7;
   --cream: #FBF3E6;
   --surface: #FFFCF7;
   --espresso: #2F2626;
@@ -12,6 +13,18 @@
   --gold-text: #7A5A12;
   --success: #2E6B4F;
   --success-bg: #E4F0E9;
+  --manager-line: #e3d5c1;
+  --manager-muted: #766a66;
+  --manager-table-header: #f2e8d6;
+  --manager-inactive: #b2a69b;
+  --manager-danger: #b42318;
+  --button-primary: #5c0a1e;
+  --button-primary-hover: #4a0818;
+  --button-text: #ffffff;
+  --button-border: #c9a3ab;
+  --control-border: #9a7e78;
+  --button-hover: var(--dusty-pink);
+  --button-focus: #c9a24b;
   --burgundy: var(--burgundy-700);
   --card-border: var(--burgundy-100);
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;

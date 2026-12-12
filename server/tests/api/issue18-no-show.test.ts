@@ -7,7 +7,7 @@ let now: Date;
 let f: Fixture;
 let operator: Awaited<ReturnType<Fixture['actor']>>;
 let caller: Awaited<ReturnType<Fixture['actor']>>;
-const app = createApp({ db, now: () => now });
+const app = createApp({ db, now: () => now, webOrigin: origin });
 const api = request(app);
 const root = '/api/v1';
 const calledAt = new Date();

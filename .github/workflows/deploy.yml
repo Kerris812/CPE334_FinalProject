@@ -140,7 +140,7 @@ jobs:
             --region="$REGION" \
             --image="$API_IMAGE" \
             --service-account="restaurant-api-sprint3@${PROJECT_ID}.iam.gserviceaccount.com" \
-            --update-secrets="DATABASE_URL=queue-database-url-sprint3:1" \
+            --update-secrets="DATABASE_URL=queue-database-url-sprint3:4" \
             --update-labels="commit-sha=${GITHUB_SHA}"
 
       - name: Deploy frontend

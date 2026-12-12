@@ -43,7 +43,7 @@ async function entry(customerId: string, state: EntryStatus = 'WAITING') {
 }
 beforeAll(async () => {
   passwordHash = await hashPassword(password);
-  await seed(db, { DEMO_CUSTOMER_PASSWORD: password, DEMO_OPERATOR_PASSWORD: password });
+  await seed(db);
 });
 beforeEach(async () => { queueSnapshots = await db.queue.findMany({ where: { code: { in: ['R', 'S'] } }, select: { id: true, lastSequence: true } }); });
 afterEach(async () => {

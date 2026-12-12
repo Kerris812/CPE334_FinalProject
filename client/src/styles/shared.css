@@ -256,7 +256,7 @@ input::placeholder { color: var(--taupe-text); opacity: 1; }
 .ui-card-body > :first-child { margin-top: 0; }
 .ui-card-body > :last-child { margin-bottom: 0; }
 .ui-action-row, .profile-actions, .dashboard-actions { align-items: center; gap: 12px; }
-.profile-save-actions, .dashboard-actions, .queue-form form > .ui-button { justify-content: flex-end; }
+.profile-save-actions, .dashboard-actions { justify-content: flex-end; }
 .queue-form form > .ui-button { justify-self: end; min-width: 160px; }
 .customer-queues > .queue-form { margin-top: 24px; }
 .customer-queues > .queue-form .ui-card-body { padding: 20px 24px; }

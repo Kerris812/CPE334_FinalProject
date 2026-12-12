@@ -77,7 +77,7 @@ test('S2-TEST-23/24/26: owner sees authoritative ETA, cancellation, and no-show 
     await db.queueEntry.update({ where: { id: rejoined.id }, data: { calledAt: new Date(Date.now() - 301_000) } });
     expect((await operatorPost(`entries/${rejoined.id}/no-show`, {})).status()).toBe(200);
     await refresh();
-    await expect(page.getByText('NO_SHOW', { exact: true })).toBeVisible();
+    await expect(page.getByText('NO SHOW', { exact: true })).toBeVisible();
     await expect(wait).toHaveCount(0);
     const noShow = await db.queueEntry.findUniqueOrThrow({ where: { id: rejoined.id } });
     await expect(page.locator(`time[datetime="${noShow.noShowAt!.toISOString()}"]`)).toBeVisible();

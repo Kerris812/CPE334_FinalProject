@@ -17,7 +17,7 @@ export function Card({ title, badge, titleId, titleAs: Tag = 'h2', children, foo
 }
 export function Divider() { return <div className="ui-divider" aria-hidden="true"><span>✦</span></div>; }
 export function StatusBadge({ status, className = '' }: { status: string; className?: string }) {
-  return <p className={`ui-status queue-status status-${status.toLowerCase()} ${className}`}><span className="status-marker" aria-hidden="true" />{status}</p>;
+  return <p className={`ui-status queue-status status-${status.toLowerCase()} ${className}`}>{status !== 'NO_SHOW' && <span className="status-marker" aria-hidden="true" />}{status === 'NO_SHOW' ? 'NO SHOW' : status}</p>;
 }
 export function StatBlock({ value, label, live = false, strong = false }: { value: number; label: string; live?: boolean; strong?: boolean }) {
   return <div className={`ui-stat ${strong ? '' : 'public-waiting'}`}>{strong ? <strong className="waiting-count">{value}</strong> : <output className="waiting-count" aria-label="Waiting guests" aria-live={live ? 'polite' : undefined}>{value}</output>}<span>{label}</span></div>;

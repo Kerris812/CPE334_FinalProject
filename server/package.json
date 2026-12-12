@@ -18,7 +18,8 @@
     "test:api": "tsx scripts/test-api.ts",
     "test:database": "vitest run tests/database --maxWorkers=1 --no-file-parallelism",
     "dev:e2e": "tsx scripts/e2e-server.ts",
-    "account:create-manager": "tsx scripts/create-manager.ts"
+    "account:create-manager": "tsx scripts/create-manager.ts",
+    "test:e2e": "tsx scripts/test-e2e.ts"
   },
   "dependencies": {
     "@prisma/client": "6.19.0",

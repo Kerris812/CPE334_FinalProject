@@ -1,60 +1,107 @@
 # Nai Cha Restaurant Queue
 
+A CPE334 restaurant queue and service management web application integrating Sprint 1–3. Customers can register, join and track queues, and review visit history. Operators manage restaurant service, while Managers administer Customer and Operator accounts and review account activity.
+
 ## File Structure
 
+Selected files and directories from the current implementation:
+
 ```text
-client/
-├── src/                  React pages, components and styles
-└── tests/                UI and Playwright browser tests
-server/
-├── src/                  Express API and domain services
-├── prisma/               Schema, migrations and seed
-└── tests/                Unit, API and database tests
-docs/
-├── sprint-1/             Historical baseline contracts and verification
-├── lab7/                 Shared-operator maintenance requirements
-├── sprint-2/             Current contracts, acceptance and release records
-└── releases/             Release notes
-scripts/                  Reproducible verification tools
-artifacts/evidence/       Test logs and synthetic screenshots
-.github/workflows/        CI and reviewed production deployment
+.
+├── client/
+│   ├── src/
+│   │   ├── components/           Shared UI, icons and action controls
+│   │   ├── styles/               Theme, buttons and page styles
+│   │   ├── App.tsx               Routing, sessions and role access
+│   │   ├── AppHeader.tsx         Shared header and account navigation
+│   │   ├── Register.tsx          Customer self-signup
+│   │   ├── CustomerQueues.tsx    Queue selection and joining
+│   │   ├── CustomerHistory.tsx   Customer visit history
+│   │   ├── QueueNumberDisplay.tsx Private queue status
+│   │   ├── PublicQueueBoard.tsx  Anonymous queue display
+│   │   ├── OperatorDesk.tsx      Operator dashboard
+│   │   ├── ManagerUsers.tsx      Account administration
+│   │   ├── ManagerActivity.tsx   Account activity log
+│   │   ├── Profile.tsx           Personal information
+│   │   └── PasswordChange.tsx    Password changes
+│   ├── tests/
+│   │   ├── ui/                  Component and interface tests
+│   │   └── e2e/                 Playwright browser workflows
+│   ├── playwright.config.ts     Browser servers and test configuration
+│   ├── Dockerfile               Local Nginx frontend image
+│   └── Dockerfile.cloudrun      Cloud Run frontend image
+├── server/
+│   ├── src/
+│   │   ├── auth/                Authentication, signup and account settings
+│   │   ├── authorization/       Role and ownership guards
+│   │   ├── queues/              Queue rules, joining and estimates
+│   │   ├── operator/            Dashboard and service transitions
+│   │   ├── lifecycle/           Cancellation and no-show rules
+│   │   ├── history/             Private Customer history
+│   │   ├── manager/             Account administration and audit log
+│   │   ├── public-board/        Public display projection
+│   │   ├── infrastructure/      Database access and test guards
+│   │   ├── http/                Query validation and safe errors
+│   │   ├── app.ts               Express application and API routes
+│   │   └── index.ts             Server startup
+│   ├── prisma/
+│   │   ├── schema.prisma        Database models
+│   │   ├── migrations/          Committed schema migrations
+│   │   └── seed.ts              Idempotent demo provisioning
+│   ├── scripts/
+│   │   ├── create-manager.ts    Controlled Manager provisioning
+│   │   ├── seed.ts              Seed command entry point
+│   │   ├── isolated-test-runner.ts Shared disposable-database runner
+│   │   ├── test-api.ts          Isolated API test entry point
+│   │   ├── test-e2e.ts          Isolated, seeded browser test entry point
+│   │   └── e2e-server.ts        Test API startup
+│   └── tests/                  Unit, API, database tests and fixtures
+├── docs/
+│   ├── sprint-1/               Foundation contracts and verification
+│   ├── lab7/                   Shared-operator maintenance changes
+│   ├── sprint-2/               Counter and waiting-time contracts
+│   ├── sprint-3/               Account features, contracts and verification
+│   ├── labs/                   Lab documentation and GCP setup guide
+│   └── releases/               Release notes
+├── scripts/                    Historical verification tools
+├── artifacts/evidence/         Test records and synthetic screenshots
+├── .github/workflows/          CI and reviewed production deployment
+├── Dockerfile                  Backend production image
+└── docker-compose.yml          Local PostgreSQL, API and frontend stack
 ```
 
-## Project Overview
+## Features and Roles
 
-A CPE334 restaurant queue and service management application. The integrated Sprint 2 implementation covers F01–F10: authentication, authorization, joining, private status, public boards, service workflow, cancellation, manual no-show, shared dashboard, dedicated counters and estimated waiting time. PostgreSQL preserves queue numbers, sessions and audit history.
+| Role | Available features |
+| --- | --- |
+| Visitor | View public R/S boards, register a Customer account and sign in. |
+| Customer | Join an OPEN queue, track private status/position/approximate ETA, cancel an owned WAITING entry, and browse history with status/date filters and pagination. |
+| Operator | Manage assigned queues: call, start and complete service, hand off between assigned operators, cancel WAITING entries with a reason, and mark eligible no-shows. |
+| Manager | Search, filter and paginate Customer/Operator accounts; create, edit, activate, deactivate and soft-delete accounts; review account activity with identity/action/date filters and pagination. |
+| All signed-in roles | Update their display name and change their password through My Profile. Password changes revoke existing sessions. |
 
-## Features
+Authentication uses Argon2id password hashes and cookie sessions with an eight-hour absolute lifetime. Backend checks enforce roles, ownership and assignments. Managers do not receive queue-operation permissions. Account mutations and their audit snapshots commit together; snapshots retain historical names/emails and exclude credentials. Customers with active queue entries cannot be deactivated or deleted.
 
-- **Authentication:** Argon2id passwords, cookie sessions, eight-hour expiry and backend role/ownership checks.
-- **Customer:** Join an OPEN queue, receive an immutable FIFO number, view private position/approximate ETA and cancel an owned WAITING entry.
-- **Operator:** A and B both manage R/S through one dashboard, with call/start/complete, cross-operator handoff and WAITING cancellation with a reason.
-- **Manual no-show:** Assigned staff may mark CALLED entries after five minutes; time alone never changes status or frees capacity.
-- **Public display:** Anonymous R/S boards show active numbers, counter labels, service state and WAITING-only counts, with ten-second visible polling.
-- **Persistence and interface:** Transactional audit events, concurrency constraints, responsive layouts, keyboard controls and safe refresh/conflict handling.
-
-| Queue | Party size | Dedicated counter | Operators |
+| Queue | New party size | Dedicated counter | Seeded operators |
 | --- | --- | --- | --- |
 | R | 1–4 | Counter R | A and B |
 | S | 5–8 | Counter S | A and B |
 
-Each queue/counter allows one combined CALLED/SERVING entry; R and S operate independently. Completion and no-show release occupancy while retaining historical counter links. Customers may have only one active entry across both queues.
+Each queue allows one combined CALLED/SERVING entry, and R/S operate independently. Customers can have only one active entry across both queues. FIFO numbers remain immutable, and terminal entries remain in history. Assigned Operators may mark a CALLED entry as a no-show after five minutes; elapsed time alone never changes its status.
 
 ## Technology
 
 | Area | Stack |
 | --- | --- |
 | Frontend | React, TypeScript, Vite, CSS |
-| Backend | Node.js, Express, TypeScript, Argon2id |
+| Backend | Node.js 22+, Express, TypeScript, Argon2id |
 | Database | PostgreSQL, Prisma |
-| Testing | Vitest, Supertest, React Testing Library, Playwright |
-| Delivery | Docker, GitHub Actions, Cloud Run and Cloud SQL |
+| Tests | Vitest, Supertest, React Testing Library, Playwright |
+| Delivery | Docker, GitHub Actions, Google Cloud Run and Cloud SQL |
 
-## Running the Application
+## Local Setup
 
-### Requirements and Initial Setup
-
-Use Node.js 22+, npm and PostgreSQL. Run commands from the repository root:
+Install Node.js 22+, npm and PostgreSQL. Run commands from the repository root. Copy environment files only on first setup:
 
 ```bash
 npm --prefix server ci
@@ -63,7 +110,16 @@ cp server/.env.example server/.env
 cp client/.env.example client/.env
 ```
 
-Create a development database and a separate disposable test database ending in `_test`. In `server/.env`, configure `DATABASE_URL`, `TEST_DATABASE_URL`, `DEMO_CUSTOMER_PASSWORD` and `DEMO_OPERATOR_PASSWORD`. Keep credentials out of Git and frontend configuration.
+Create a development database and a separate test database ending in `_test`. Configure the following in the ignored `server/.env`:
+
+- `DATABASE_URL`: development PostgreSQL connection.
+- `TEST_DATABASE_URL`: separate test connection; its role needs CREATEDB for isolated test runs.
+- `DEMO_CUSTOMER_PASSWORD` and `DEMO_OPERATOR_PASSWORD`: initial seeded credentials.
+- `WEB_ORIGIN=http://127.0.0.1:5173` and `COOKIE_SECURE=false` for local development.
+- `ACCOUNT_RATE_SECRET`: one random 32-byte secret encoded as 64 hex digits; generate it with `openssl rand -hex 32`.
+- `ACCOUNT_RATE_IP_MODE=direct` for local testing. Browser requests through Vite share the proxy's loopback rate-limit budget.
+
+Keep credentials out of Git, frontend configuration and test evidence. Initialize the development database:
 
 ```bash
 npm --prefix server run db:generate
@@ -71,89 +127,80 @@ npm --prefix server run db:migrate
 npm --prefix server run db:seed
 ```
 
-Seed preserves existing credentials and operational history. Changing an environment password does not rotate an existing account.
+The seed creates OPEN queues R/S, dedicated counters, Customer A/B (`customer.a@example.test`, `customer.b@example.test`) and Operator A/B (`operator.a@example.test`, `operator.b@example.test`), with both Operators assigned to R/S. Rerunning it preserves existing credentials, queue state and history. Changing an environment password does not reset an existing account.
 
-### Seeded accounts and queues
+Start the API and frontend in separate terminals:
 
-| Accounts | Emails | Password source / access |
-| --- | --- | --- |
-| Customer A/B | `customer.a@example.test`, `customer.b@example.test` | `DEMO_CUSTOMER_PASSWORD`; own entries |
-| Operator A/B | `operator.a@example.test`, `operator.b@example.test` | `DEMO_OPERATOR_PASSWORD`; both R and S |
+```bash
+npm --prefix server run dev
+```
 
-Fresh setup creates OPEN queues R/S, their dedicated counters and all four operator assignments. Existing queue numbers and history are preserved.
+```bash
+npm --prefix client run dev
+```
+
+Open **http://127.0.0.1:5173**. The API defaults to port **3000**; Vite proxies `/api/v1` and `/health`. Keep the browser hostname consistent with `WEB_ORIGIN`.
 
 ### Provisioning a Manager
 
-Issue #77 adds account administration at `/manager/users`. Apply the latest additive migration and regenerate the Prisma client:
-
-```bash
-npm --prefix server run db:generate
-npm --prefix server run db:migrate
-```
-
-Set `MANAGER_EMAIL`, `MANAGER_DISPLAY_NAME` and `MANAGER_PASSWORD` in your ignored `server/.env`. Use an initial password of at least 15 characters within the existing 256-character sign-in limit. Then run:
+Managers use the shared `users` table. Public registration and the ordinary seed never create Managers. After migrations, set `MANAGER_EMAIL`, `MANAGER_DISPLAY_NAME` and `MANAGER_PASSWORD` in `server/.env`, then run locally:
 
 ```bash
 npm --prefix server run account:create-manager
 ```
 
-This controlled command creates a Manager without changing the existing demo users, queue assignments or service history. Rerunning it preserves an existing Manager's credentials and status; an email belonging to another role is rejected. Ordinary seed and public registration do not create Managers. Remove the initial setup password from local configuration after provisioning if it is no longer needed.
+Use an initial password of at least 15 characters within the application's 256-character sign-in limit. Rerunning the command preserves an existing Manager's credentials and activation status; an email belonging to another role is rejected. Remove the initial setup password when no longer needed. Production requires separate provisioning against its own database.
 
-Managers can search/filter/page Customer and Operator accounts, create accounts, edit names/emails, activate/deactivate and soft-delete. New Operators receive explicit R/S assignments. Manager access does not grant queue-operation permissions. Deactivation, deletion and email changes revoke sessions; Customers with active queue entries cannot be deactivated or deleted. Successful Manager changes and their audit snapshots commit together. Managers can open the read-only Activity log at `/manager/activity` from Accounts or their account menu, or choose View account activity for a specific account. Filters include Manager, target account, action and Bangkok date range, with server-side pagination. Historical names and emails remain visible after later edits or soft deletion; credentials are excluded. Issue #78 reuses migration 0006 and requires no additional migration.
+## Main Pages
 
-### Starting the Server and Client
+| Page | Route |
+| --- | --- |
+| Sign in / Customer signup | `/login`, `/register` |
+| Customer queues / current entry | `/queues`, `/my-queue` |
+| Customer history | `/customer/history` |
+| Operator dashboard | `/operator/desk` |
+| Manager accounts / activity log | `/manager/users`, `/manager/activity` |
+| My Profile | `/account/profile` |
+| Public boards | `/board`, `/board/R`, `/board/S` |
 
-Run in separate terminals:
-
-```bash
-npm --prefix server run dev
-npm --prefix client run dev
-```
-
-Open **http://127.0.0.1:5173**. Customer pages are `/queues` and `/my-queue`; operators use `/operator/desk`. Anonymous boards are `/board`, `/board/R` and `/board/S`.
-
-The API defaults to port **3000**. Vite proxies `/api/v1` and `/health`; keep `WEB_ORIGIN` consistent with the browser hostname. Build with `npm --prefix server run build` and `npm --prefix client run build`.
-
-### Registration rate limiter configuration
-
-Use one randomly generated 32-byte secret encoded as 64 hex digits for `ACCOUNT_RATE_SECRET`. Store it in the ignored local server environment or the deployment's protected secret store. Every API replica must use the same secret and PostgreSQL database. Changing the secret starts new budgets, so coordinate rotation across replicas.
-
-Set `ACCOUNT_RATE_IP_MODE=direct` only when clients connect directly to the API. This mode uses the socket peer and ignores forwarding headers. A local browser reaching the API through Vite shares the proxy's loopback budget in direct mode.
-
-For a verified proxy path, set `ACCOUNT_RATE_IP_MODE=proxy` and list the exact trusted peer IP addresses in `ACCOUNT_RATE_TRUSTED_PROXIES` as comma-separated IPv4 or IPv6 literals. The immediate peer must be trusted. Each trusted proxy must append or replace forwarding data with the address it observed. The API walks `X-Forwarded-For` from right to left, stops at the first untrusted address, and ignores earlier entries. Missing or unusable source information gives a safe 503. Restrict access to the verified ingress and avoid broad peer allowlists or paths with unverified intermediaries.
-
-The repository's Nginx templates append forwarding data. The Cloud Run deployment workflow updates images on existing services and does not establish their live ingress settings or trusted peer chain. Verify those settings, including direct backend access and forwarded-header handling, before enabling registration on Cloud Run. Missing or invalid limiter configuration gives a safe 503 and leaves existing application routes available.
-
-## Running Tests
-
-Quick checks:
+## Testing and Builds
 
 ```bash
-npm --prefix server run test:unit
-npm --prefix client run test:ui
 npm --prefix server run typecheck
+npm --prefix server run test:unit
+npm --prefix server run test:api
+npm --prefix server run test:database
+npm --prefix client run test:ui
+npm --prefix server run build
+npm --prefix client run build
 ```
 
-Complete unit/API/migration/UI/browser, build and Docker verification:
+API tests create a uniquely named database, apply migrations and clean up afterward, including failed runs. Browser tests additionally seed their fresh database before starting Playwright. Both use `TEST_DATABASE_URL` as the administrative connection and preserve its existing data. Set the demo password variables before running; no manual reset of existing accounts is needed.
+
+Install Chromium once and run browser workflows:
 
 ```bash
 (cd client && npx playwright install chromium)
-bash scripts/verify-sprint2.sh "$PWD"
+npm --prefix client run test:e2e
 ```
 
-The full script tests the **committed revision**, provisions separate disposable PostgreSQL databases and records results. It requires PostgreSQL CLI tools on PATH and Docker running. Direct migration tests require a disposable test role with CREATEDB. Never point test fixtures at development or production records. See [verification and reproduction details](docs/sprint-2/release-verification.md).
+Keep test ports free (defaults: API **3000**, frontend **5173**) or set `E2E_API_PORT` and `E2E_WEB_PORT`. Pass Playwright options after `--`, for example `npm --prefix client run test:e2e -- --grep TEST-001`. Use the npm entry point to get automatic database isolation.
 
-## Sprint 1 Documentation and Verification
+Database migration tests create their own temporary databases and also require CREATEDB plus PostgreSQL CLI tools (`psql`). Never point test fixtures at development or production records. The historical [Sprint 2 verification procedure](docs/sprint-2/release-verification.md) documents `scripts/verify-sprint2.sh`; it is not a substitute for verifying the current release commit.
 
-Historical [requirements](docs/sprint-1/specification.md), [API](docs/sprint-1/api-spec.md), [UI](docs/sprint-1/ui-spec.md), [tests](docs/sprint-1/tests.md), [acceptance coverage](docs/sprint-1/acceptance-coverage.md) and [release verification](docs/sprint-1/release-verification.md) remain available. The [Lab 7 revisions](docs/lab7/README.md) document shared A/B queue access; original exclusive-assignment examples are historical.
+## Deployment and Verification
 
-## Current Sprint 2 release record
+[Reviewed Production CD](.github/workflows/deploy.yml) runs CI, builds both images, applies committed migrations, updates existing Cloud Run services and performs smoke checks. Dispatch from `main` with a reviewed commit SHA, recoverable backup reference and confirmed exclusion of incompatible old writers. See the [GCP guide](docs/labs/lab-05/deployment.md) and [release support notes](docs/sprint-2/manual-release-support.md).
 
-- [Requirements](docs/sprint-2/specification.md), [API](docs/sprint-2/api-spec.md), [UI](docs/sprint-2/ui-spec.md) and [test contracts](docs/sprint-2/tests.md).
-- [Acceptance coverage](docs/sprint-2/acceptance-coverage.md) and [executed verification](docs/sprint-2/release-verification.md).
-- [Release readiness](docs/sprint-2/release-readiness.md), [manual release support](docs/sprint-2/manual-release-support.md) and [GCP setup](docs/labs/lab-05/deployment.md).
-- [Proposed v0.2.0 release notes](docs/releases/v0.2.0.md).
+Store production credentials in Secret Manager. Configure the actual `WEB_ORIGIN`, secure cookies and one shared `ACCOUNT_RATE_SECRET` across API replicas. Registration behind a proxy requires `ACCOUNT_RATE_IP_MODE=proxy` and verified exact peer IPs in `ACCOUNT_RATE_TRUSTED_PROXIES`. Missing or invalid limiter settings return 503. The workflow updates images; it does not establish the trusted proxy chain or automatically provision Managers.
 
-Production CD uses reviewed manual dispatch. Migration `0003_service_counters` requires excluding incompatible old writers before migration; traffic rollback does not undo schema changes. Actual release approval and deployment evidence are tracked separately from local test results.
+The local Manager command imports source files absent from the production image. A production setup job must invoke the compiled `dist/manager/bootstrap.js` function, or the command must be adapted for that image. Apply migrations first; never reset the production database. Traffic rollback does not undo schema changes.
 
-Priority rules, queue administration, reporting and simulated notifications remain planned Sprint 3 work, not implemented features.
+Record the deployed SHA separately from the SHA used for local/CI tests. Test-only or documentation-only commits do not require redeployment; application, migration or runtime changes require release review and verification. Passing local tests does not replace hosted UAT and acceptance sign-off.
+
+## Documentation and Scope
+
+- **Sprint 3:** [Requirements](docs/sprint-3/specification.md), [API](docs/sprint-3/api-spec.md), [UI](docs/sprint-3/ui-spec.md), [tests](docs/sprint-3/tests.md), [acceptance coverage](docs/sprint-3/acceptance-coverage.md) and [verification/status](docs/sprint-3/remaining-work.md).
+- **Foundations:** [Sprint 1](docs/sprint-1/specification.md), [Lab 7 maintenance](docs/lab7/README.md) and [Sprint 2](docs/sprint-2/specification.md).
+
+Historical documents retain their original scope and evidence. Priority policy, queue availability administration, service reports and simulated notifications were deferred from the revised Sprint 3 scope and are not delivered features.

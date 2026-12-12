@@ -151,6 +151,18 @@ jobs:
             --image="$WEB_IMAGE" \
             --update-labels="commit-sha=${GITHUB_SHA}"
 
+      - name: Route traffic to deployed revisions
+        run: |
+          gcloud run services update-traffic "$API_SERVICE" \
+            --project="$PROJECT_ID" \
+            --region="$REGION" \
+            --to-latest
+
+          gcloud run services update-traffic "$WEB_SERVICE" \
+            --project="$PROJECT_ID" \
+            --region="$REGION" \
+            --to-latest
+
       - name: Run production smoke tests
         run: |
           WEB_URL="$(gcloud run services describe "$WEB_SERVICE" \

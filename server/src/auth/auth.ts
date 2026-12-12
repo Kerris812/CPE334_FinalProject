@@ -9,6 +9,7 @@ import { normalizeEmail, validEmail, validExistingPassword } from './account-val
 import { hashPassword } from './password.js';
 import { registerCustomer } from './registration.js';
 import { registrationRateLimit } from './registration-rate-limit.js';
+import { rememberRegistrationBody } from './native-registration-identity.js';
 
 export const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 const COOKIE = 'qs_session';
@@ -40,7 +41,8 @@ export function authentication(db: PrismaClient, now: () => Date, secure: boolea
   };
   const router = Router();
   const parseJson = json({ limit: '16kb', strict: false });
-  router.post('/register', mutation, parseJson, registrationRateLimit(db), async (req, res) => {
+  const parseRegistration = json({ limit: '16kb', strict: false, verify: (req, _res, body) => rememberRegistrationBody(req, body) });
+  router.post('/register', mutation, parseRegistration, registrationRateLimit(db), async (req, res) => {
     if (Object.keys(req.query).length) {
       throw new ApiError(422, 'VALIDATION_ERROR', 'Check the submitted fields.', { fields: { form: 'Registration does not accept query parameters.' } });
     }

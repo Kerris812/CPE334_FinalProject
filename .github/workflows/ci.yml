@@ -92,6 +92,9 @@ jobs:
           NODE_ENV: production
         run: npm run build
 
+      - name: Test private registration helper
+        run: node --test client/proxy/registration-helper.test.mjs
+
       - name: Run client UI tests
         working-directory: client
         run: npm run test:ui

@@ -552,3 +552,10 @@ npm --prefix client run build
 ```
 
 Database/browser/environment prerequisites remain those in repository README and test scripts. Do not run migration/reset routines against development/production data. [Sprint 2 verification](../../scripts/verify-sprint2.sh) tests a committed revision under its own assumptions; review/adapt a separate Sprint 3 orchestration script later before claiming complete account-feature or Manager deployment coverage. No new npm script is assumed to exist. Manual load/CI/container/deployment/recovery evidence remains additional work, not implied by unit tests or documentation checks.
+
+
+## Native Cloud Run deployment correction verification
+
+S3-F15-AC-05 / S3-ACC-TEST-05 retains five attempts per fifteen-minute UTC window and fail-closed behavior. `server/tests/api/sprint3-native-registration.test.ts` extends the existing API suite with real RSA JWT verification using local test keys, exact frontend subject/issuer/audience/expiration checks, body/target/IP/nonce tampering, replay rejection, forged and duplicate headers, missing configuration, key/database failures, IPv6 normalization, independent identities and concurrent valid signup across two application/Prisma instances. Existing direct/proxy/LB tests remain intact. `node --test client/proxy/registration-helper.test.mjs` checks boundary stripping, unique bindings, compression and failure behavior.
+
+Public candidate instructions and actual observations are maintained separately in [the candidate runbook](../../scripts/native-registration-candidate/README.md) and [the native correction results](../../scripts/native-registration-candidate/RESULTS.md). Public network observations do not replace the documentation-gap release gate or independent UAT. No production bucket resets or database fixtures are authorized by these checks.

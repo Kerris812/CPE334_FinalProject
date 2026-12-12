@@ -1,0 +1,8 @@
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ['build', '--build-arg', 'DIAG_BUILD_ID=${_RUN_ID}', '-f', 'Dockerfile.api', '-t', '${_REGION}-docker.pkg.dev/$PROJECT_ID/restaurant-queue/ingress-diag-api:${_RUN_ID}', '.']
+  - name: gcr.io/cloud-builders/docker
+    args: ['build', '--build-arg', 'DIAG_BUILD_ID=${_RUN_ID}', '-f', 'Dockerfile.web', '-t', '${_REGION}-docker.pkg.dev/$PROJECT_ID/restaurant-queue/ingress-diag-web:${_RUN_ID}', '.']
+images:
+  - '${_REGION}-docker.pkg.dev/$PROJECT_ID/restaurant-queue/ingress-diag-api:${_RUN_ID}'
+  - '${_REGION}-docker.pkg.dev/$PROJECT_ID/restaurant-queue/ingress-diag-web:${_RUN_ID}'

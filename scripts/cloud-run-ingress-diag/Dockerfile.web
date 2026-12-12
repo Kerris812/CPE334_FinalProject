@@ -1,0 +1,9 @@
+FROM nginx:stable-alpine
+ARG DIAG_BUILD_ID
+LABEL diagnostic.run=$DIAG_BUILD_ID
+RUN apk add --no-cache nodejs
+COPY diagnostic.mjs start-web.sh /opt/diag/
+RUN chmod +x /opt/diag/start-web.sh
+COPY nginx.conf.template /etc/nginx/templates/default.conf.template
+ENV DIAG_ROLE=frontend PORT=8080 NGINX_ENVSUBST_FILTER="^(PORT|BACKEND_HOST)$"
+ENTRYPOINT ["/opt/diag/start-web.sh"]

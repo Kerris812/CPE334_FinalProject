@@ -15,6 +15,7 @@ COPY server/tsconfig.json server/tsconfig.build.json ./
 COPY server/prisma ./prisma
 COPY server/src ./src
 COPY server/scripts ./scripts
+COPY shared /app/shared
 
 RUN npx prisma generate
 RUN npm run build
@@ -36,6 +37,7 @@ COPY --from=build /app/server/prisma ./prisma
 COPY --from=build /app/server/scripts ./scripts
 COPY --from=build /app/server/src ./src
 COPY --from=build /app/server/package.json ./package.json
+COPY --from=build /app/shared /app/shared
 
 EXPOSE 3000
 

@@ -1,0 +1,8 @@
+FROM node:22-alpine
+ARG DIAG_BUILD_ID
+LABEL diagnostic.run=$DIAG_BUILD_ID
+WORKDIR /opt/diag
+COPY diagnostic.mjs ./
+ENV DIAG_ROLE=backend PORT=8080
+USER node
+CMD ["node", "diagnostic.mjs"]

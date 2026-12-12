@@ -1,5 +1,10 @@
 # Issue #23 verification and release review
 
+## Cloud Run deployment follow-up — 13 December 2026
+
+The supplied production diagnostics confirmed missing rate secret/mode (503), working PostgreSQL admission after configuring direct mode, and one shared proxy identity across three networks. A local deployment correction adds authenticated `cloud-run-lb` identity while preserving all direct/proxy and signup business rules. Its API run passed 299 tests (including 19 limiter cases), with 35 unit and 7 deployment-guard tests passing; backend types/build and isolated Nginx header-stripping/TLS checks also passed. Hosted acceptance remains pending. See [security design, commands, costs and remaining hosted acceptance](registration-cloud-run.md). This follow-up does not turn historical local results into hosted verification and does not reset production buckets.
+
+
 ## Follow-up in Issue #24
 
 The approved CR/LF compatibility fix now rejects CR and LF in newly registered and newly changed passwords. Existing login and current-password API verification remain compatible with legacy values. The verification below remains the historical Issue #23 record. [Resolution and RED/GREEN evidence](issue-24-verification.md#issue-23-password-compatibility)

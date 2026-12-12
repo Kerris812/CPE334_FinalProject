@@ -1,4 +1,5 @@
 import { isIP, SocketAddress } from 'node:net';
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { PrismaClient } from '@prisma/client';
 import type { Request, RequestHandler } from 'express';
 import { ApiError } from '../http/errors.js';
@@ -13,9 +14,29 @@ function normalizeAddress(value: string): string | undefined {
   return address.startsWith('::ffff:') ? address.slice('::ffff:'.length) : address;
 }
 
+/** Domain-separated edge credential; never send the rate-limiter key to a proxy. */
+export function registrationIngressToken(secret: string): string | undefined {
+  if (!/^[0-9a-f]{64}$/i.test(secret)) return undefined;
+  return createHmac('sha256', Buffer.from(secret, 'hex'))
+    .update('queue-registration-ingress-v1').digest('hex');
+}
+
 function sourceResolver(env: NodeJS.ProcessEnv): ((req: Request) => string | undefined) | undefined {
   if (env.ACCOUNT_RATE_IP_MODE === 'direct') {
     return req => normalizeAddress(req.socket.remoteAddress ?? '');
+  }
+  if (env.ACCOUNT_RATE_IP_MODE === 'cloud-run-lb') {
+    const expected = registrationIngressToken(env.ACCOUNT_RATE_SECRET ?? '');
+    if (!expected) return undefined;
+    return req => {
+      // Both headers must be REPLACED by the registration-only LB backend.
+      // Public run.app calls and Nginx fallback requests have no edge credential.
+      // X-Forwarded-For is deliberately not consulted in this mode.
+      const token = req.get('X-Queue-Ingress-Token') ?? '';
+      if (!/^[0-9a-f]{64}$/.test(token)
+        || !timingSafeEqual(Buffer.from(token, 'hex'), Buffer.from(expected, 'hex'))) return undefined;
+      return normalizeAddress(req.get('X-Queue-Client-IP') ?? '');
+    };
   }
   if (env.ACCOUNT_RATE_IP_MODE !== 'proxy') return undefined;
 

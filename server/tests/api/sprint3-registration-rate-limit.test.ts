@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from 'node:crypto';
+import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { Prisma, PrismaClient } from '@prisma/client';
 import request from 'supertest';
 import { afterAll, afterEach, beforeEach, expect, test, vi } from 'vitest';
@@ -255,4 +255,115 @@ test('S3-ACC-TEST-05 PostgreSQL selects one budget across skewed application clo
   expect(await db.accountRateBucket.findMany({ select: { count: true, windowStart: true } })).toEqual([
     { count: 5, windowStart: before.windowStart },
   ]);
+});
+
+
+// Model the documented ALB boundary: observed IP and credential are assigned by
+// the edge AFTER replacing client headers, not extracted from client XFF.
+function edgeToken(key = secret) {
+  return createHmac('sha256', Buffer.from(key, 'hex')).update('queue-registration-ingress-v1').digest('hex');
+}
+function edgeRegister(api: ReturnType<typeof app>, observedIp: string, body: object = {}, forged: Record<string, string> = {}) {
+  return request(api).post(path).set('Origin', origin).set(forged)
+    .set('X-Queue-Client-IP', observedIp).set('X-Queue-Ingress-Token', edgeToken()).send(body);
+}
+function cloudRun() { vi.stubEnv('ACCOUNT_RATE_IP_MODE', 'cloud-run-lb'); }
+
+test('Cloud Run: direct public API calls cannot forge an edge identity or consume its budget', async () => {
+  cloudRun();
+  const api = app();
+  const hash = vi.spyOn(passwords, 'hashPassword');
+  for (const headers of [
+    {},
+    { 'X-Forwarded-For': clientIp, 'X-Real-IP': clientIp },
+    { 'X-Queue-Client-IP': clientIp },
+    { 'X-Queue-Client-IP': clientIp, 'X-Queue-Ingress-Token': 'f'.repeat(64) },
+    { 'X-Queue-Client-IP': clientIp, 'X-Queue-Ingress-Token': secret },
+    { 'X-Queue-Client-IP': clientIp, 'X-Queue-Ingress-Token': edgeToken(randomBytes(32).toString('hex')) },
+  ]) {
+    const response = await request(api).post(path).set('Origin', origin).set(headers).send(input());
+    expect(response.status).toBe(503);
+    expect(response.body.error.code).toBe('SERVICE_UNAVAILABLE');
+    expect(response.headers['retry-after']).toBeUndefined();
+  }
+  expect(await db.accountRateBucket.count()).toBe(0);
+  expect(hash).not.toHaveBeenCalled();
+});
+
+test('Cloud Run: verified clients have independent HMAC budgets across two instances despite forged forwarding headers', async () => {
+  cloudRun();
+  const first = app(); const second = app(secondDb);
+  for (let i = 0; i < 5; i++) {
+    expect((await edgeRegister(i % 2 ? first : second, clientIp, {}, {
+      'X-Forwarded-For': `203.0.113.${i}, 198.51.100.50`,
+      'X-Real-IP': otherIp, 'X-Queue-Client-IP': otherIp, 'X-Queue-Ingress-Token': 'forged',
+    })).status).toBe(422);
+  }
+  expect((await edgeRegister(second, clientIp)).status).toBe(429);
+  expect((await edgeRegister(first, otherIp)).status).toBe(422);
+  const rows = await db.accountRateBucket.findMany();
+  expect(rows.map(row => row.count).sort()).toEqual([1, 5]);
+  const expected = (ip: string) => createHmac('sha256', Buffer.from(secret, 'hex')).update(JSON.stringify(['registration', ip])).digest('hex');
+  expect(rows.map(row => row.keyHash).sort()).toEqual([expected(clientIp), expected(otherIp)].sort());
+  expect(JSON.stringify(rows)).not.toContain(clientIp);
+  expect(JSON.stringify(rows)).not.toContain(edgeToken());
+});
+
+test('Cloud Run: concurrent edge requests share exactly five admissions before hashing across instances', async () => {
+  cloudRun();
+  const first = app(); const second = app(secondDb);
+  const hash = vi.spyOn(passwords, 'hashPassword');
+  const statuses = (await Promise.all(Array.from({ length: 12 }, (_, index) =>
+    edgeRegister(index % 2 ? first : second, clientIp, input())))).map(response => response.status);
+  expect(statuses.filter(status => status === 201)).toHaveLength(5);
+  expect(statuses.filter(status => status === 429)).toHaveLength(7);
+  expect(hash).toHaveBeenCalledTimes(5);
+});
+
+test('Cloud Run: valid edge traffic keeps registration validation, duplicates and no-auto-login unchanged', async () => {
+  cloudRun();
+  const api = app(); const body = input();
+  expect((await edgeRegister(api, clientIp)).status).toBe(422);
+  const created = await edgeRegister(api, clientIp, body);
+  expect(created.status).toBe(201);
+  expect(created.body.data.user.role).toBe('CUSTOMER');
+  expect(created.headers['set-cookie']).toBeUndefined();
+  expect((await edgeRegister(api, clientIp, body)).status).toBe(409);
+});
+
+test('Cloud Run: rejects missing, malformed, chained and duplicate asserted IPs or credentials', async () => {
+  cloudRun(); const api = app();
+  for (const address of ['', 'unknown', `${clientIp}, ${otherIp}`, '192.0.2.1:1234', 'fe80::1%eth0']) {
+    expect((await edgeRegister(api, address)).status).toBe(503);
+  }
+  for (const token of ['', 'invalid', `${edgeToken()},${edgeToken()}`, edgeToken().toUpperCase()]) {
+    expect((await request(api).post(path).set('Origin', origin).set('X-Queue-Client-IP', clientIp)
+      .set('X-Queue-Ingress-Token', token).send({})).status).toBe(503);
+  }
+  expect(await db.accountRateBucket.count()).toBe(0);
+});
+
+test('Cloud Run: equivalent IPv6 and IPv4-mapped addresses cannot obtain extra budgets', async () => {
+  cloudRun(); const api = app();
+  expect((await edgeRegister(api, '::ffff:192.0.2.24')).status).toBe(422);
+  expect((await edgeRegister(api, clientIp)).status).toBe(422);
+  expect((await edgeRegister(api, '2001:0db8:0:0:0:0:0:1')).status).toBe(422);
+  expect((await edgeRegister(api, '2001:db8::1')).status).toBe(422);
+  expect((await db.accountRateBucket.findMany()).map(row => row.count)).toEqual([2, 2]);
+});
+
+test('Cloud Run: missing secret, unknown mode and Nginx fallback fail closed without account writes', async () => {
+  cloudRun(); const body = input();
+  for (const key of ['', 'invalid', '0'.repeat(63)]) {
+    vi.stubEnv('ACCOUNT_RATE_SECRET', key);
+    expect((await edgeRegister(app(), clientIp, body)).status).toBe(503);
+  }
+  vi.stubEnv('ACCOUNT_RATE_SECRET', secret);
+  vi.stubEnv('ACCOUNT_RATE_IP_MODE', 'cloud-run');
+  expect((await edgeRegister(app(), clientIp, body)).status).toBe(503);
+  cloudRun();
+  // Nginx strips both edge headers; it cannot turn its shared egress into a client identity.
+  expect((await register(app(), body, `${clientIp}, 198.51.100.50`)).status).toBe(503);
+  expect(await db.accountRateBucket.count()).toBe(0);
+  expect(await db.user.count({ where: { email: body.email } })).toBe(0);
 });

@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, test } from 'vitest
 import { createApp } from '../../src/app.js';
 import { db, fixture, origin, setup, type Fixture } from '../support/queue-fixture.js';
 
-const app = createApp({ db });
+const app = createApp({ db, webOrigin: origin });
 const api = request(app);
 const root = '/api/v1';
 let f: Fixture;

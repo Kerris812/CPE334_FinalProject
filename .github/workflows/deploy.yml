@@ -49,6 +49,7 @@ jobs:
       MIGRATE_JOB: restaurant-migrate
       API_IMAGE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/restaurant-queue/restaurant-api:${{ github.sha }}
       WEB_IMAGE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/restaurant-queue/restaurant-web:${{ github.sha }}
+      PUBLIC_ORIGIN: ${{ vars.GCP_PUBLIC_ORIGIN }}
 
     steps:
       - name: Require reviewed maintenance window
@@ -91,6 +92,24 @@ jobs:
             --project="$PROJECT_ID" \
             --region="$REGION" \
             --format="value(metadata.name)"
+
+      - name: Verify authenticated registration edge
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          EDGE_CONFIG="$(mktemp -d)"
+          trap 'rm -rf "$EDGE_CONFIG"' EXIT
+          # Backend JSON contains a bearer credential: do not print or upload it.
+          gcloud compute backend-services describe queue-registration-edge \
+            --project="$PROJECT_ID" --global --format=json > "$EDGE_CONFIG/backend.json"
+          gcloud compute url-maps describe queue-public \
+            --project="$PROJECT_ID" --global --format=json > "$EDGE_CONFIG/url-map.json"
+          gcloud compute network-endpoint-groups describe queue-registration-neg \
+            --project="$PROJECT_ID" --region="$REGION" --format=json > "$EDGE_CONFIG/neg.json"
+          python3 scripts/verify-registration-edge.py \
+            --backend "$EDGE_CONFIG/backend.json" --url-map "$EDGE_CONFIG/url-map.json" \
+            --neg "$EDGE_CONFIG/neg.json" --origin "$PUBLIC_ORIGIN"
 
       - name: Configure Docker authentication
         run: |
@@ -140,7 +159,8 @@ jobs:
             --region="$REGION" \
             --image="$API_IMAGE" \
             --service-account="restaurant-api-sprint3@${PROJECT_ID}.iam.gserviceaccount.com" \
-            --update-secrets="DATABASE_URL=queue-database-url-sprint3:4" \
+            --update-secrets="DATABASE_URL=queue-database-url-sprint3:4,ACCOUNT_RATE_SECRET=queue-account-rate-secret:1" \
+            --update-env-vars="ACCOUNT_RATE_IP_MODE=cloud-run-lb,WEB_ORIGIN=${PUBLIC_ORIGIN},COOKIE_SECURE=true,NODE_ENV=production,TZ=UTC" \
             --update-labels="commit-sha=${GITHUB_SHA}"
 
       - name: Deploy frontend
@@ -156,7 +176,7 @@ jobs:
           gcloud run services update-traffic "$API_SERVICE" \
             --project="$PROJECT_ID" \
             --region="$REGION" \
-            --to-latest
+            --to-latest --clear-tags
 
           gcloud run services update-traffic "$WEB_SERVICE" \
             --project="$PROJECT_ID" \
@@ -165,10 +185,7 @@ jobs:
 
       - name: Run production smoke tests
         run: |
-          WEB_URL="$(gcloud run services describe "$WEB_SERVICE" \
-            --project="$PROJECT_ID" \
-            --region="$REGION" \
-            --format='value(status.url)')"
+          WEB_URL="$PUBLIC_ORIGIN"
 
           test -n "$WEB_URL"
 
@@ -187,6 +204,16 @@ jobs:
           curl --fail --show-error --silent \
             --retry 5 --retry-delay 3 --retry-all-errors \
             "$WEB_URL/api/v1/public/queues/S/board" > /dev/null
+
+          # One normal admission, no account creation and no bucket resets.
+          # Never retry POST automatically; an already exhausted source may be 429.
+          REGISTRATION_STATUS="$(curl --show-error --silent --output /dev/null \
+            --write-out '%{http_code}' -X POST "$WEB_URL/api/v1/auth/register" \
+            -H "Origin: $PUBLIC_ORIGIN" -H 'Content-Type: application/json' --data '{}')"
+          case "$REGISTRATION_STATUS" in
+            422|429) ;;
+            *) echo 'Registration edge smoke failed'; exit 1 ;;
+          esac
 
           echo "Production smoke tests passed"
           echo "Application URL: $WEB_URL"

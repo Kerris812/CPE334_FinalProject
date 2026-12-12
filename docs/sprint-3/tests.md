@@ -73,6 +73,7 @@ Where useful, capture meaningful RED from missing behavior on the actual prechan
 - **Actions:** Send five attempts including validation/duplicate failures, then sixth; change instance, forged X-Forwarded-For, IP, UTC window; simulate limiter failure/cleanup.
 - **Expected result:** Sixth 429 with correct positive Retry-After; instance/header cannot bypass; independent trusted IP/window works; unavailable limiter503; expired >24h buckets removed; no account writes when rejected.
 - **Actual test location:** `server/tests/api/sprint3-registration-rate-limit.test.ts`.
+- **Cloud Run regression extension:** Same suite covers public backend spoof rejection, LB header replacement, independent verified IPs, shared concurrent admission across two instances, normalized IPv6/IPv4-mapped identity, missing/invalid configuration, Nginx fallback rejection and unchanged validation/duplicate/no-auto-login behavior. `scripts/tests/test_registration_edge.py` verifies the deployment route/NEG/header gate and Nginx stripping. These model the documented edge boundary; live DNS/TLS/IAM and multi-network acceptance remain operator-run [release checks](registration-cloud-run.md#5-hosted-acceptance-still-required-no-automatic-production-data-changes).
 - **Execution:** Passed locally on the Issue #23 candidate. [API output](../../artifacts/evidence/issue23/phase4/regression/server-api.txt)
 
 <a id="s3-acc-test-06"></a>

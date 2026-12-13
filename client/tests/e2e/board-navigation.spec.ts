@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 test('public board Back is keyboard accessible and returns to the in-app source', async ({ page }) => {
   await page.goto('/login');

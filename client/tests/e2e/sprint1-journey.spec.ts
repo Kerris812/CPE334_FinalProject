@@ -1,5 +1,5 @@
 import { assertPublicBoard as publicShape } from './public-board-assertions';
-import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import { expect, test, type BrowserContext, type Page } from './fixtures';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { PrismaClient } from '../../../server/node_modules/@prisma/client/index.js';
@@ -17,7 +17,7 @@ async function fits(page: Page) {
     if (await button.isVisible()) { const box = await button.boundingBox(); expect(box!.height).toBeGreaterThanOrEqual(44); expect(box!.width).toBeGreaterThanOrEqual(44); }
   }
 }
-test('TEST-043 complete seeded R-0001 release journey with five isolated browser identities', async ({ browser, baseURL }) => {
+test('TEST-043 complete seeded R-0001 release journey with five isolated browser identities', async ({ browser, baseURL, quiesce }) => {
   test.setTimeout(60000);
   const queue = await db.queue.findUniqueOrThrow({ where: { code: 'R' } });
   // Never reset a live queue to manufacture R-0001. Require the clean verification fixture.
@@ -79,6 +79,7 @@ test('TEST-043 complete seeded R-0001 release journey with five isolated browser
     writeFileSync(`${evidence}/journey-http-evidence.json`, JSON.stringify({ journey: 'TEST-043', join: { status: joined.status(), number: saved.displayNumber, partySize: saved.partySize }, duplicate: { status: duplicate.status(), code: duplicateBody.error.code }, crossCustomer: { status: foreign.status(), code: foreignBody.error.code }, unassignedOperatorOnR: denials, persistedStatus: before.status, audit: beforeEvents.map(event => ({ type: event.eventType, from: event.fromStatus, to: event.toStatus, occurredAt: event.occurredAt.toISOString(), actorRole: event.actorId === a.id ? 'CUSTOMER' : 'OPERATOR' })), publicResponse: publicBody }, null, 2));
   } finally {
     for (const context of contexts) await context.close();
+    await quiesce();
     // Clean only this test's saved entry/sessions; production never deletes history or resets counters.
     if (entryId) { await db.queueEvent.deleteMany({ where: { entryId } }); await db.queueEntry.delete({ where: { id: entryId } }); await db.queue.update({ where: { id: queue.id }, data: { lastSequence: queue.lastSequence } }); }
     await db.session.deleteMany({ where: { id: { in: sessions } } });

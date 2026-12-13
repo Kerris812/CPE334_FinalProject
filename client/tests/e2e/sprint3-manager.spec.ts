@@ -1,8 +1,9 @@
+import { cleanupFixture } from '../../../server/tests/support/fixture-cleanup';
 import { randomUUID } from 'node:crypto';
 import { PrismaClient } from '../../../server/node_modules/@prisma/client/index.js';
 import { hashPassword } from '../../../server/src/auth/password.js';
 import { testDatabaseUrl } from '../../../server/src/infrastructure/test-database.js';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 const db = new PrismaClient({ datasourceUrl: testDatabaseUrl(process.env.TEST_DATABASE_URL, process.env.DATABASE_URL) });
 const ids: string[] = [];
@@ -29,18 +30,14 @@ async function accountAction(page: Page, name: string) {
   return page.getByRole('group', { name: /^Actions for / }).getByRole('button', { name, exact: true });
 }
 test.beforeEach(async () => { queueSnapshot = await db.queue.findMany({ where: { code: { in: ['R', 'S'] } }, select: { id: true, lastSequence: true } }); });
-test.afterEach(async () => {
-  await db.accountActivity.deleteMany({ where: { OR: [{ actorId: { in: ids } }, { targetUserId: { in: ids } }] } });
-  await db.queueEvent.deleteMany({ where: { entry: { customerId: { in: ids } } } });
-  await db.queueEntry.deleteMany({ where: { customerId: { in: ids } } });
-  await db.operatorQueueAssignment.deleteMany({ where: { operatorId: { in: ids } } });
-  await db.session.deleteMany({ where: { userId: { in: ids } } });
-  await db.user.deleteMany({ where: { id: { in: ids.splice(0) } } });
-  for (const queue of queueSnapshot) await db.queue.update({ where: { id: queue.id }, data: { lastSequence: queue.lastSequence } });
+test.afterEach(async ({ quiesce }) => {
+  await quiesce();
+  await cleanupFixture(db, { userIds: ids.splice(0) });
+  for (const queue of queueSnapshot) await db.queue.updateMany({ where: { id: queue.id }, data: { lastSequence: queue.lastSequence } });
 });
 test.afterAll(() => db.$disconnect());
 
-test('TEST-33 creates an assigned Operator, edits/deactivates/reactivates/deletes it and preserves audit', async ({ page, browser, baseURL }, info) => {
+test('TEST-33 creates an assigned Operator, edits/deactivates/reactivates/deletes it and preserves audit', async ({ page, browser, baseURL, quiesce }, info) => {
   const manager = await actor('MANAGER'); await signIn(page, manager.email);
   await expect(page).toHaveURL(/\/manager\/users$/);
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
@@ -88,7 +85,7 @@ test('TEST-33 creates an assigned Operator, edits/deactivates/reactivates/delete
   } finally { await context.close(); }
 });
 
-test('TEST-34 paging and active-Customer guard preserve customer cancellation/history and email change revokes access', async ({ page, browser, baseURL }) => {
+test('TEST-34 paging and active-Customer guard preserve customer cancellation/history and email change revokes access', async ({ page, browser, baseURL, quiesce }) => {
   const manager = await actor('MANAGER'); const customer = await actor('CUSTOMER');
   const queue = await db.queue.update({ where: { code: 'R' }, data: { lastSequence: { increment: 1 } } });
   const entry = await db.queueEntry.create({ data: { customerId: customer.id, queueId: queue.id, partySize: 2, sequence: queue.lastSequence, displayNumber: `R-${queue.lastSequence.toString().padStart(4, '0')}`, status: 'WAITING' } });

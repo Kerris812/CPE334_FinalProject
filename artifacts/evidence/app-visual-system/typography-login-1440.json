@@ -1,19 +1,19 @@
 {
   "reference": {
     "wordmark": {
-      "family": "system-ui, sans-serif",
-      "size": "40px",
+      "family": "Georgia, \"Times New Roman\", serif",
+      "size": "22px",
       "weight": "700"
     },
     "board-link": {
       "family": "system-ui, sans-serif",
-      "size": "16px",
-      "weight": "650"
+      "size": "13px",
+      "weight": "400"
     },
     "submit": {
       "family": "system-ui, sans-serif",
-      "size": "18px",
-      "weight": "650"
+      "size": "15px",
+      "weight": "600"
     },
     "title": {
       "family": "system-ui, sans-serif",
@@ -22,8 +22,8 @@
     },
     "button": {
       "family": "system-ui, sans-serif",
-      "size": "14.4px",
-      "weight": "650"
+      "size": "15px",
+      "weight": "600"
     },
     "label": {
       "family": "system-ui, sans-serif",
@@ -38,19 +38,19 @@
   },
   "actual": {
     "wordmark": {
-      "family": "system-ui, sans-serif",
-      "size": "40px",
+      "family": "Georgia, \"Times New Roman\", serif",
+      "size": "22px",
       "weight": "700"
     },
     "board-link": {
       "family": "system-ui, sans-serif",
-      "size": "16px",
-      "weight": "650"
+      "size": "13px",
+      "weight": "400"
     },
     "submit": {
       "family": "system-ui, sans-serif",
-      "size": "18px",
-      "weight": "650"
+      "size": "15px",
+      "weight": "600"
     },
     "title": {
       "family": "system-ui, sans-serif",
@@ -59,8 +59,8 @@
     },
     "button": {
       "family": "system-ui, sans-serif",
-      "size": "14.4px",
-      "weight": "650"
+      "size": "15px",
+      "weight": "600"
     },
     "label": {
       "family": "system-ui, sans-serif",

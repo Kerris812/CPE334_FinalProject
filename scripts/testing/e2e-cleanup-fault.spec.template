@@ -1,0 +1,51 @@
+import { test, expect } from './fixtures';
+import { PrismaClient } from '../../../server/node_modules/@prisma/client/index.js';
+import { testDatabaseUrl } from '../../../server/src/infrastructure/test-database';
+import { fixture } from '../../../server/tests/support/queue-fixture';
+const db = new PrismaClient({ datasourceUrl: testDatabaseUrl(process.env.TEST_DATABASE_URL, process.env.DATABASE_URL) });
+test.afterAll(async () => {
+  // Runs after automatic fixture teardown, even in the deliberately failed worker.
+  expect(await db.user.count()).toBe(0);
+  expect(await db.queueEntry.count()).toBe(0);
+  expect(await db.queueEvent.count()).toBe(0);
+  await db.$disconnect();
+});
+test('ISOLATION-PROBE intentional failure with a real in-flight join', async ({ page, baseURL, quiesce }) => {
+  const f = await fixture(db);
+  const s = await f.useS();
+  await f.entry('SERVING', await f.actor(), s, 4n);
+  await db.queue.update({ where: { id: s.id }, data: { state: 'PAUSED', lastSequence: 4n } });
+  await db.accountRateBucket.create({ data: { keyHash: 'a'.repeat(64), windowStart: new Date(), count: 5 } });
+  await page.context().addCookies([{ name: 'qs_session', value: f.customer.cookie.slice('qs_session='.length), url: baseURL! }]);
+  await page.goto('/queues'); await expect(page.getByLabel('Party size')).toBeVisible();
+  let release!: () => void; let locked!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  const ready = new Promise<void>(resolve => { locked = resolve; });
+  const blocker = db.$transaction(async tx => {
+    await tx.$executeRaw`LOCK TABLE queue_entries IN SHARE MODE`;
+    locked(); await gate;
+  });
+  await ready;
+  try {
+    await page.getByRole('button', { name: 'Join queue', exact: true }).click();
+    await expect.poll(async () => {
+      const [row] = await db.$queryRaw<{ count: bigint }[]>`SELECT count(*) FROM pg_locks WHERE relation='queue_entries'::regclass AND NOT granted`;
+      return Number(row.count);
+    }).toBeGreaterThan(0);
+    throw new Error('Intentional fault: verify failed-test cleanup, not a product failure.');
+  } finally {
+    await quiesce(); release(); await blocker;
+    // The admitted but blocked request must not commit after the API exits.
+    expect(await db.queueEntry.count({ where: { queueId: f.queue.id } })).toBe(0);
+    expect((await db.queue.findUniqueOrThrow({ where: { id: f.queue.id } })).lastSequence).toBe(0n);
+  }
+});
+test('ISOLATION-PROBE next test has pristine state after the forced failure', async () => {
+  expect(await db.queueEntry.count()).toBe(0);
+  expect(await db.queueEvent.count()).toBe(0);
+  expect(await db.session.count()).toBe(0);
+  expect(await db.accountActivity.count()).toBe(0);
+  expect(await db.accountRateBucket.count()).toBe(0);
+  expect(await db.user.count()).toBe(4);
+  expect((await db.queue.findMany({ orderBy: { code: 'asc' } })).map(q => [q.code, q.state, q.lastSequence])).toEqual([['R', 'OPEN', 0n], ['S', 'OPEN', 0n]]);
+});

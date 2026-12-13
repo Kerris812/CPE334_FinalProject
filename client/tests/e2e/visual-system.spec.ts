@@ -1,5 +1,5 @@
 import { dashboardQueue, dashboardSnapshot } from '../operator-dashboard-fixture';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { originalTypography, currentTypography } from './typography-baseline';
 const root = process.env.VISUAL_EVIDENCE_DIR ?? '../artifacts/evidence/app-visual-system';

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { PrismaClient } from '../../../server/node_modules/@prisma/client/index.js';
 import { testDatabaseUrl } from '../../../server/src/infrastructure/test-database';
@@ -8,7 +8,7 @@ const db = new PrismaClient({ datasourceUrl: testDatabaseUrl(process.env.TEST_DA
 const evidence = process.env.ISSUE20_REFRESH_EVIDENCE;
 test.afterAll(() => db.$disconnect());
 
-test('S2-TEST-10/11: dashboard fits six widths and supports keyboard dialogs and focus recovery', async ({ page, browser, baseURL }) => {
+test('S2-TEST-10/11: dashboard fits six widths and supports keyboard dialogs and focus recovery', async ({ page, browser, baseURL, quiesce }) => {
   const f = await fixture(db);
   const customer = await browser.newContext({ reducedMotion: 'reduce' });
   try {
@@ -98,10 +98,10 @@ test('S2-TEST-10/11: dashboard fits six widths and supports keyboard dialogs and
       layout, reducedMotion: true, visibleKeyboardFocus: true, dialogKeepsFocus: true,
       escapeRestoresTrigger: true, reasonPreservedAfterConflict: true, removedControlFocusesHeading: true,
     }, null, 2));
-  } finally { await customer.close(); await f.clean(); }
+  } finally { await customer.close(); await quiesce(); await f.clean(); }
 });
 
-test('S2-TEST-10/11: stale head conflict refreshes the dashboard and requires a new click', async ({ page, baseURL }) => {
+test('S2-TEST-10/11: stale head conflict refreshes the dashboard and requires a new click', async ({ page, baseURL, quiesce }) => {
   const f = await fixture(db);
   const evidenceRecords: { reads: string[]; calls: number[] } = { reads: [], calls: [] };
   try {
@@ -133,5 +133,5 @@ test('S2-TEST-10/11: stale head conflict refreshes the dashboard and requires a 
     await expect(page.getByText('CALLED', { exact: true })).toBeVisible();
     expect(evidenceRecords.calls).toEqual([409, 200]);
     if (evidence) writeFileSync(`${evidence}/conflict-recovery.json`, JSON.stringify(evidenceRecords, null, 2));
-  } finally { await f.clean(); }
+  } finally { await quiesce(); await f.clean(); }
 });

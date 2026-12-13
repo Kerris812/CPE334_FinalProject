@@ -1,24 +1,29 @@
 {
   "reference": {
     "wordmark": {
-      "family": "system-ui, sans-serif",
-      "size": "40px",
+      "family": "Georgia, \"Times New Roman\", serif",
+      "size": "22px",
       "weight": "700"
     },
     "board-link": {
       "family": "system-ui, sans-serif",
-      "size": "16px",
-      "weight": "650"
+      "size": "13px",
+      "weight": "400"
     },
     "identity": {
       "family": "system-ui, sans-serif",
-      "size": "16px",
-      "weight": "700"
+      "size": "13px",
+      "weight": "600"
     },
     "role": {
       "family": "system-ui, sans-serif",
-      "size": "16px",
-      "weight": "400"
+      "size": "12px",
+      "weight": "600"
+    },
+    "submit": {
+      "family": "system-ui, sans-serif",
+      "size": "15px",
+      "weight": "600"
     },
     "title": {
       "family": "system-ui, sans-serif",
@@ -27,35 +32,45 @@
     },
     "button": {
       "family": "system-ui, sans-serif",
-      "size": "16px",
-      "weight": "650"
+      "size": "15px",
+      "weight": "600"
     },
     "label": {
       "family": "system-ui, sans-serif",
       "size": "16px",
       "weight": "600"
+    },
+    "input": {
+      "family": "system-ui, sans-serif",
+      "size": "16px",
+      "weight": "400"
     }
   },
   "actual": {
     "wordmark": {
-      "family": "system-ui, sans-serif",
-      "size": "40px",
+      "family": "Georgia, \"Times New Roman\", serif",
+      "size": "22px",
       "weight": "700"
     },
     "board-link": {
       "family": "system-ui, sans-serif",
-      "size": "16px",
-      "weight": "650"
+      "size": "13px",
+      "weight": "400"
     },
     "identity": {
       "family": "system-ui, sans-serif",
-      "size": "16px",
-      "weight": "700"
+      "size": "13px",
+      "weight": "600"
     },
     "role": {
       "family": "system-ui, sans-serif",
-      "size": "16px",
-      "weight": "400"
+      "size": "12px",
+      "weight": "600"
+    },
+    "submit": {
+      "family": "system-ui, sans-serif",
+      "size": "15px",
+      "weight": "600"
     },
     "title": {
       "family": "system-ui, sans-serif",
@@ -64,13 +79,18 @@
     },
     "button": {
       "family": "system-ui, sans-serif",
-      "size": "16px",
-      "weight": "650"
+      "size": "15px",
+      "weight": "600"
     },
     "label": {
       "family": "system-ui, sans-serif",
       "size": "16px",
       "weight": "600"
+    },
+    "input": {
+      "family": "system-ui, sans-serif",
+      "size": "16px",
+      "weight": "400"
     }
   }
 }

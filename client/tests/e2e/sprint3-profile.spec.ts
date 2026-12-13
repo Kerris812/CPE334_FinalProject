@@ -1,8 +1,9 @@
+import { cleanupFixture } from '../../../server/tests/support/fixture-cleanup';
 import { randomUUID } from 'node:crypto';
 import { PrismaClient } from '../../../server/node_modules/@prisma/client/index.js';
 import { hashPassword } from '../../../server/src/auth/password.js';
 import { testDatabaseUrl } from '../../../server/src/infrastructure/test-database.js';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 const db = new PrismaClient({ datasourceUrl: testDatabaseUrl(process.env.TEST_DATABASE_URL, process.env.DATABASE_URL) });
 const ids: string[] = [];
@@ -21,13 +22,13 @@ async function signIn(page: Page, email: string, password: string) {
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 }
 
-test.afterEach(async () => {
-  await db.session.deleteMany({ where: { userId: { in: ids } } });
-  await db.user.deleteMany({ where: { id: { in: ids.splice(0) } } });
+test.afterEach(async ({ quiesce }) => {
+  await quiesce();
+  await cleanupFixture(db, { userIds: ids.splice(0) });
 });
 test.afterAll(() => db.$disconnect());
 
-test('S3-ACC-TEST-09/12 updates the header and revokes both real browser sessions', async ({ browser, page, baseURL }, info) => {
+test('S3-ACC-TEST-09/12 updates the header and revokes both real browser sessions', async ({ browser, page, baseURL, quiesce }, info) => {
   const account = await actor('CUSTOMER');
   const other = await browser.newContext({ baseURL });
   try {
@@ -161,7 +162,7 @@ test('S3-ACC-TEST-09/12 updates the header and revokes both real browser session
   }
 });
 
-test('S3-ACC-TEST-08 a provisioned Manager lands on Accounts, keeps own profile access and gets no queue access', async ({ page }) => {
+test('S3-ACC-TEST-08 a provisioned Manager lands on Accounts, keeps own profile access and gets no queue access', async ({ page, quiesce }) => {
   const account = await actor('MANAGER');
   await signIn(page, account.user.email, account.password);
   await expect(page).toHaveURL(/\/manager\/users$/);

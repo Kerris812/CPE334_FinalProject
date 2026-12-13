@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { PrismaClient } from '../../../server/node_modules/@prisma/client/index.js';
 import { seed } from '../../../server/prisma/seed';
 import { randomUUID } from 'node:crypto';
@@ -14,7 +14,7 @@ async function login(page: Page, email: string, password: string) {
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 }
 for (const code of ['R', 'S'] as const) {
-  test(`L7-001 L7-002 L7-005 seeded A/B browser handoff completes Queue ${code}`, async ({ browser }) => {
+  test(`L7-001 L7-002 L7-005 seeded A/B browser handoff completes Queue ${code}`, async ({ browser, quiesce }) => {
     await seed(db);
     const queue = await db.queue.findUniqueOrThrow({ where: { code } });
     const template = await db.user.findUniqueOrThrow({ where: { email: 'customer.a@example.test' } });
@@ -63,6 +63,7 @@ for (const code of ['R', 'S'] as const) {
       await customerContext.close();
       await aContext.close();
       await bContext.close();
+      await quiesce();
       await db.queueEvent.deleteMany({ where: { entry: { customerId: customer.id } } });
       await db.queueEntry.deleteMany({ where: { customerId: customer.id } });
       await db.session.deleteMany({ where: { userId: customer.id } });

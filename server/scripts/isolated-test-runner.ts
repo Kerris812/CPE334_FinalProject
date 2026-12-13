@@ -14,11 +14,18 @@ export async function runIsolatedTests(suite: 'api' | 'browser', commands: TestC
   const name = `${suite}_${randomUUID().replaceAll('-', '')}_test`;
   const target = new URL(databaseUrl);
   target.pathname = `/${name}`;
-  const env = { ...process.env, DATABASE_URL: target.toString(), TEST_DATABASE_URL: target.toString(), NODE_ENV: 'test' };
+  const env = { ...process.env, DATABASE_URL: target.toString(), TEST_DATABASE_URL: target.toString(), NODE_ENV: 'test', ...(suite === 'browser' ? { BROWSER_TEST_DATABASE: name } : {}) };
   let created = false;
   let interrupted: NodeJS.Signals | undefined;
   let child: ReturnType<typeof spawn> | undefined;
-  const interrupt = (signal: NodeJS.Signals) => { interrupted = signal; child?.kill(signal); };
+  const interrupt = (signal: NodeJS.Signals) => {
+    interrupted = signal;
+    if (!child?.pid) return;
+    try {
+      if (process.platform === 'win32') child.kill(signal);
+      else process.kill(-child.pid, signal); // owned npx/Playwright/API process group
+    } catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ESRCH') throw error; }
+  };
   const onInterrupt = () => interrupt('SIGINT');
   const onTerminate = () => interrupt('SIGTERM');
   process.on('SIGINT', onInterrupt);
@@ -29,6 +36,7 @@ export async function runIsolatedTests(suite: 'api' | 'browser', commands: TestC
     return new Promise((resolve, reject) => {
       child = spawn('npx', command.args, {
         cwd: command.cwd,
+        detached: process.platform !== 'win32',
         env: command.useTestDatabase === false ? { ...env, DATABASE_URL: process.env.DATABASE_URL ?? databaseUrl } : env,
         stdio: 'inherit',
       });

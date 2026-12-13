@@ -2,7 +2,7 @@
   "reference": {
     "wordmark": {
       "family": "Georgia, \"Times New Roman\", serif",
-      "size": "48px",
+      "size": "22px",
       "weight": "700"
     },
     "title": {
@@ -12,14 +12,14 @@
     },
     "button": {
       "family": "system-ui, sans-serif",
-      "size": "14px",
-      "weight": "650"
+      "size": "15px",
+      "weight": "600"
     }
   },
   "actual": {
     "wordmark": {
       "family": "Georgia, \"Times New Roman\", serif",
-      "size": "48px",
+      "size": "22px",
       "weight": "700"
     },
     "title": {
@@ -29,8 +29,8 @@
     },
     "button": {
       "family": "system-ui, sans-serif",
-      "size": "14px",
-      "weight": "650"
+      "size": "15px",
+      "weight": "600"
     }
   }
 }

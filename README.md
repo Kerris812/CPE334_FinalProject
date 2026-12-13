@@ -55,7 +55,7 @@ Selected files and directories from the current implementation:
 │   │   ├── isolated-test-runner.ts Shared disposable-database runner
 │   │   ├── test-api.ts          Isolated API test entry point
 │   │   ├── test-e2e.ts          Isolated, seeded browser test entry point
-│   │   └── e2e-server.ts        Test API startup
+│   │   └── e2e-server.ts        Fixture-owned test API startup
 │   └── tests/                  Unit, API, database tests and fixtures
 ├── docs/
 │   ├── sprint-1/               Foundation contracts and verification
@@ -177,7 +177,7 @@ npm --prefix server run build
 npm --prefix client run build
 ```
 
-API tests create a uniquely named database, apply migrations and clean up afterward, including failed runs. Browser tests additionally seed their fresh database before starting Playwright. Both use `TEST_DATABASE_URL` as the administrative connection and preserve its existing data. Set the demo password variables before running; no manual reset of existing accounts is needed.
+API tests create a uniquely named database, apply migrations and clean up afterward, including failed runs. Browser tests additionally seed fresh R/S queues and accounts for every test, and own a separate test API process for each case. Browser requests and owned API database sessions stop before FK-safe cleanup; queues, counters and limiter state cannot carry over between cases. Keep the configured one-worker execution model. Both use `TEST_DATABASE_URL` as the administrative connection and preserve its existing data. Set the demo password variables before running; no manual reset of existing accounts is needed.
 
 Install Chromium once and run browser workflows:
 
@@ -186,7 +186,7 @@ Install Chromium once and run browser workflows:
 npm --prefix client run test:e2e
 ```
 
-Keep test ports free (defaults: API **3000**, frontend **5173**) or set `E2E_API_PORT` and `E2E_WEB_PORT`. Pass Playwright options after `--`, for example `npm --prefix client run test:e2e -- --grep TEST-001`. Use the npm entry point to get automatic database isolation.
+Keep test ports free (defaults: API **3000**, frontend **5173**) or set `E2E_API_PORT` and `E2E_WEB_PORT`. Pass Playwright options after `--`, for example `npm --prefix client run test:e2e -- --grep TEST-001`. Use the npm entry point to get automatic database isolation. See the [E2E isolation verification](docs/sprint-3/e2e-isolation-verification.md) for lifecycle details, repeated results and the optional fault probe.
 
 Database migration tests create their own temporary databases and also require CREATEDB plus PostgreSQL CLI tools (`psql`). Never point test fixtures at development or production records. The historical [Sprint 2 verification procedure](docs/sprint-2/release-verification.md) documents `scripts/verify-sprint2.sh`; it is not a substitute for verifying the current release commit.
 

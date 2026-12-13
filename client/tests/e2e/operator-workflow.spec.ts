@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { cleanupFixture } from '../../../server/tests/support/fixture-cleanup';
+import { expect, test } from './fixtures';
 import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { PrismaClient } from '../../../server/node_modules/@prisma/client/index.js';
@@ -18,15 +19,13 @@ test.beforeEach(async () => {
   savedQueue = await db.queue.findUniqueOrThrow({ where: { id: queue.id } });
   await db.operatorQueueAssignment.create({ data: { operatorId: operator.id, queueId: queue.id } });
 });
-test.afterEach(async () => {
-  if (customer) {
-    await db.queueEvent.deleteMany({ where: { entry: { customerId: customer.id } } }); await db.queueEntry.deleteMany({ where: { customerId: customer.id } }); await db.session.deleteMany({ where: { userId: customer.id } }); await db.user.delete({ where: { id: customer.id } });
-  }
-  if (operator) { await db.operatorQueueAssignment.deleteMany({ where: { operatorId: operator.id } }); await db.session.deleteMany({ where: { userId: operator.id } }); await db.user.delete({ where: { id: operator.id } }); }
-  if (queue && savedQueue) await db.queue.update({ where: { id: queue.id }, data: { lastSequence: savedQueue.lastSequence, state: savedQueue.state } });
+test.afterEach(async ({ quiesce }) => {
+  await quiesce();
+  await cleanupFixture(db, { userIds: [customer?.id, operator?.id].filter((id): id is string => Boolean(id)) });
+  if (queue && savedQueue) await db.queue.updateMany({ where: { id: queue.id }, data: { lastSequence: savedQueue.lastSequence, state: savedQueue.state } });
 });
 test.afterAll(() => db.$disconnect());
-test('TEST-043 real customer and operator workflow reflects on my-queue and public board', async ({ page, browser }) => {
+test('TEST-043 real customer and operator workflow reflects on my-queue and public board', async ({ page, browser, quiesce }) => {
   async function login(target: typeof page, email: string, password: string) { await target.goto('/login'); await target.getByLabel('Email').fill(email); await target.getByLabel('Password', { exact: true }).fill(password); await target.getByRole('button', { name: 'Sign in', exact: true }).click(); }
   await login(page, customer.email, process.env.DEMO_CUSTOMER_PASSWORD ?? local.DEMO_CUSTOMER_PASSWORD);
   await expect(page.getByText('Queue R · OPEN', { exact: true })).toBeVisible(); await page.getByLabel('Party size').fill('4'); await page.getByRole('button', { name: 'Join queue' }).click(); await page.getByRole('link', { name: 'View my queue' }).click(); await expect(page.getByText('WAITING', { exact: true })).toBeVisible();

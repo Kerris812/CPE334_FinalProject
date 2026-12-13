@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { readFileSync } from 'node:fs';
 // Read ignored local seed values without recording them in runner output or traces.
 function secret(key: string) {

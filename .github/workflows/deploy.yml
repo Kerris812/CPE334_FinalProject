@@ -49,7 +49,7 @@ jobs:
       MIGRATE_JOB: restaurant-migrate
       API_IMAGE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/restaurant-queue/restaurant-api:${{ github.sha }}
       WEB_IMAGE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/restaurant-queue/restaurant-web:${{ github.sha }}
-      PUBLIC_ORIGIN: ${{ vars.GCP_PUBLIC_ORIGIN }}
+      PUBLIC_ORIGIN: https://restaurant-web-608461234576.asia-southeast1.run.app
 
     steps:
       - name: Require reviewed maintenance window
@@ -93,23 +93,29 @@ jobs:
             --region="$REGION" \
             --format="value(metadata.name)"
 
-      - name: Verify authenticated registration edge
+      - name: Verify native registration trust configuration
         shell: bash
         run: |
           set -euo pipefail
-          umask 077
-          EDGE_CONFIG="$(mktemp -d)"
-          trap 'rm -rf "$EDGE_CONFIG"' EXIT
-          # Backend JSON contains a bearer credential: do not print or upload it.
-          gcloud compute backend-services describe queue-registration-edge \
-            --project="$PROJECT_ID" --global --format=json > "$EDGE_CONFIG/backend.json"
-          gcloud compute url-maps describe queue-public \
-            --project="$PROJECT_ID" --global --format=json > "$EDGE_CONFIG/url-map.json"
-          gcloud compute network-endpoint-groups describe queue-registration-neg \
-            --project="$PROJECT_ID" --region="$REGION" --format=json > "$EDGE_CONFIG/neg.json"
-          python3 scripts/verify-registration-edge.py \
-            --backend "$EDGE_CONFIG/backend.json" --url-map "$EDGE_CONFIG/url-map.json" \
-            --neg "$EDGE_CONFIG/neg.json" --origin "$PUBLIC_ORIGIN"
+          test "$PROJECT_ID" = cpe334-final-project-theme9
+          test "$REGION" = asia-southeast1
+          WEB_SA="restaurant-queue-web@${PROJECT_ID}.iam.gserviceaccount.com"
+          ACTUAL_WEB_SA="$(gcloud run services describe "$WEB_SERVICE" --project="$PROJECT_ID" --region="$REGION" --format='value(spec.template.spec.serviceAccountName)')"
+          test "$ACTUAL_WEB_SA" = "$WEB_SA"
+          WEB_SUBJECT="$(gcloud iam service-accounts describe "$WEB_SA" --project="$PROJECT_ID" --format='value(uniqueId)')"
+          API_URL="$(gcloud run services describe "$API_SERVICE" --project="$PROJECT_ID" --region="$REGION" --format='value(status.url)')"
+          export API_URL WEB_SUBJECT
+          python3 - <<'PYVERIFY'
+          import os, re
+          assert re.fullmatch(r'https://[a-z0-9.-]+\.run\.app', os.environ['API_URL'])
+          assert re.fullmatch(r'[0-9]{10,30}', os.environ['WEB_SUBJECT'])
+          PYVERIFY
+          echo "WEB_SUBJECT=$WEB_SUBJECT" >> "$GITHUB_ENV"
+          echo "API_URL=$API_URL" >> "$GITHUB_ENV"
+          echo "WEB_SA=$WEB_SA" >> "$GITHUB_ENV"
+          # Fixed pinned versions; never print secret payloads.
+          gcloud secrets versions describe 1 --secret=queue-account-rate-secret --project="$PROJECT_ID" --format='value(state)' | grep -qx ENABLED
+          gcloud secrets versions describe 4 --secret=queue-database-url-sprint3 --project="$PROJECT_ID" --format='value(state)' | grep -qx ENABLED
 
       - name: Configure Docker authentication
         run: |
@@ -158,9 +164,10 @@ jobs:
             --project="$PROJECT_ID" \
             --region="$REGION" \
             --image="$API_IMAGE" \
+            --no-traffic \
             --service-account="restaurant-api-sprint3@${PROJECT_ID}.iam.gserviceaccount.com" \
             --update-secrets="DATABASE_URL=queue-database-url-sprint3:4,ACCOUNT_RATE_SECRET=queue-account-rate-secret:1" \
-            --update-env-vars="ACCOUNT_RATE_IP_MODE=cloud-run-lb,WEB_ORIGIN=${PUBLIC_ORIGIN},COOKIE_SECURE=true,NODE_ENV=production,TZ=UTC" \
+            --update-env-vars="ACCOUNT_RATE_IP_MODE=cloud-run-native,REGISTRATION_MANAGED_INGRESS=run-app-v1,REGISTRATION_API_AUDIENCE=${API_URL},REGISTRATION_FRONTEND_SUBJECT=${WEB_SUBJECT},WEB_ORIGIN=${PUBLIC_ORIGIN},COOKIE_SECURE=true,NODE_ENV=production,TZ=UTC" \
             --update-labels="commit-sha=${GITHUB_SHA}"
 
       - name: Deploy frontend
@@ -169,19 +176,24 @@ jobs:
             --project="$PROJECT_ID" \
             --region="$REGION" \
             --image="$WEB_IMAGE" \
+            --no-traffic \
+            --service-account="$WEB_SA" \
+            --update-env-vars="BACKEND_HOST=${API_URL#https://},REGISTRATION_PROXY_MODE=cloud-run-native,REGISTRATION_MANAGED_INGRESS=run-app-v1,REGISTRATION_API_AUDIENCE=${API_URL}" \
             --update-labels="commit-sha=${GITHUB_SHA}"
 
       - name: Route traffic to deployed revisions
         run: |
-          gcloud run services update-traffic "$API_SERVICE" \
+          # Exclude old generic frontend registration proxies first. The
+          # reviewed maintenance gate also covers in-flight old writers.
+          gcloud run services update-traffic "$WEB_SERVICE" \
             --project="$PROJECT_ID" \
             --region="$REGION" \
             --to-latest --clear-tags
 
-          gcloud run services update-traffic "$WEB_SERVICE" \
+          gcloud run services update-traffic "$API_SERVICE" \
             --project="$PROJECT_ID" \
             --region="$REGION" \
-            --to-latest
+            --to-latest --clear-tags
 
       - name: Run production smoke tests
         run: |

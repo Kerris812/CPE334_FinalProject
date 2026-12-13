@@ -4,6 +4,7 @@ import type { PrismaClient } from '@prisma/client';
 import type { Request, RequestHandler } from 'express';
 import { ApiError } from '../http/errors.js';
 import { configuredAccountRateLimiter } from './account-rate-limiter.js';
+import { nativeRegistrationIdentity, reserveRegistrationAssertion } from './native-registration-identity.js';
 
 function normalizeAddress(value: string): string | undefined {
   if (value.includes('%')) return undefined;
@@ -64,15 +65,19 @@ function unavailable() {
 
 export function registrationRateLimit(db: PrismaClient, env: NodeJS.ProcessEnv = process.env): RequestHandler {
   const source = sourceResolver(env);
+  const native = env.ACCOUNT_RATE_IP_MODE === 'cloud-run-native' ? nativeRegistrationIdentity(env) : undefined;
   const consume = configuredAccountRateLimiter(db, env);
 
   return async (req, res, next) => {
-    const address = source?.(req);
-    if (!consume || !address) throw unavailable();
-
     let retryAfter: number | null;
     try {
+      const identity = env.ACCOUNT_RATE_IP_MODE === 'cloud-run-native' ? await native?.(req) : undefined;
+      const address = env.ACCOUNT_RATE_IP_MODE === 'cloud-run-native' ? identity?.ip : source?.(req);
+      if (!consume || !address) throw unavailable();
       retryAfter = await consume('registration', address);
+      if (retryAfter === null && identity && 'nonce' in identity && identity.nonce && identity.issuedAt !== undefined) {
+        if (!await reserveRegistrationAssertion(db, env.ACCOUNT_RATE_SECRET!, identity.nonce, identity.issuedAt)) throw unavailable();
+      }
     } catch {
       throw unavailable();
     }

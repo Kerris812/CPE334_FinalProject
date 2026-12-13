@@ -24,6 +24,7 @@ Selected files and directories from the current implementation:
 │   │   ├── ManagerActivity.tsx   Account activity log
 │   │   ├── Profile.tsx           Personal information
 │   │   └── PasswordChange.tsx    Password changes
+│   ├── proxy/                  Private Cloud Run registration helper
 │   ├── tests/
 │   │   ├── ui/                  Component and interface tests
 │   │   └── e2e/                 Playwright browser workflows
@@ -63,7 +64,8 @@ Selected files and directories from the current implementation:
 │   ├── sprint-3/               Account features, contracts and verification
 │   ├── labs/                   Lab documentation and GCP setup guide
 │   └── releases/               Release notes
-├── scripts/                    Historical verification tools
+├── shared/                     Canonical registration identity/request binding
+├── scripts/                    Verification and isolated candidate tools
 ├── artifacts/evidence/         Test records and synthetic screenshots
 ├── .github/workflows/          CI and reviewed production deployment
 ├── Dockerfile                  Backend production image
@@ -192,7 +194,7 @@ Database migration tests create their own temporary databases and also require C
 
 [Reviewed Production CD](.github/workflows/deploy.yml) runs CI, builds both images, applies committed migrations, updates existing Cloud Run services and performs smoke checks. Dispatch from `main` with a reviewed commit SHA, recoverable backup reference and confirmed exclusion of incompatible old writers. See the [GCP guide](docs/labs/lab-05/deployment.md) and [release support notes](docs/sprint-2/manual-release-support.md).
 
-Store production credentials in Secret Manager. Configure the actual `WEB_ORIGIN`, secure cookies and one shared `ACCOUNT_RATE_SECRET` across API replicas. Use `ACCOUNT_RATE_IP_MODE=proxy` only with verified exact peer IPs in `ACCOUNT_RATE_TRUSTED_PROXIES`. For the public Cloud Run web/API path, use the authenticated `cloud-run-lb` mode and registration-only HTTPS load balancer described in the [deployment correction](docs/sprint-3/registration-cloud-run.md). CD pins `queue-account-rate-secret:1` and requires `GCP_PUBLIC_ORIGIN`; direct backend requests cannot supply trusted client identity without the edge credential. Missing or invalid limiter settings return 503. The workflow updates images; it does not establish the trusted proxy chain or automatically provision Managers.
+Store production credentials in Secret Manager. Configure the actual `WEB_ORIGIN`, secure cookies and one shared `ACCOUNT_RATE_SECRET` across API replicas. Local `direct` and explicitly trusted `proxy` modes remain supported. The native run.app correction uses `cloud-run-native`, a request-bound Google-signed frontend identity and the measured managed-ingress boundary, preserving existing URLs without a load balancer. CD pins `queue-database-url-sprint3:4` and `queue-account-rate-secret:1`. Read the [security assumptions, candidate verification and release gate](docs/sprint-3/registration-cloud-run.md) before promotion; runtime observations are not a permanent Google IP-provenance guarantee. Missing/invalid identity settings fail closed with 503. The workflow does not automatically provision Managers.
 
 The local Manager command imports source files absent from the production image. A production setup job must invoke the compiled `dist/manager/bootstrap.js` function, or the command must be adapted for that image. Apply migrations first; never reset the production database. Traffic rollback does not undo schema changes.
 

@@ -31,7 +31,14 @@ test('TEST-057 both assigned operators independently complete real R/S workflows
     await board.screenshot({ path: `${evidence}/boards-desktop.png`, fullPage: true });
     await Promise.all(panels.map(panel => panel.getByRole('button', { name: 'Start Service', exact: true }).click()));
     for (const [i, host] of hosts.entries()) { await expect(panels[i].getByText('SERVING', { exact: true })).toBeVisible(); expect(await host.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true); await host.screenshot({ path: `${evidence}/operator-${i === 0 ? 'a-desktop' : 'b-mobile'}.png`, fullPage: true }); }
-    await Promise.all(panels.map(panel => panel.getByRole('button', { name: 'Complete Service', exact: true }).click()));
+    await Promise.all(panels.map(async (panel, index) => {
+      await panel.getByRole('button', { name: 'Complete Service', exact: true }).click();
+      // A click finishes before its async mutation. Wait for each operator's
+      // confirmed completion and refreshed counter before reading guest state.
+      await expect(hosts[index].getByRole('status')).toHaveText('Service completed.');
+      await expect(panel.getByText('No active service.', { exact: true })).toBeVisible();
+      await expect(panel.getByText('AVAILABLE', { exact: true })).toBeVisible();
+    }));
     for (const [i, guest] of guests.entries()) { await guest.getByRole('button', { name: 'Refresh status', exact: true }).click(); await expect(guest.getByText('COMPLETED', { exact: true })).toBeVisible(); await guest.reload(); await expect(guest.getByText('COMPLETED', { exact: true })).toBeVisible(); const entry = await db.queueEntry.findFirstOrThrow({ where: { customerId: customers[i].id } }); const events = await db.queueEvent.findMany({ where: { entryId: entry.id }, orderBy: { occurredAt: 'asc' } }); expect(events.map(e => e.eventType)).toEqual(['JOINED', 'CALLED', 'STARTED', 'COMPLETED']); }
     await board.reload(); await expect(board.getByText('No one is being called yet', { exact: true })).toHaveCount(2); await board.setViewportSize({ width: 360, height: 780 }); expect(await board.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true); await board.screenshot({ path: `${evidence}/boards-mobile.png`, fullPage: true });
     for (const queue of queues) { const response = await board.request.get(`/api/v1/public/queues/${queue.code}/board`); expect(response.status()).toBe(200); expect(Object.keys((await response.json()).data).sort()).toEqual(['activeEntries', 'calledNumber', 'queueCode', 'serviceState', 'waitingCount']); }

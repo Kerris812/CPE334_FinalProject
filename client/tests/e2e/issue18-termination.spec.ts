@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { fixture } from '../../../server/tests/support/queue-fixture';
 
 import { PrismaClient } from '../../../server/node_modules/@prisma/client/index.js';
@@ -7,7 +7,7 @@ import { testDatabaseUrl } from '../../../server/src/infrastructure/test-databas
 const db = new PrismaClient({ datasourceUrl: testDatabaseUrl(process.env.TEST_DATABASE_URL, process.env.DATABASE_URL) });
 test.afterAll(() => db.$disconnect());
 
-test('S2-TEST-26: customer and operator cancellation, manual no-show and rejoin', async ({ browser, baseURL }) => {
+test('S2-TEST-26: customer and operator cancellation, manual no-show and rejoin', async ({ browser, baseURL, quiesce }) => {
   const f = await fixture(db);
   const customerContext = await browser.newContext();
   const operatorContext = await browser.newContext();
@@ -92,6 +92,6 @@ test('S2-TEST-26: customer and operator cancellation, manual no-show and rejoin'
   } finally {
     await customerContext.close();
     await operatorContext.close();
-    await f.clean();
+    await quiesce(); await f.clean();
   }
 });

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { PrismaClient } from '../../../server/node_modules/@prisma/client/index.js';
 import { hashPassword } from '../../../server/src/auth/password.js';
 import { testDatabaseUrl } from '../../../server/src/infrastructure/test-database.js';
@@ -8,7 +8,7 @@ import { fixture } from '../../../server/tests/support/queue-fixture';
 const db = new PrismaClient({ datasourceUrl: testDatabaseUrl(process.env.TEST_DATABASE_URL, process.env.DATABASE_URL) });
 test.afterAll(() => db.$disconnect());
 
-test('TEST-16/21/22 authenticated visits, privacy, filters, paging, fresh login and responsive history', async ({ page, browser, baseURL }, info) => {
+test('TEST-16/21/22 authenticated visits, privacy, filters, paging, fresh login and responsive history', async ({ page, browser, baseURL, quiesce }, info) => {
   const f = await fixture(db);
   const operatorContext = await browser.newContext({ baseURL });
   try {
@@ -169,11 +169,11 @@ test('TEST-16/21/22 authenticated visits, privacy, filters, paging, fresh login 
     expect(await visits.getByRole('heading').allTextContents()).toEqual(first);
   } finally {
     await operatorContext.close();
-    await f.clean();
+    await quiesce(); await f.clean();
   }
 });
 
-test('an open History tab discards delayed data across account switches, logout and password revocation', async ({ page, context }, info) => {
+test('an open History tab discards delayed data across account switches, logout and password revocation', async ({ page, context, quiesce }, info) => {
   const f = await fixture(db);
   const otherTab = await context.newPage();
   try {
@@ -271,6 +271,6 @@ test('an open History tab discards delayed data across account switches, logout 
     await info.attach('two-tab-result', { body: 'Account switch, delayed response, logout, password revocation and fresh sign-in checked.', contentType: 'text/plain' });
   } finally {
     await otherTab.close();
-    await f.clean();
+    await quiesce(); await f.clean();
   }
 });

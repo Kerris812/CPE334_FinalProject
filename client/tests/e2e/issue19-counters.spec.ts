@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { mkdirSync } from 'node:fs';
 import { fixture } from '../../../server/tests/support/queue-fixture';
 import { PrismaClient } from '../../../server/node_modules/@prisma/client/index.js';
@@ -7,7 +7,7 @@ import { assertPublicBoard } from './public-board-assertions';
 const db = new PrismaClient({ datasourceUrl: testDatabaseUrl(process.env.TEST_DATABASE_URL, process.env.DATABASE_URL) });
 test.afterAll(() => db.$disconnect());
 
-for (const width of [320, 1280]) test(`S2-TEST-11/12/20: dedicated counters, handoff and historical release at ${width}px`, async ({ browser, baseURL }) => {
+for (const width of [320, 1280]) test(`S2-TEST-11/12/20: dedicated counters, handoff and historical release at ${width}px`, async ({ browser, baseURL, quiesce }) => {
   const f = await fixture(db);
   const contexts = await Promise.all([browser.newContext({ viewport: { width, height: 1000 } }), browser.newContext({ viewport: { width, height: 1000 } })]);
   const evidence = process.env.ISSUE19_EVIDENCE_DIR;
@@ -93,5 +93,5 @@ for (const width of [320, 1280]) test(`S2-TEST-11/12/20: dedicated counters, han
     expect(rEvents.map(event => [event.eventType, event.actorId])).toEqual([['CALLED', a.id], ['STARTED', b.id], ['COMPLETED', a.id]]);
     expect((await db.queueEntry.findUniqueOrThrow({ where: { id: sEntry.id } })).counterId).not.toBeNull();
     if (evidence) await hostA.screenshot({ path: `${evidence}/released-s-${width}.png`, fullPage: true });
-  } finally { await Promise.all(contexts.map(context => context.close())); await f.clean(); }
+  } finally { await Promise.all(contexts.map(context => context.close())); await quiesce(); await f.clean(); }
 });

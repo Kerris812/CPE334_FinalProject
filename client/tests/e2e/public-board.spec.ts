@@ -1,5 +1,6 @@
+import { cleanupFixture } from '../../../server/tests/support/fixture-cleanup';
 import { assertPublicBoard as assertPublic } from './public-board-assertions';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { PrismaClient } from '../../../server/node_modules/@prisma/client/index.js';
@@ -18,15 +19,14 @@ test.beforeEach(async () => {
   current = await db.queueEntry.create({ data: { queueId: queue.id, customerId: customers[0].id, sequence: 10000n, displayNumber: `${queue.code}-10000`, partySize: 4, status: 'CALLED', counterId: (await db.serviceCounter.findFirstOrThrow({ where: { queueId: queue.id } })).id } });
   waiting = await db.queueEntry.create({ data: { queueId: queue.id, customerId: customers[1].id, sequence: 10001n, displayNumber: `${queue.code}-10001`, partySize: 2, status: 'WAITING' } });
 });
-test.afterEach(async () => {
-  const ids = customers.map(row => row.id);
-  await db.queueEvent.deleteMany({ where: { entry: { customerId: { in: ids } } } }); await db.queueEntry.deleteMany({ where: { customerId: { in: ids } } });
-  await db.session.deleteMany({ where: { userId: { in: ids } } }); await db.user.deleteMany({ where: { id: { in: ids } } }); customers = [];
-  if (queue) { await db.serviceCounter.deleteMany({ where: { queueId: queue.id } }); await db.queue.delete({ where: { id: queue.id } }); }
+test.afterEach(async ({ quiesce }) => {
+  await quiesce();
+  await cleanupFixture(db, { userIds: customers.map(row => row.id), queueIds: queue ? [queue.id] : [] });
+  customers = [];
 });
 test.afterAll(() => db.$disconnect());
 
-test('TEST-029 anonymous board polls real status/count changes, pauses when hidden and retries errors', async ({ page, context }) => {
+test('TEST-029 anonymous board polls real status/count changes, pauses when hidden and retries errors', async ({ page, context, quiesce }) => {
   const bodies: Promise<unknown>[] = [];
   page.on('response', response => { if (response.url().endsWith(`/queues/${queue.id}/board`) && response.status() === 200) bodies.push(response.json()); });
   await page.clock.install(); await page.goto(`/board/${queue.id}`);
@@ -47,7 +47,7 @@ test('TEST-029 anonymous board polls real status/count changes, pauses when hidd
   for (const value of customers.flatMap(customer => [customer.email, customer.displayName, customer.id]).concat([current.id, waiting.id, 'Private restaurant detail'])) expect(text.includes(value)).toBe(false);
   await expect(page.getByRole('button', { name: /sign in|log out/i })).toHaveCount(0); await expect(page.getByLabel('Password', { exact: true })).toHaveCount(0);
 });
-test('public board reserves large type for numbers and uses accessible quiet controls across viewports', async ({ page }) => {
+test('public board reserves large type for numbers and uses accessible quiet controls across viewports', async ({ page, quiesce }) => {
   await page.setViewportSize({ width: 1440, height: 900 }); await page.goto(`/board/${queue.id}`);
   const number = page.getByText(current.displayNumber, { exact: true }); await expect(number).toBeVisible();
   const board = page.locator('section.public-board');
@@ -79,7 +79,7 @@ test('public board reserves large type for numbers and uses accessible quiet con
   const emptySize = await empty.evaluate(element => parseFloat(getComputedStyle(element).fontSize)); expect(emptySize).toBeGreaterThanOrEqual(28); expect(emptySize).toBeLessThanOrEqual(32);
   await page.screenshot({ path: '/tmp/cpe334-refined-empty-360.png', fullPage: true });
 });
-test('home public board navigation is visible and opens the seeded board without login', async ({ page, context }) => {
+test('home public board navigation is visible and opens the seeded board without login', async ({ page, context, quiesce }) => {
   await page.goto('/');
   const link = page.getByRole('link', { name: 'Public board' });
   await expect(link).toBeVisible(); await expect(link).toHaveAttribute('href', '/board');
@@ -102,7 +102,7 @@ test('home public board navigation is visible and opens the seeded board without
   }
 });
 
-test('unavailable and failed queues retain approved queue labels and navigation with safe retry states', async ({ page }) => {
+test('unavailable and failed queues retain approved queue labels and navigation with safe retry states', async ({ page, quiesce }) => {
   await page.route('**/api/v1/public/queues/S/board', route => route.fulfill({ status: 404, json: { error: { code: 'QUEUE_NOT_FOUND', message: 'Private database diagnostic' } } }));
   await page.goto('/board');
   const unavailable = page.getByRole('alert').filter({ hasText: "This queue isn't available" });

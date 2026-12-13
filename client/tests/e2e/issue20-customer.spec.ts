@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { mkdirSync } from 'node:fs';
 import { PrismaClient } from '../../../server/node_modules/@prisma/client/index.js';
 import { testDatabaseUrl } from '../../../server/src/infrastructure/test-database';
@@ -7,7 +7,7 @@ import { fixture } from '../../../server/tests/support/queue-fixture';
 const db = new PrismaClient({ datasourceUrl: testDatabaseUrl(process.env.TEST_DATABASE_URL, process.env.DATABASE_URL) });
 test.afterAll(() => db.$disconnect());
 
-test('S2-TEST-23/24/26: owner sees authoritative ETA, cancellation, and no-show on desktop and mobile', async ({ page, browser, baseURL }) => {
+test('S2-TEST-23/24/26: owner sees authoritative ETA, cancellation, and no-show on desktop and mobile', async ({ page, browser, baseURL, quiesce }) => {
   const f = await fixture(db);
   const operatorContext = await browser.newContext();
   const evidence = process.env.ISSUE20_CUSTOMER_EVIDENCE;
@@ -89,6 +89,6 @@ test('S2-TEST-23/24/26: owner sees authoritative ETA, cancellation, and no-show 
     expect(Object.keys((await publicResponse.json()).data).sort()).toEqual(['activeEntries', 'calledNumber', 'queueCode', 'serviceState', 'waitingCount']);
   } finally {
     await operatorContext.close();
-    await f.clean();
+    await quiesce(); await f.clean();
   }
 });

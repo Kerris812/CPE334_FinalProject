@@ -3,11 +3,11 @@ import { writeFileSync } from 'node:fs';
 import { PrismaClient } from '../../../server/node_modules/@prisma/client/index.js';
 import { testDatabaseUrl } from '../../../server/src/infrastructure/test-database';
 import { assertPublicBoard } from './public-board-assertions';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 const widths = [320, 360, 768, 1024, 1280, 1440];
 
-test('S3-ACC-TEST-06 registration keyboard, labels, contrast and targets at six widths', async ({ page }, testInfo) => {
+test('S3-ACC-TEST-06 registration keyboard, labels, contrast and targets at six widths', async ({ page, quiesce }, testInfo) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/register');
   const card = page.getByRole('region', { name: 'Create account' });
@@ -83,7 +83,7 @@ test('S3-ACC-TEST-06 registration keyboard, labels, contrast and targets at six 
   await expect(card).toBeVisible();
 });
 
-test('S3-ACC-TEST-06 signs up through the real limited API and displays one-time confirmation', async ({ page, context }, testInfo) => {
+test('S3-ACC-TEST-06 signs up through the real limited API and displays one-time confirmation', async ({ page, context, quiesce }, testInfo) => {
   await page.goto('/login');
   await page.getByRole('link', { name: 'Create account' }).click();
   await expect(page).toHaveURL(/\/register$/);
@@ -121,7 +121,7 @@ test('S3-ACC-TEST-06 signs up through the real limited API and displays one-time
   await expect(page.getByLabel('Confirm password')).toHaveValue('');
 });
 
-test('S3-ACC-TEST-07 a newly registered Customer completes R service and cancels and rejoins S', async ({ page, browser, baseURL }, testInfo) => {
+test('S3-ACC-TEST-07 a newly registered Customer completes R service and cancels and rejoins S', async ({ page, browser, baseURL, quiesce }, testInfo) => {
   const db = new PrismaClient({ datasourceUrl: testDatabaseUrl(process.env.TEST_DATABASE_URL, process.env.DATABASE_URL) });
   const origin = new URL(baseURL!).origin;
   const headers = { Origin: origin };
@@ -321,6 +321,7 @@ test('S3-ACC-TEST-07 a newly registered Customer completes R service and cancels
     await other.request.post('/api/v1/auth/logout', { headers, data: {} });
   } finally {
     await Promise.all([hostContext.close(), otherContext.close(), boardContext.close()]);
+    await quiesce();
     try {
       const customer = await db.user.findUnique({ where: { email }, select: { id: true } });
       if (customer) {

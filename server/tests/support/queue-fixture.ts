@@ -2,10 +2,12 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { PrismaClient, type EntryStatus, type Queue, type QueueEntry } from '@prisma/client';
 import { testDatabaseUrl } from '../../src/infrastructure/test-database.js';
 import { seed } from '../../prisma/seed.js';
+import { assertFixtureDatabase, cleanupFixture } from './fixture-cleanup.js';
 export const origin = 'http://127.0.0.1:5173';
-export const db = new PrismaClient();
-export async function setup() { testDatabaseUrl(process.env.TEST_DATABASE_URL, undefined); await seed(db); }
+export const db = new PrismaClient({ datasourceUrl: testDatabaseUrl(process.env.TEST_DATABASE_URL, undefined) });
+export async function setup() { await assertFixtureDatabase(db); await seed(db); }
 export async function fixture(client = db) {
+  await assertFixtureDatabase(client);
   const users: string[] = []; const queues: string[] = [];
   const passwordHash = (await client.user.findUniqueOrThrow({ where: { email: 'customer.a@example.test' } })).passwordHash;
   async function actor(role: 'CUSTOMER' | 'OPERATOR' = 'CUSTOMER') {
@@ -37,14 +39,7 @@ export async function fixture(client = db) {
       return { queues: await client.queue.findMany({ where: { id: { in: [...snapshots.keys(), ...queues] } }, orderBy: { id: 'asc' } }), entries: await client.queueEntry.findMany({ where: { customerId: { in: users } }, orderBy: { id: 'asc' } }), events: await client.queueEvent.findMany({ where: { entry: { customerId: { in: users } } }, orderBy: { id: 'asc' } }) };
     },
     async clean() {
-      await client.queueEvent.deleteMany({ where: { entry: { customerId: { in: users } } } });
-      await client.queueEntry.deleteMany({ where: { customerId: { in: users } } });
-      await client.session.deleteMany({ where: { userId: { in: users } } });
-      await client.operatorQueueAssignment.deleteMany({ where: { operatorId: { in: users } } });
-      await client.user.deleteMany({ where: { id: { in: users } } });
-      await client.serviceCounter.deleteMany({ where: { queueId: { in: queues } } });
-      await client.queue.deleteMany({ where: { id: { in: queues } } });
-      for (const row of snapshots.values()) await client.queue.update({ where: { id: row.id }, data: { lastSequence: row.lastSequence, state: row.state } });
+      await cleanupFixture(client, { userIds: users, queueIds: queues, snapshots: [...snapshots.values()] });
     },
   };
   return f;

@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { cleanupFixture } from '../../../server/tests/support/fixture-cleanup';
+import { expect, test } from './fixtures';
 import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { PrismaClient } from '../../../server/node_modules/@prisma/client/index.js';
@@ -13,18 +14,13 @@ test.beforeEach(async () => {
   queue = await db.queue.create({ data: { code: `S${randomUUID().replaceAll('-', '').slice(0, 7).toUpperCase()}`, name: 'Private status fixture' } });
   await db.serviceCounter.create({ data: { code: queue.code, name: 'Fixture counter', queueId: queue.id } });
 });
-test.afterEach(async () => {
-  if (customer) {
-    await db.queueEvent.deleteMany({ where: { entry: { customerId: customer.id } } });
-    await db.queueEntry.deleteMany({ where: { customerId: customer.id } });
-    await db.session.deleteMany({ where: { userId: customer.id } });
-    await db.user.delete({ where: { id: customer.id } });
-  }
-  if (queue) { await db.serviceCounter.deleteMany({ where: { queueId: queue.id } }); await db.queue.delete({ where: { id: queue.id } }); }
+test.afterEach(async ({ quiesce }) => {
+  await quiesce();
+  await cleanupFixture(db, { userIds: customer ? [customer.id] : [], queueIds: queue ? [queue.id] : [] });
 });
 test.afterAll(() => db.$disconnect());
 
-test('TEST-030 360px private status supports loading, empty, retry, all persisted stages and reload', async ({ page }) => {
+test('TEST-030 360px private status supports loading, empty, retry, all persisted stages and reload', async ({ page, quiesce }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto('/login');
   await page.getByLabel('Email').fill(customer.email);
@@ -92,7 +88,7 @@ test('TEST-030 360px private status supports loading, empty, retry, all persiste
   await expect(page.getByText('COMPLETED', { exact: true })).toBeVisible();
 });
 
-test('TEST-030 a revoked private session returns the status page to login', async ({ page }) => {
+test('TEST-030 a revoked private session returns the status page to login', async ({ page, quiesce }) => {
   await page.goto('/login');
   await page.getByLabel('Email').fill(customer.email);
   await page.getByLabel('Password', { exact: true }).fill(process.env.DEMO_CUSTOMER_PASSWORD ?? local.DEMO_CUSTOMER_PASSWORD);
@@ -107,7 +103,7 @@ test('TEST-030 a revoked private session returns the status page to login', asyn
 });
 
 
-test('customer status keeps R-10000 intact with palette badges and quiet actions at every width', async ({ page }) => {
+test('customer status keeps R-10000 intact with palette badges and quiet actions at every width', async ({ page, quiesce }) => {
   // Owned, deterministic read-only UI fixture; no queue allocation or operator action is simulated.
   const restaurant = await db.queue.findUniqueOrThrow({ where: { code: 'R' } });
   const saved = await db.queueEntry.create({ data: { customerId: customer.id, queueId: restaurant.id, sequence: 10000n, displayNumber: 'R-10000', partySize: 4, joinedAt: new Date('2026-11-07T04:55:00Z') } });

@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { cleanupFixture } from '../../../server/tests/support/fixture-cleanup';
+import { expect, test } from './fixtures';
 import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { PrismaClient } from '../../../server/node_modules/@prisma/client/index.js';
@@ -13,14 +14,13 @@ test.beforeEach(async () => {
   queue = await db.queue.findUniqueOrThrow({ where: { code: 'R' } });
   savedQueue = await db.queue.findUniqueOrThrow({ where: { id: queue.id } });
 });
-test.afterEach(async () => {
-  if (customer) {
-    await db.queueEvent.deleteMany({ where: { entry: { customerId: customer.id } } }); await db.queueEntry.deleteMany({ where: { customerId: customer.id } }); await db.session.deleteMany({ where: { userId: customer.id } }); await db.user.delete({ where: { id: customer.id } });
-  }
-  if (queue && savedQueue) await db.queue.update({ where: { id: queue.id }, data: { lastSequence: savedQueue.lastSequence, state: savedQueue.state } });
+test.afterEach(async ({ quiesce }) => {
+  await quiesce();
+  await cleanupFixture(db, { userIds: customer ? [customer.id] : [] });
+  if (queue && savedQueue) await db.queue.updateMany({ where: { id: queue.id }, data: { lastSequence: savedQueue.lastSequence, state: savedQueue.state } });
 });
 test.afterAll(() => db.$disconnect());
-test('TEST-030 mobile empty, slow/error states, join and persisted my-queue reload', async ({ page }, info) => {
+test('TEST-030 mobile empty, slow/error states, join and persisted my-queue reload', async ({ page, quiesce }, info) => {
   await page.setViewportSize({ width: 360, height: 780 }); await page.goto('/login');
   await page.getByLabel('Email').fill(customer.email); await page.getByLabel('Password', { exact: true }).fill(process.env.DEMO_CUSTOMER_PASSWORD ?? local.DEMO_CUSTOMER_PASSWORD); await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByLabel('Party size')).toBeVisible();
@@ -40,7 +40,7 @@ test('TEST-030 mobile empty, slow/error states, join and persisted my-queue relo
   const entry = await db.queueEntry.findFirstOrThrow({ where: { customerId: customer.id } }); expect(await db.queueEvent.count({ where: { entryId: entry.id, eventType: 'JOINED', actorId: customer.id } })).toBe(1);
   await page.screenshot({ path: info.outputPath('customer-regression-my-queue-mobile.png'), fullPage: true });
 });
-test('anonymous public board renders only fixture public values without login', async ({ page }, info) => {
+test('anonymous public board renders only fixture public values without login', async ({ page, quiesce }, info) => {
   await db.queueEntry.create({ data: { customerId: customer.id, queueId: queue.id, sequence: 10000n, displayNumber: `${queue.code}-10000`, partySize: 4, status: 'CALLED', counterId: (await db.serviceCounter.findFirstOrThrow({ where: { queueId: queue.id } })).id } });
   await page.setViewportSize({ width: 360, height: 780 }); await page.goto(`/board/${queue.id}`);
   await expect(page.getByText(`${queue.code}-10000`, { exact: true })).toBeVisible(); await expect(page.getByText('CALLED', { exact: true })).toBeVisible(); expect(await page.getByLabel('Password').count()).toBe(0);

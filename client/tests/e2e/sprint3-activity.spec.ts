@@ -1,8 +1,9 @@
+import { cleanupFixture } from '../../../server/tests/support/fixture-cleanup';
 import { randomUUID } from 'node:crypto';
 import { PrismaClient, Prisma } from '../../../server/node_modules/@prisma/client/index.js';
 import { hashPassword } from '../../../server/src/auth/password.js';
 import { testDatabaseUrl } from '../../../server/src/infrastructure/test-database.js';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 const db = new PrismaClient({ datasourceUrl: testDatabaseUrl(process.env.TEST_DATABASE_URL, process.env.DATABASE_URL) });
 const ids: string[] = []; const password = 'Activity browser password 2026';
@@ -13,14 +14,13 @@ async function signIn(page: Page, email: string) {
   await page.goto('/login'); await page.getByLabel('Email').fill(email); await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 }
-test.afterEach(async () => {
-  await db.accountActivity.deleteMany({ where: { OR: [{ actorId: { in: ids } }, { targetUserId: { in: ids } }] } });
-  await db.operatorQueueAssignment.deleteMany({ where: { operatorId: { in: ids } } });
-  await db.session.deleteMany({ where: { userId: { in: ids } } }); await db.user.deleteMany({ where: { id: { in: ids.splice(0) } } });
+test.afterEach(async ({ quiesce }) => {
+  await quiesce();
+  await cleanupFixture(db, { userIds: ids.splice(0) });
 });
 test.afterAll(() => db.$disconnect());
 
-test('TEST-35/37/40 real Manager changes remain readable after soft deletion, with filters and safe history', async ({ page, browser, baseURL }, info) => {
+test('TEST-35/37/40 real Manager changes remain readable after soft deletion, with filters and safe history', async ({ page, browser, baseURL, quiesce }, info) => {
   const a = await actor('MANAGER', 'Original Manager A'); const b = await actor('MANAGER', 'Manager B');
   await signIn(page, a.email); await expect(page).toHaveURL(/\/manager\/users$/);
   const queues = await db.queue.findMany({ where: { code: { in: ['R', 'S'] } }, orderBy: { code: 'asc' } });
@@ -68,7 +68,7 @@ test('TEST-35/37/40 real Manager changes remain readable after soft deletion, wi
   expect(await db.accountActivity.findMany({ where: { targetUserId: targetId }, orderBy: { id: 'asc' } })).toEqual(events);
 });
 
-test('TEST-39/40 live pages, reload/fresh-login persistence, empty/error states and Customer denial', async ({ page, browser, baseURL }) => {
+test('TEST-39/40 live pages, reload/fresh-login persistence, empty/error states and Customer denial', async ({ page, browser, baseURL, quiesce }) => {
   const manager = await actor('MANAGER', 'Paging Manager'); const target = await actor('CUSTOMER', 'Paging target');
   const after = { displayName: target.displayName, email: target.email, role: 'CUSTOMER', isActive: true, deletedAt: null, queueIds: [] };
   await db.accountActivity.createMany({ data: Array.from({ length: 27 }, () => ({ actorId: manager.id, targetUserId: target.id, actorDisplayName: manager.displayName, actorEmail: manager.email,

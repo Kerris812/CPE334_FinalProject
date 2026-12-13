@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 test('foundation loads and Vite proxies the real health endpoint', async ({ page, request }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Nai Cha Restaurant Queue' })).toBeVisible();
